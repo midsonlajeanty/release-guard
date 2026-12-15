@@ -1,6 +1,7 @@
 package tools
 
 import (
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -36,8 +37,9 @@ func TestGovulncheckReportsOnlyReachedVulnerabilities(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	root := t.TempDir()
 	got := map[string]RawFinding{}
-	for _, f := range vulnFindings("/p", "/p/svc", summaries, reaches) {
+	for _, f := range vulnFindings(root, filepath.Join(root, "svc"), summaries, reaches) {
 		got[f.RuleID] = f
 	}
 	called := got["govulncheck.GO-1"]
@@ -59,8 +61,10 @@ func TestGovulncheckReportsOnlyReachedVulnerabilities(t *testing.T) {
 }
 
 func TestOSVUnreadableLockfile(t *testing.T) {
-	out := Output{Stderr: []byte("Scanning dir /p\nError during extraction: (extracting as javascript/packagelockjson) p/b/package-lock.json: could not extract: unexpected end of JSON input\n")}
-	osvUnreadable("/p", &out)
+	root := t.TempDir()
+	shown := strings.TrimPrefix(filepath.ToSlash(strings.TrimPrefix(root, filepath.VolumeName(root))), "/")
+	out := Output{Stderr: []byte("Scanning dir " + root + "\nError during extraction: (extracting as javascript/packagelockjson) " + shown + "/b/package-lock.json: could not extract: unexpected end of JSON input\n")}
+	osvUnreadable(root, &out)
 	if len(out.Unanalyzed) != 1 || out.Unanalyzed[0].Path != "b/package-lock.json" {
 		t.Fatalf("%+v", out.Unanalyzed)
 	}
