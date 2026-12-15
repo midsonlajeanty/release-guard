@@ -1,0 +1,12 @@
+description = "Verify with Release Guard that fixes resolved the findings of a baseline run"
+prompt = """
+Verify fixes with Release Guard, following skills/release-guard-verify/SKILL.md from the Release Guard extension.
+
+Arguments (baseline run id, optional): {{args}}
+
+1. Run `release-guard verify --run <id> --no-color` with the given id, or `latest` when none is given; say which baseline was used.
+2. Read `verified`, `still_open`, `unverified`, `new` and `new_blocking` from `release-guard verify --run <id> --format json` or `.release-guard/runs/<new-id>/verification.json`.
+3. Findings that came from reviews close only through a new review on the new revision: re-read the code, record under `.release-guard/`, verify again.
+
+Never mark a finding fixed because the diff looks right. Do not modify code or `release-guard.yaml`. Report the counts, every still open or new finding, and the new decision with coverage and limits.
+"""
