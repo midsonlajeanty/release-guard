@@ -160,7 +160,7 @@ func TestLizardThresholdsAndHostileWhitelist(t *testing.T) {
 
 func TestOnlineToolsDoNotRunOffline(t *testing.T) {
 	root := writeProject(t, map[string]string{"go.mod": "module example.com/x\n\ngo 1.25\n", "go.sum": "", "main.go": "package main\n\nfunc main() {}\n"})
-	for _, id := range []string{"govulncheck"} {
+	for _, id := range []string{"govulncheck", "osv-licenses"} {
 		t.Run(id, func(t *testing.T) {
 			out := runTool(t, id, root, model.NetworkOff)
 			if out.Status != model.ExecNoInput || out.Reason == "" || len(out.Command) > 0 {

@@ -327,7 +327,7 @@ audits:
     controls:
       - {id: RG-19.C1, title: "Project license declared", method: native, tools: [rg-docs]}
       - {id: RG-19.C2, title: "Personal data inventory, retention and consent reviewed", method: agent}
-      - {id: RG-19.C3, title: "Dependency licenses compatible with distribution", method: manual, applies_when: [dependencies]}
+      - {id: RG-19.C3, title: "Dependency licenses compatible with distribution", method: tool, tools: [osv-licenses], applies_when: [dependencies]}
 
   - id: RG-20
     slug: documentation

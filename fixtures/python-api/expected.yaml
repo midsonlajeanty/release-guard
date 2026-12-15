@@ -27,5 +27,6 @@ expect:
   - {rule: rg.docs.missing-security-policy}
   - {rule: rg.observability.no-health-check}
   - {rule: "osv.*", path: requirements.txt, network: true}
+  - {rule: osv-license.copyleft, path: requirements.txt, line: 4, network: true}
 forbid:
   - {rule: "rg.integrity.*", path: README.md}

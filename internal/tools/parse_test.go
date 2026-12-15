@@ -7,6 +7,23 @@ import (
 	"github.com/midsonlajeanty/release-guard/internal/model"
 )
 
+func TestClassifyLicenses(t *testing.T) {
+	for expr, want := range map[string]licenseClass{
+		"MIT": licensePermissive, "Apache-2.0 AND BSD-3-Clause": licensePermissive,
+		"GPL-3.0-or-later OR MIT": licensePermissive, "GPL-2.0-only": licenseStrong, "AGPL-3.0": licenseStrong,
+		"MIT AND GPL-3.0-only": licenseStrong, "LGPL-2.1-or-later": licenseWeak, "MPL-2.0": licenseWeak,
+		"GPL-2.0-only WITH Classpath-exception-2.0": licenseWeak, "UNKNOWN": licenseUnknown, "non-standard": licenseUnknown,
+		"MIT OR (GPL-2.0 AND MPL-2.0)": licenseStrong,
+	} {
+		if got := classifyLicenses([]string{expr}); got != want {
+			t.Errorf("%s: got %d want %d", expr, got, want)
+		}
+	}
+	if classifyLicenses(nil) != licenseUnknown {
+		t.Error("a package without license data must not count as permissive")
+	}
+}
+
 func TestGovulncheckReportsOnlyReachedVulnerabilities(t *testing.T) {
 	raw := `{"config":{"protocol_version":"v1.0.0"}}
 {"osv":{"id":"GO-1","summary":"Bad parser"}}
