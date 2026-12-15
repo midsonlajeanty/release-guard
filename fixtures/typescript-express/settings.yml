@@ -1,0 +1,4 @@
+server:
+  port: 3000
+  timeout: 30
+  port: 8080

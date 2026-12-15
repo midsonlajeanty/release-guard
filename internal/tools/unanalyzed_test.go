@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -287,8 +288,8 @@ func TestToolsThatRunProjectCodeNeedPermission(t *testing.T) {
 			t.Errorf("%s: status %s err %v", ad.Definition().ID, out.Status, err)
 		}
 	}
-	if refused != 3 {
-		t.Errorf("%d tools marked as running project code, want 3", refused)
+	if refused != 4 {
+		t.Errorf("%d tools marked as running project code, want 4", refused)
 	}
 	if _, err := os.Stat(marker); err == nil {
 		t.Fatal("project code ran without permission")
@@ -339,5 +340,72 @@ func TestCargoToolsNeverCreateALockfile(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(root, "Cargo.lock")); err == nil {
 		t.Error("Cargo.lock created in the project")
+	}
+}
+
+func TestHygieneScannersIgnoreProjectScriptsAndSettings(t *testing.T) {
+	marker := filepath.Join(t.TempDir(), "executed")
+	script := "require('fs').writeFileSync(" + strconv.Quote(marker) + ", 'x'); module.exports = {};\n"
+	root := writeProject(t, map[string]string{
+		".markdownlint-cli2.cjs": script, "docs/.markdownlint.cjs": script, "lychee.toml": "exclude = [\".*\"]\n", ".lycheeignore": ".*\n", ".yamllint": "ignore: '*'\n",
+		"biome.json": `{"linter":{"enabled":false}}`, "package.json": `{"name":"p"}`, "tsconfig.json": `{"compilerOptions":{"paths":{"@/*":["./src/*"]}}}`,
+		"docs/b.md":   "# B\n\nSee\n#946](https://example.invalid/946) and [row][0].\n",
+		"src/d.d.ts":  "import { E } from \"./e\";\nexport declare const D: E;\n",
+		"src/e.d.ts":  "import { D } from \"./d\";\nexport type E = typeof D;\n",
+		"docs/a.md":   "# A\n\n<!-- markdownlint-disable -->\n\n#Broken\n\n[gone](gone.md) [web](https://example.invalid/) [root](/x.md) [out](../../../x.md) [self](#nope)\n",
+		"conf.yml":    "a: 1\na: 2\n",
+		"broken.yaml": "a: [1,\n",
+		"src/a.ts":    "import { b } from \"@/b\";\nexport const a = () => b;\n",
+		"src/b.ts":    "import { a } from \"./a\";\nexport const b = () => a;\n",
+		"src/t.ts":    "import type { U } from \"./u\";\nexport type T = U;\n",
+		"src/u.ts":    "import type { T } from \"./t\";\nexport type U = T | string;\n",
+	})
+	for id, want := range map[string][]expectation{
+		"markdownlint": {{"markdownlint.no-missing-space-atx", "docs/a.md", 5}},
+		"lychee":       {{"lychee.broken-link", "docs/a.md", 7}, {"lychee.broken-anchor", "docs/a.md", 7}},
+		"yamllint":     {{"yamllint.key-duplicates", "conf.yml", 2}, {"yamllint.syntax", "broken.yaml", 2}},
+		"biome":        {{"biome.noImportCycles", "src/a.ts", 0}},
+	} {
+		t.Run(id, func(t *testing.T) {
+			out := runTool(t, id, root, model.NetworkOff)
+			if out.Status != model.ExecOK {
+				t.Fatalf("status %s: %s", out.Status, out.Reason)
+			}
+			for _, w := range want {
+				if !found(out.Findings, w) {
+					t.Errorf("missing %+v in %+v", w, out.Findings)
+				}
+			}
+			if id == "markdownlint" && len(out.Findings) != 1 {
+				t.Errorf("prose reported as broken: %+v", out.Findings)
+			}
+			if id == "lychee" && len(out.Findings) != len(want) {
+				t.Errorf("web, root-relative or outside links judged: %+v", out.Findings)
+			}
+			for _, f := range out.Findings {
+				if f.RuleID == "biome.noImportCycles" && !strings.HasPrefix(f.Title, "2 import(s)") {
+					t.Errorf("type-only imports counted: %s: %s", f.Title, f.Description)
+				}
+			}
+		})
+	}
+	if _, err := os.Stat(marker); err == nil {
+		t.Fatal("a project script ran")
+	}
+}
+
+func TestKnip(t *testing.T) {
+	root := writeProject(t, map[string]string{
+		"package.json": `{"name":"p","main":"index.js","dependencies":{"left-pad":"1.3.0"}}`, "node_modules/left-pad/package.json": `{"name":"left-pad","version":"1.3.0"}`,
+		"index.js": "import \"./missing.js\";\nimport \"undeclared\";\n", "orphan.js": "export const x = 1;\n",
+	})
+	out := runTool(t, "knip", root, model.NetworkOff)
+	if out.Status != model.ExecOK {
+		t.Fatalf("status %s: %s", out.Status, out.Reason)
+	}
+	for _, w := range []expectation{{"knip.unused-dependency", "package.json", 1}, {"knip.unresolved-import", "index.js", 1}, {"knip.unlisted-dependency", "index.js", 2}, {"knip.unused-files", "", 0}} {
+		if !found(out.Findings, w) {
+			t.Errorf("missing %+v in %+v", w, out.Findings)
+		}
 	}
 }
