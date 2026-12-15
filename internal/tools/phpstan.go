@@ -7,6 +7,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -40,19 +41,28 @@ func (a phpstanAdapter) Run(ctx context.Context, rc RunContext) (Output, error) 
 	if !rc.Permissions.ExecProject {
 		return execRefused(), nil
 	}
-	combined := Output{Status: model.ExecOK}
-	ran := false
+	var packages []string
 	for _, c := range rc.Profile.Components {
-		if c.Ecosystem != "packagist" || isIgnoredPath(c.Path) {
-			continue
-		}
 		dir := filepath.Join(rc.Root, filepath.FromSlash(c.Path))
-		autoload := filepath.Join(dir, "vendor", "autoload.php")
-		if _, err := os.Stat(autoload); err != nil {
+		if c.Ecosystem != "packagist" || isIgnoredPath(c.Path) || slices.Contains(packages, dir) {
 			continue
 		}
-		ran = true
-		out, err := a.analyze(ctx, rc, dir, autoload)
+		if _, err := os.Stat(phpAutoload(dir)); err == nil {
+			packages = append(packages, dir)
+		}
+	}
+	if len(packages) == 0 {
+		return Output{Status: model.ExecNoInput, Reason: "no vendor/autoload.php: run composer install first"}, nil
+	}
+	combined := Output{Status: model.ExecOK}
+	for _, dir := range packages {
+		var nested []string
+		for _, other := range packages {
+			if strings.HasPrefix(other, dir+string(filepath.Separator)) {
+				nested = append(nested, other)
+			}
+		}
+		out, err := a.analyze(ctx, rc, dir, nested)
 		if err != nil || out.Status != model.ExecOK {
 			return out, err
 		}
@@ -61,11 +71,10 @@ func (a phpstanAdapter) Run(ctx context.Context, rc RunContext) (Output, error) 
 		combined.Findings = append(combined.Findings, out.Findings...)
 		combined.Unanalyzed = append(combined.Unanalyzed, out.Unanalyzed...)
 	}
-	if !ran {
-		return Output{Status: model.ExecNoInput, Reason: "no vendor/autoload.php: run composer install first"}, nil
-	}
 	return combined, nil
 }
+
+func phpAutoload(dir string) string { return filepath.Join(dir, "vendor", "autoload.php") }
 
 type phpstanReport struct {
 	Totals *struct{} `json:"totals"`
@@ -80,24 +89,24 @@ type phpstanReport struct {
 	Errors []string `json:"errors"`
 }
 
-func (phpstanAdapter) analyze(ctx context.Context, rc RunContext, dir, autoload string) (Output, error) {
+func (phpstanAdapter) analyze(ctx context.Context, rc RunContext, dir string, nested []string) (Output, error) {
 	var broken []model.FileIssue
-	var excluded []string
+	excluded := slices.Clone(nested)
 	// PHPStan stops at the parsing stage when a file is broken, so the second pass leaves the broken files out.
 	for pass := 0; ; pass++ {
 		cfg, err := phpstanConfig(rc, dir, excluded)
 		if err != nil {
 			return Output{}, err
 		}
-		out, err := run(ctx, rc, rc.TempDir, nil, "analyse", "--configuration", cfg, "--autoload-file", autoload,
+		out, err := run(ctx, rc, rc.TempDir, nil, "analyse", "--configuration", cfg, "--autoload-file", phpAutoload(dir),
 			"--error-format", "json", "--no-progress", "--no-interaction", "--memory-limit", "2G")
 		if err != nil || out.Status != model.ExecOK {
 			return out, err
 		}
 		out.Unanalyzed = broken
 		var doc phpstanReport
-		if err := json.Unmarshal(out.Raw, &doc); err != nil {
-			if len(broken) > 0 && strings.Contains(string(out.Stderr), "No files found to analyse") {
+		if err := json.Unmarshal(firstJSONObject(out.Raw), &doc); err != nil {
+			if len(excluded) > 0 && strings.Contains(string(out.Stderr), "No files found to analyse") {
 				out.Raw = nil
 				return out, nil
 			}
@@ -141,8 +150,8 @@ func (phpstanAdapter) analyze(ctx context.Context, rc RunContext, dir, autoload 
 	}
 }
 
-func phpstanConfig(rc RunContext, dir string, broken []string) (string, error) {
-	exclude := append([]string{}, broken...)
+func phpstanConfig(rc RunContext, dir string, excluded []string) (string, error) {
+	exclude := slices.Clone(excluded)
 	for _, d := range sortedIgnored() {
 		exclude = append(exclude, "*/"+d+"/*")
 	}

@@ -45,10 +45,10 @@ func (s Store) Save(run *model.AuditRun) error {
 	if err != nil {
 		return err
 	}
-	if err := writeFileAtomic(filepath.Join(s.RunDir(run.RunID), "run.json"), data); err != nil {
+	if err := WriteFileAtomic(filepath.Join(s.RunDir(run.RunID), "run.json"), data); err != nil {
 		return err
 	}
-	return writeFileAtomic(s.dir("latest"), []byte(run.RunID+"\n"))
+	return WriteFileAtomic(s.dir("latest"), []byte(run.RunID+"\n"))
 }
 
 func (s Store) Load(ref string) (*model.AuditRun, error) {
@@ -98,7 +98,8 @@ func (s Store) List() ([]string, error) {
 	return ids, nil
 }
 
-func writeFileAtomic(path string, data []byte) error {
+// WriteFileAtomic replaces the file itself, so a symbolic link planted at path is never followed.
+func WriteFileAtomic(path string, data []byte) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return err
 	}

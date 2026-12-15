@@ -93,7 +93,7 @@ exceptions:
     expires: 2027-03-31
 ```
 
-The file is validated strictly (unknown keys are errors). Every exception needs a justification, an owner and an expiry date; expired exceptions stop applying, and accepted high or critical risks are listed as conditions of the decision. JSON Schema: [schemas/release-guard.schema.json](../schemas/release-guard.schema.json).
+The file is validated strictly (unknown keys are errors). Every exception needs a justification, an owner and an expiry date; expired exceptions stop applying. When several tools report the same line, the merged finding is accepted only if every rule behind it is accepted, or if an exception names its fingerprint. Accepted high or critical risks are listed as conditions of the decision. Paths under `exclude` and mandatory audits left out are conditions of the decision too. `reports.output` must stay inside the project; use `--out` for another directory. JSON Schema: [schemas/release-guard.schema.json](../schemas/release-guard.schema.json).
 
 ## Reports
 

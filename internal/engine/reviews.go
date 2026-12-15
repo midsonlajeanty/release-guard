@@ -169,7 +169,7 @@ func RecordReview(root string, r Review, revision model.Revision) error {
 	if err != nil {
 		return err
 	}
-	return writeFileAtomic(reviewsPath(root), data)
+	return WriteFileAtomic(reviewsPath(root), data)
 }
 
 func (rs *Reviews) apply(p *Plan, attest map[string]attestation) []model.Finding {

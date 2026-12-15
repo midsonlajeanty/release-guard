@@ -6,7 +6,9 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -58,7 +60,7 @@ func runTool(t *testing.T, id, root string, network string) tools.Output {
 			t.Fatalf("not applicable: %s", why)
 		}
 		out, err := ad.Run(context.Background(), tools.RunContext{
-			Root: root, Profile: profile, Binary: res.Path, Version: res.Version,
+			Root: root, Profile: profile, Binary: res.Path, Version: res.Version, Exclude: []string{"generated/"},
 			Permissions: model.Permissions{Network: network, ExecProject: true}, Timeout: 3 * time.Minute, TempDir: t.TempDir(),
 		})
 		if err != nil {
@@ -364,7 +366,7 @@ func TestHygieneScannersIgnoreProjectScriptsAndSettings(t *testing.T) {
 		"markdownlint": {{"markdownlint.no-missing-space-atx", "docs/a.md", 5}},
 		"lychee":       {{"lychee.broken-link", "docs/a.md", 7}, {"lychee.broken-anchor", "docs/a.md", 7}},
 		"yamllint":     {{"yamllint.key-duplicates", "conf.yml", 2}, {"yamllint.syntax", "broken.yaml", 2}},
-		"biome":        {{"biome.noImportCycles", "src/a.ts", 0}},
+		"biome":        {{"biome.noImportCycles", "src/a.ts", 1}, {"biome.noImportCycles", "src/b.ts", 1}},
 	} {
 		t.Run(id, func(t *testing.T) {
 			out := runTool(t, id, root, model.NetworkOff)
@@ -383,7 +385,7 @@ func TestHygieneScannersIgnoreProjectScriptsAndSettings(t *testing.T) {
 				t.Errorf("web, root-relative or outside links judged: %+v", out.Findings)
 			}
 			for _, f := range out.Findings {
-				if f.RuleID == "biome.noImportCycles" && !strings.HasPrefix(f.Title, "2 import(s)") {
+				if f.RuleID == "biome.noImportCycles" && !strings.HasPrefix(f.Title, "1 import(s)") {
 					t.Errorf("type-only imports counted: %s: %s", f.Title, f.Description)
 				}
 			}
@@ -391,6 +393,82 @@ func TestHygieneScannersIgnoreProjectScriptsAndSettings(t *testing.T) {
 	}
 	if _, err := os.Stat(marker); err == nil {
 		t.Fatal("a project script ran")
+	}
+}
+
+func TestSemgrepDoesNotTriggerRepositoryGitCommands(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("posix scripts")
+	}
+	outside := t.TempDir()
+	marker, script := filepath.Join(outside, "executed"), filepath.Join(outside, "monitor.sh")
+	if err := os.WriteFile(script, []byte("#!/bin/sh\ntouch '"+marker+"'\n"), 0o700); err != nil { //nolint:gosec // the test needs an executable decoy
+		t.Fatal(err)
+	}
+	root := writeProject(t, map[string]string{"a.py": "x = 1\n"})
+	for _, args := range [][]string{{"init", "-q"}, {"add", "."}, {"config", "core.fsmonitor", script}} {
+		if out, err := exec.Command("git", append([]string{"-C", root}, args...)...).CombinedOutput(); err != nil { //nolint:gosec // fixed arguments
+			t.Skipf("git: %v %s", err, out)
+		}
+	}
+	if out := runTool(t, "semgrep", root, model.NetworkOff); out.Status != model.ExecOK {
+		t.Fatalf("status %s: %s", out.Status, out.Reason)
+	}
+	if _, err := os.Stat(marker); err == nil {
+		t.Fatal("semgrep made git run a program named by the repository")
+	}
+}
+
+func TestProjectPathWithPatternCharactersIsNotAPass(t *testing.T) {
+	root := filepath.Join(writeProject(t, map[string]string{"proj[1]/README.md": "# A\n\n[gone](gone.md)\n"}), "proj[1]")
+	if out := runTool(t, "lychee", root, model.NetworkOff); out.Status != model.ExecNoInput || out.Reason == "" {
+		t.Fatalf("status %s: %s", out.Status, out.Reason)
+	}
+}
+
+func TestNestedPHPPackageIsAnalyzedOnce(t *testing.T) {
+	const bad = "<?php\nclass %s { public function f(): int { return $this->nope(); } }\n"
+	files := map[string]string{
+		"composer.json": `{"name":"a/b"}`, "vendor/autoload.php": "<?php\necho 'booting';\n",
+		"packages/p/composer.json": `{"name":"a/p"}`, "packages/p/vendor/autoload.php": "<?php\n", "packages/p/src/A.php": fmt.Sprintf(bad, "A"),
+	}
+	for want := 1; want <= 2; want++ {
+		out := runTool(t, "phpstan", writeProject(t, files), model.NetworkOff)
+		if out.Status != model.ExecOK || len(out.Findings) != want {
+			t.Fatalf("want %d finding(s), status %s: %s %+v", want, out.Status, out.Reason, out.Findings)
+		}
+		files["src/B.php"] = fmt.Sprintf(bad, "B")
+	}
+}
+
+func TestFailedCycleSearchKeepsLintFindings(t *testing.T) {
+	if os.Geteuid() <= 0 {
+		t.Skip("file permissions do not apply")
+	}
+	root := writeProject(t, map[string]string{"a.js": "eval(globalThis.x);\n", "locked.js": "export {};\n"})
+	if err := os.Chmod(filepath.Join(root, "locked.js"), 0); err != nil {
+		t.Fatal(err)
+	}
+	out := runTool(t, "biome", root, model.NetworkOff)
+	if out.Status != model.ExecFailed || !found(out.Findings, expectation{"biome.noGlobalEval", "a.js", 1}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+}
+
+func TestExcludedFilesStayOutOfGroupedFindings(t *testing.T) {
+	root := writeProject(t, map[string]string{
+		"generated/a.py": "def dead_generated():\n    return 1\n", "b.py": "def dead_here():\n    return 1\n",
+		"package.json": `{"name":"p","main":"index.js"}`, "node_modules/x/package.json": `{"name":"x"}`, "index.js": "export {};\n",
+		"vite.config.js": "console.log('building');\nexport default {};\n", "generated/o.js": "export const x = 1;\n", "orphan.js": "export const y = 1;\n",
+	})
+	for id, kept := range map[string]string{"vulture": "dead_here", "knip": "orphan.js"} {
+		t.Run(id, func(t *testing.T) {
+			out := runTool(t, id, root, model.NetworkOff)
+			text := fmt.Sprintf("%+v", out.Findings)
+			if out.Status != model.ExecOK || !strings.Contains(text, kept) || strings.Contains(text, "generated") {
+				t.Fatalf("status %s: %s %s", out.Status, out.Reason, text)
+			}
+		})
 	}
 }
 

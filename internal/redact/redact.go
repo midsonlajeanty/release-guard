@@ -18,7 +18,7 @@ var patterns = []*regexp.Regexp{
 	regexp.MustCompile(`([a-zA-Z][a-zA-Z0-9+.\-]*://[^:/\s"']+:)[^@/\s"']+(@)`),
 }
 
-var assignment = regexp.MustCompile(`(?i)((?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|client[_-]?secret|auth)[A-Za-z0-9_\-]*["']?\s*[:=]\s*["'])([^"'\s]{4,})(["'])`)
+var assignment = regexp.MustCompile(`(?i)((?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|private[_-]?key|client[_-]?secret|auth)[A-Za-z0-9_\-]*(?:\\*["'])?\s*[:=]\s*\\*["'])([^"'\s]{4,}?)(\\*["'])`)
 
 func String(s string) string {
 	for i, re := range patterns {

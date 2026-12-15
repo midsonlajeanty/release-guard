@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/midsonlajeanty/release-guard/internal/discovery"
 	"github.com/midsonlajeanty/release-guard/internal/model"
 )
 
@@ -74,7 +75,7 @@ func (a knipAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 		if err != nil || out.Status != model.ExecOK {
 			return out, err
 		}
-		if err := parseKnip(r, &out); err != nil || out.ExitCode > 1 {
+		if err := parseKnip(r, rc.Exclude, &out); err != nil || out.ExitCode > 1 {
 			return failed(out, fmt.Sprintf("knip exited with %d: %s", out.ExitCode, out.Reason))
 		}
 		combined.Command = out.Command
@@ -89,7 +90,7 @@ type knipItem struct {
 	Line int    `json:"line"`
 }
 
-func parseKnip(base string, out *Output) error {
+func parseKnip(base string, exclude []string, out *Output) error {
 	var doc struct {
 		Issues *[]struct {
 			File            string     `json:"file"`
@@ -102,7 +103,7 @@ func parseKnip(base string, out *Output) error {
 			Unresolved      []knipItem `json:"unresolved"`
 		} `json:"issues"`
 	}
-	if err := json.Unmarshal(out.Raw, &doc); err != nil {
+	if err := json.Unmarshal(firstJSONObject(out.Raw), &doc); err != nil {
 		return err
 	}
 	if doc.Issues == nil {
@@ -112,6 +113,9 @@ func parseKnip(base string, out *Output) error {
 	var files, exports []string
 	for _, i := range *doc.Issues {
 		rel := path.Join(base, i.File)
+		if discovery.Excluded(rel, exclude) {
+			continue
+		}
 		if len(i.Files) > 0 {
 			files = append(files, rel)
 		}

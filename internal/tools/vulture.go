@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/midsonlajeanty/release-guard/internal/discovery"
 	"github.com/midsonlajeanty/release-guard/internal/model"
 )
 
@@ -80,7 +81,7 @@ func (vultureAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 		case strings.HasPrefix(m[3], "unsatisfiable"):
 			rule = "unsatisfiable-condition"
 		case strings.HasPrefix(m[3], "unused"):
-			if u := vultureUnused.FindStringSubmatch(m[3]); u != nil && !tests[rel] {
+			if u := vultureUnused.FindStringSubmatch(m[3]); u != nil && !tests[rel] && !discovery.Excluded(rel, rc.Exclude) {
 				unused = append(unused, fmt.Sprintf("%s %s (%s:%d)", u[1], u[2], rel, line))
 			}
 			continue
@@ -103,13 +104,9 @@ func (vultureAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	}
 	if len(unused) > 0 {
 		sort.Strings(unused)
-		shown := unused
-		if len(shown) > maxListedNames {
-			shown = shown[:maxListedNames]
-		}
 		out.Findings = append(out.Findings, RawFinding{
 			RuleID: "vulture.possibly-unused", Title: fmt.Sprintf("%d Python name(s) look unused", len(unused)),
-			Description: "No use found in the project for: " + strings.Join(shown, "; ") + ".", Severity: model.SeverityInfo, Confidence: model.ConfidenceLow,
+			Description: "No use found in the project for: " + strings.Join(unused[:min(len(unused), maxListedNames)], "; ") + ".", Severity: model.SeverityInfo, Confidence: model.ConfidenceLow,
 			Kind: model.KindDetected, ControlID: "RG-02.C10", Fingerprint: "vulture:possibly-unused",
 			Recommendation: "Check that no framework calls them, then remove the ones that are dead.",
 		})
