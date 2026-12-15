@@ -120,6 +120,17 @@ var releases = []Release{
 			"windows/amd64": {gh + "carthage-software/mago/releases/download/1.66.3/mago-1.66.3-x86_64-pc-windows-msvc.zip", "1ed2f9ff0eb15a6bf9b35868a9d8a6d45b97c6093e45cafebf57066d3aaf0c02", "zip", "mago-1.66.3-x86_64-pc-windows-msvc/mago.exe"},
 		},
 	},
+	{
+		Tool: "vacuum", Version: "0.43.0", License: "MIT",
+		ChecksumSource: "SHA-256 digests GitHub computed for the upstream release assets, read on 2026-12-15",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "daveshanley/vacuum/releases/download/v0.43.0/vacuum_0.43.0_linux_x86_64.tar.gz", "dda7f381ad4429b0a788b888e646989554246c0116e93b7cf577b1ed1e8864c5", "tar.gz", "vacuum"},
+			"linux/arm64":   {gh + "daveshanley/vacuum/releases/download/v0.43.0/vacuum_0.43.0_linux_arm64.tar.gz", "28994fff7f72ddb9bc3db693ac02bd02bd10673d2d4bb5a1e11bf1a0a3c62feb", "tar.gz", "vacuum"},
+			"darwin/amd64":  {gh + "daveshanley/vacuum/releases/download/v0.43.0/vacuum_0.43.0_darwin_x86_64.tar.gz", "0bba67c8d4a213dbfd57c0355c3fe79eb0bf5eee059b781e9e515adc0c375851", "tar.gz", "vacuum"},
+			"darwin/arm64":  {gh + "daveshanley/vacuum/releases/download/v0.43.0/vacuum_0.43.0_darwin_arm64.tar.gz", "f98de69865bcf87fa0f04635ed1e086e0a7f15e81a3d5117a2343a3cb592c262", "tar.gz", "vacuum"},
+			"windows/amd64": {gh + "daveshanley/vacuum/releases/download/v0.43.0/vacuum_0.43.0_windows_x86_64.tar.gz", "75fc30b50ef3e0e2e2b6e888587cd322ea8aba3959e5e3387a1db613e2411b61", "tar.gz", "vacuum.exe"},
+		},
+	},
 }
 
 func Releases() []Release { return releases }

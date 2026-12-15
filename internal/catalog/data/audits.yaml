@@ -141,6 +141,7 @@ audits:
       - {id: RG-07.C2, title: "API security issues detected statically", method: tool, tools: [semgrep]}
       - {id: RG-07.C3, title: "Authorization, exposure and rate limiting reviewed per endpoint", method: agent}
       - {id: RG-07.C4, title: "Contract fuzzing against an authorized environment (Schemathesis)", method: manual}
+      - {id: RG-07.C5, title: "OpenAPI document valid and consistent (vacuum)", method: tool, tools: [vacuum]}
 
   - id: RG-08
     slug: pentest

@@ -50,7 +50,7 @@ func Planned() []PlannedTool {
 		{"Checkov", "IaC", "evaluated", external, "Overlaps with Trivy config scanning."},
 		{"KubeLinter / kube-bench", "Kubernetes", "planned", external, "kube-bench inspects a live node: active, out of default scope."},
 		{"yamllint / markdownlint / Vale", "Docs", "planned", external, "Documentation quality for RG-20."},
-		{"Spectral / Redocly CLI / oasdiff", "API contract", "planned", "Node.js or Go", "OpenAPI linting and breaking-change detection for RG-07."},
+		{"oasdiff", "API contract", "planned", "Node.js or Go", "OpenAPI linting and breaking-change detection for RG-07."},
 		{"lychee", "Docs", "planned", external, "Link checking needs network."},
 	}
 }
