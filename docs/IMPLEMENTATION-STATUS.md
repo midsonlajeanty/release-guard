@@ -58,7 +58,7 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 
 ## Open items and known gaps
 
-- Repository location and module path: `github.com/midsonlajeanty/release-guard`. Nothing has been published yet; publication and any package registry need the owner's decision.
+- Repository location and module path: `github.com/midsonlajeanty/release-guard`. The source repository is public; no release, package or marketplace listing has been published.
 - JavaScript, PHP and Rust dependency vulnerabilities need a committed lockfile.
 - No adapters yet for ESLint, PHPStan, Psalm, Clippy, SpotBugs, ZAP, Schemathesis, Playwright, axe-core, Lighthouse, k6, Scorecard, govulncheck, cargo-deny (see TOOL-REGISTRY.md, planned section).
 - RG-01, RG-12, RG-13, RG-15 rely on contextual reviews only.
