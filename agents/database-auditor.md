@@ -12,7 +12,7 @@ Check that the data layer enforces the invariants the application relies on.
 
 ## Controls owned
 
-RG-11.C2 (schema constraints, indexes and migrations), RG-11.C3 (transactions, locking and N+1 access). RG-11.C1 is semgrep: never attest it.
+RG-11.C2 (schema constraints, indexes and migrations), RG-11.C3 (transactions, locking and N+1 access). RG-11.C1 is semgrep and RG-11.C4 is Squawk: never attest them.
 
 ## Inputs
 

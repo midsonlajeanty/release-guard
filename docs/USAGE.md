@@ -59,7 +59,7 @@ release-guard tools list             # adapters, licenses, risk level, install h
 release-guard tools install gitleaks osv-scanner --yes
 ```
 
-`tools install` downloads pinned releases over HTTPS from the upstream GitHub release, verifies the SHA-256 recorded in Release Guard before extracting a single declared file, and installs into a user directory. It never runs install scripts and never uses `sudo`. Verified builds exist for Gitleaks, OSV-Scanner, actionlint, Trivy, Hadolint, ShellCheck and Biome. Semgrep, zizmor, Bandit, Lizard (pipx), Ruff, govulncheck and golangci-lint are installed with their own package managers; `release-guard doctor` prints the commands.
+`tools install` downloads pinned releases over HTTPS from the upstream GitHub release, verifies the SHA-256 recorded in Release Guard before extracting a single declared file, and installs into a user directory. It never runs install scripts and never uses `sudo`. Verified builds exist for Gitleaks, OSV-Scanner, actionlint, Trivy, Hadolint, ShellCheck, Biome, Squawk, Mago, vacuum, KubeLinter and jscpd. Semgrep, zizmor, Bandit, Lizard (pipx), Ruff, govulncheck and golangci-lint are installed with their own package managers; `release-guard doctor` prints the commands.
 
 ## Permissions and safety
 
@@ -103,7 +103,7 @@ Each run is stored under `.release-guard/runs/<run-id>/` with `run.json` (versio
 
 A scanner that cannot parse a file finds nothing in it. Release Guard lists these files in every report under "Files not fully analyzed". Controls that relied on the scanner are WARNING instead of PASS, and the decision is at best READY WITH CONDITIONS. Fix the file, or add it to `exclude` if it is broken on purpose.
 
-Two limits: Semgrep skips files that contain none of the patterns it looks for, so it does not report their syntax errors, and Lizard never reports syntax errors.
+Limits: Semgrep skips files that contain none of the patterns it looks for, so it does not report their syntax errors, and Lizard and jscpd never report syntax errors.
 
 ## Dependency licenses
 
@@ -111,7 +111,7 @@ With network access, RG-19.C3 reads the license of each production dependency fr
 
 ## Measured detection
 
-`go test ./internal/benchmark -run TestFixtures -v` audits six synthetic projects with planted flaws (Python, TypeScript, PHP, Go, Rust, Java). On 2026-12-15 with all scanners installed: 82/82 planted flaws detected offline (network-dependent expectations excluded), 90/90 with network metadata, and 0 of 21 clean probes flagged. These fixtures measure regressions, not real-world precision.
+`go test ./internal/benchmark -run TestFixtures -v` audits six synthetic projects with planted flaws (Python, TypeScript, PHP, Go, Rust, Java). On 2026-12-15 with all scanners installed: 93/93 planted flaws detected offline (network-dependent expectations excluded), 101/101 with network metadata, and 0 of 24 clean probes flagged. These fixtures measure regressions, not real-world precision.
 
 ## Standards
 

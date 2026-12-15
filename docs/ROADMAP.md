@@ -2,33 +2,34 @@
 
 Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md only when implemented and tested.
 
-## 0.1 and 0.2 (released)
+## 0.1 to 0.3 (released)
 
 - End-to-end engine, 20 audits, 11 scanner adapters, 8 native checks, passive HTTP probe.
 - Reports (terminal, Markdown, JSON, HTML, SARIF, JUnit), gate, remediation, verification, reviews, MCP.
 - Agent integrations for Claude Code, Codex, Gemini CLI, Cursor, OpenCode.
 - Fixture benchmark for six ecosystems.
-
-## 0.3 (in progress)
-
 - Files that scanners could not analyze are reported and prevent a clean PASS.
 - Biome, govulncheck and Lizard adapters, dependency licenses through OSV-Scanner (RG-19.C3).
 
-## 0.4: depth where decisions need it
+## 0.4: static coverage (in progress)
+
+- Squawk (PostgreSQL migrations), Mago (PHP), vacuum (OpenAPI), KubeLinter and jscpd (duplication) adapters.
+
+## 0.5: depth where decisions need it
 
 - Dependency checks without lockfiles: resolve manifests for npm, Composer and Cargo (or require and generate a lockfile in a sandbox).
 - cargo-deny (licenses and sources), OpenSSF Scorecard (opt-in, token).
 - ESLint (with `--allow-exec`, configs execute code), PHPStan, Clippy adapters.
 - Real-project benchmark: run on a corpus of open-source projects, triage, publish precision per rule.
 
-## 0.5: rendered and runtime checks
+## 0.6: rendered and runtime checks
 
 - OWASP ZAP baseline for RG-08, under the same scope gate and request budget.
 - Playwright with axe-core for RG-14, Lighthouse for RG-15 on authorized URLs.
 - Schemathesis for RG-07 contract testing on authorized environments.
 - Coverage import (LCOV, Cobertura, Go cover profiles) for RG-10.
 
-## 0.6: architecture and incremental runs
+## 0.7: architecture and incremental runs
 
 - Rule-based architecture checks for RG-01 when the project declares boundaries (dependency-cruiser, Import Linter, Deptrac, ArchUnit).
 - Incremental mode: scan only files changed since the baseline revision where the tool supports it; cache tool results by input hash.

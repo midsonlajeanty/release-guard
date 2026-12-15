@@ -12,7 +12,7 @@ Check that the project can be deployed and rolled back safely, complementing had
 
 ## Controls owned
 
-RG-16.C6 (deployment, rollback and branch protection). RG-16.C1 to C5 are tool or native: never attest them.
+RG-16.C6 (deployment, rollback and branch protection). RG-16.C1 to C5 and C7 are tool or native: never attest them.
 
 ## Inputs
 

@@ -27,7 +27,7 @@ Tools: none. Agent: C1, C2, C3 (backend only), C4.
 
 ## RG-02 quality
 
-Tools: C1 ruff, C2 golangci-lint, C3 shellcheck, C4 semgrep, C6 biome, C7 lizard. Agent: C5.
+Tools: C1 ruff, C2 golangci-lint, C3 shellcheck, C4 semgrep, C6 biome, C7 lizard, C8 mago, C9 jscpd. Agent: C5.
 
 - **RG-02.C5** complexity, duplication, naming: very long functions, deep
   nesting, copy-pasted logic, misleading names on critical paths. Evidence:
@@ -83,7 +83,7 @@ Tools: C1 semgrep. Agent: C2, C3, C4.
 
 ## RG-07 api
 
-Native: C1. Tools: C2 semgrep. Agent: C3. Manual: C4.
+Native: C1. Tools: C2 semgrep, C5 vacuum. Agent: C3. Manual: C4.
 
 - **RG-07.C3** per endpoint: authentication, authorization, response fields
   (no internal ids, hashes, secrets), input validation, rate limiting on
@@ -118,7 +118,7 @@ Native: C1, C2. Manual: C3. Agent: C4.
 
 ## RG-11 database
 
-Tools: C1 semgrep. Agent: C2, C3.
+Tools: C1 semgrep, C4 squawk (PostgreSQL). Agent: C2, C3.
 
 - **RG-11.C2** schema constraints, indexes, migrations: NOT NULL, unique and
   foreign keys on critical data, indexes for frequent filters, destructive
@@ -159,7 +159,7 @@ Agent: C1. Manual: C2 (load test, active), C3 (Lighthouse).
 
 ## RG-16 infrastructure
 
-Tools: C1 hadolint, C2 actionlint, C3 zizmor, C4 trivy. Native: C5. Agent: C6.
+Tools: C1 hadolint, C2 actionlint, C3 zizmor, C4 trivy, C7 kube-linter. Native: C5. Agent: C6.
 
 - **RG-16.C6** deployment, rollback, branch protection: documented deploy
   procedure, rollback path, environment promotion, protected branches and

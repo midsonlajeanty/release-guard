@@ -33,7 +33,7 @@ method `agent` and state `NOT_EXECUTED` among the ones below.
 | RG-11.C2 | Schema constraints, indexes and migrations (integrity side) |
 | RG-11.C3 | Transactions, locking, N+1 (race and integrity side) |
 
-Never attest RG-05.C1 to C4, RG-06.C1, RG-07.C1, RG-07.C2 or RG-11.C1: tools
+Never attest RG-05.C1 to C4, RG-06.C1, RG-07.C1, RG-07.C2, RG-07.C5, RG-11.C1 or RG-11.C4: tools
 verify them. RG-07.C4 and RG-08.C2 are manual and need an authorized
 environment.
 
