@@ -66,6 +66,7 @@ Static quality signals per language - lint defects, complexity, error handling, 
 | RG-02.C15 Python types checked (mypy) | tool | mypy | lang:Python | - |
 | RG-02.C16 Java likely bugs detected (PMD) | tool | pmd | lang:Java | - |
 | RG-02.C17 Project's own ESLint rules pass (ESLint) | tool | eslint | lang:JavaScript, lang:TypeScript | executes project code |
+| RG-02.C18 Java correctness and concurrency bugs in compiled classes (SpotBugs) | tool | spotbugs | lang:Java | - |
 
 ## RG-03 AI-Generated Code Integrity Audit (`ai-integrity`)
 
@@ -128,6 +129,7 @@ Static application security testing, secret detection and contextual review of i
 | RG-05.C3 Python security linter (Bandit) | tool | bandit | lang:Python | - |
 | RG-05.C4 Dangerous production configuration | native | rg-config | - | - |
 | RG-05.C5 Contextual review of injection, SSRF, deserialization and crypto | agent | - | source | - |
+| RG-05.C6 Java security patterns in compiled classes (Find Security Bugs) | tool | spotbugs | lang:Java | - |
 
 ## RG-06 Authentication and Authorization Audit (`auth`)
 

@@ -42,6 +42,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Ruff | external | tested | MIT | passive | none | - | python-lint |
 | Semgrep Community Edition | external | tested | LGPL-2.1 (engine); registry rules under the Semgrep Rules License | passive | rule download from the Semgrep registry when network=metadata; bundled Release Guard rules offline. Metrics disabled. | - | sast, code-smells, iac |
 | ShellCheck | external | tested | GPL-3.0 (invoked as a separate program, never linked or redistributed) | passive | none | 0.11.0 (`tools install`) | shell-lint |
+| SpotBugs + Find Security Bugs | external | tested | LGPL-2.1 AND LGPL-3.0 | passive | none | - | java-bugs, sast |
 | Squawk | external | tested | Apache-2.0 | passive | none | 2.75.0 (`tools install`) | sql-migration-safety |
 | Trivy (config scanning) | external | tested | Apache-2.0 | passive | downloads the misconfiguration check bundle when network=metadata | 0.77.0 (`tools install`) | iac-misconfiguration, dockerfile, kubernetes, terraform, helm |
 | vacuum | external | tested | MIT | passive | none (remote references and update checks disabled) | 0.43.0 (`tools install`) | openapi-lint |
@@ -77,6 +78,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **Release Guard test inventory**: Counts test files per component; never treats volume as proof of quality.
 - **Ruff**: Honors the project's Ruff configuration, which cannot load code.
 - **Semgrep Community Edition**: Release Guard ships its own Apache-2.0 rules; registry rules are fetched, never redistributed.
+- **SpotBugs + Find Security Bugs**: Reads the classes of the last Maven or Gradle build and never builds the project: without classes the controls are not executed, and sources changed since the build are listed as not analyzed. Reports correctness, concurrency and security bugs in Java main code. The project's libraries are not read. @SuppressFBWarnings is honored.
 - **Squawk**: PostgreSQL only. Reads plain SQL migrations, not the ones written in application code. Style and timeout rules are not reported.
 - **Trivy (config scanning)**: Only `trivy config` is used; dependency vulnerabilities come from OSV-Scanner to avoid duplicate findings.
 - **vacuum**: Never follows http references, and ignores the project's vacuum.conf.yaml. Local references are followed, including outside the project. Style remarks are grouped in one informational finding.
@@ -115,7 +117,6 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | CodeQL | SAST | not planned | license or account | CodeQL CLI terms restrict use on private code without GitHub Code Security; Semgrep covers the open-source path. |
 | DevSkim | SAST | evaluated | external install | Overlaps with Semgrep rules; low priority. |
 | gosec | SAST (Go) | covered | - | Run through golangci-lint (gosec linter enabled). |
-| SpotBugs + Find Security Bugs | SAST (JVM) | planned | external install, compiled classes | Needs a successful build; adapter to read SARIF output. |
 | Brakeman | SAST (Rails) | not planned | license or account | Brakeman Public Use License: commercial use needs a paid license. Semgrep rules cover Ruby. |
 | Syft | SBOM | evaluated | external install | SBOM is generated through OSV-Scanner (`release-guard sbom`); Syft for images later. |
 | TruffleHog | Secrets | evaluated | external install | Verification mode contacts third-party APIs; only with --no-verification under privacy-first policy. Gitleaks is the default. |
