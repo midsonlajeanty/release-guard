@@ -28,9 +28,6 @@ checksum:
   algorithm: sha256
 sboms:
   - artifacts: archive
-    cmd: osv-scanner
-    args: ["scan", "source", "--format", "cyclonedx-1-5", "--output", "$document", "--lockfile", "go.mod"]
-    documents: ["{{ .ArtifactName }}.cdx.json"]
 changelog:
   disable: true
 release:
