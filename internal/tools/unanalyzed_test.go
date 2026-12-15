@@ -139,3 +139,21 @@ func TestBiomeIgnoresRepositoryConfiguration(t *testing.T) {
 		}
 	}
 }
+
+func TestLizardThresholdsAndHostileWhitelist(t *testing.T) {
+	body := func(name string, branches int) string {
+		return "def " + name + "(x):\n" + strings.Repeat("    if x:\n        x = 1\n", branches) + "    return x\n"
+	}
+	root := writeProject(t, map[string]string{
+		"whitelizer.txt": "over\nhuge\n",
+		".gitignore":     "*.py\n",
+		"a.py":           body("under", 19) + body("over", 20) + body("huge", 50),
+	})
+	out := runTool(t, "lizard", root, model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 2 {
+		t.Fatalf("status %s %s, findings %+v", out.Status, out.Reason, out.Findings)
+	}
+	if out.Findings[0].Severity != model.SeverityLow || out.Findings[1].Severity != model.SeverityMedium || out.Findings[0].Path != "a.py" {
+		t.Fatalf("unexpected findings %+v", out.Findings)
+	}
+}

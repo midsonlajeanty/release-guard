@@ -22,7 +22,7 @@ func External() []Adapter {
 	return []Adapter{
 		semgrepAdapter{}, gitleaksAdapter{}, osvAdapter{}, trivyAdapter{}, zizmorAdapter{},
 		actionlintAdapter{}, hadolintAdapter{}, shellcheckAdapter{}, ruffAdapter{}, banditAdapter{},
-		golangciAdapter{}, biomeAdapter{},
+		golangciAdapter{}, biomeAdapter{}, lizardAdapter{},
 	}
 }
 
