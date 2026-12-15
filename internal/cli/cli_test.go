@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"encoding/xml"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -154,6 +155,30 @@ func TestEndToEndNativeAudit(t *testing.T) {
 	}
 	if v.Verified < 2 || v.StillOpen != 1 || code != ExitBlocked {
 		t.Fatalf("verify: %+v exit %d", v, code)
+	}
+}
+
+func TestReportsNeverOverwriteFilesOutsideTheProject(t *testing.T) {
+	for name, output := range map[string]string{"symlinked report": ".", "parent": "..", "symlinked directory": "out", "absolute": "ABS"} {
+		t.Run(name, func(t *testing.T) {
+			dir, outside := sample(t), t.TempDir()
+			victim := filepath.Join(outside, "release-guard-report.md")
+			os.WriteFile(victim, []byte("precious"), 0o600)
+			if output == "ABS" {
+				output = filepath.ToSlash(outside)
+			}
+			if err := errors.Join(os.Symlink(victim, filepath.Join(dir, "release-guard-report.md")), os.Symlink(outside, filepath.Join(dir, "out"))); err != nil {
+				t.Skip(err)
+			}
+			os.WriteFile(filepath.Join(dir, "release-guard.yaml"), []byte("version: 1\nreports: {output: '"+output+"', formats: [md]}\n"), 0o600)
+			code, _, _ := run(t, dir, "", "audit", "ai-integrity")
+			if want := map[bool]int{true: ExitOK, false: ExitConfig}[output == "."]; code != want {
+				t.Errorf("exit %d, want %d", code, want)
+			}
+			if got, _ := os.ReadFile(victim); string(got) != "precious" {
+				t.Fatal("a file outside the project was overwritten")
+			}
+		})
 	}
 }
 

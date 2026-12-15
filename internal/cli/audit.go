@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bufio"
+	"bytes"
 	"context"
 	"fmt"
 	"os"
@@ -157,6 +158,10 @@ func cmdAudit(ctx context.Context, a *App, g *globals, args []string) error {
 		printPlan(a, plan)
 		return nil
 	}
+	out, err := reportDir(plan, f.out)
+	if err != nil {
+		return err
+	}
 	if !g.quiet {
 		fmt.Fprintf(a.Stderr, "Auditing %s with the %s policy\n", plan.Project.Name, plan.Policy.Name)
 	}
@@ -164,7 +169,7 @@ func cmdAudit(ctx context.Context, a *App, g *globals, args []string) error {
 	if err != nil {
 		return err
 	}
-	files, err := writeReports(plan, run, f)
+	files, err := writeReports(plan, run, f, out)
 	if err != nil {
 		return err
 	}
@@ -197,7 +202,40 @@ func cmdAudit(ctx context.Context, a *App, g *globals, args []string) error {
 	return nil
 }
 
-func writeReports(plan *engine.Plan, run *model.AuditRun, f *auditFlags) ([]string, error) {
+// reportDir lets only the operator's --out leave the project: reports.output comes from the audited repository.
+func reportDir(plan *engine.Plan, flag string) (string, error) {
+	if flag != "" {
+		if !filepath.IsAbs(flag) {
+			flag = filepath.Join(plan.Root, flag)
+		}
+		return flag, os.MkdirAll(flag, 0o750)
+	}
+	out := plan.Config.Reports.Output
+	if out == "" {
+		return "", nil
+	}
+	if filepath.IsAbs(out) {
+		rel, err := filepath.Rel(plan.Root, out)
+		if err != nil {
+			return "", fmt.Errorf("%w: reports.output: %w", config.ErrInvalid, err)
+		}
+		out = rel
+	}
+	project, err := os.OpenRoot(plan.Root)
+	if err != nil {
+		return "", err
+	}
+	defer project.Close()
+	if err := project.MkdirAll(out, 0o750); err != nil {
+		return "", fmt.Errorf("%w: reports.output must stay inside the project, use --out for another directory: %w", config.ErrInvalid, err)
+	}
+	if _, err := project.Stat(out); err != nil {
+		return "", fmt.Errorf("%w: reports.output must stay inside the project, use --out for another directory: %w", config.ErrInvalid, err)
+	}
+	return filepath.Join(plan.Root, out), nil
+}
+
+func writeReports(plan *engine.Plan, run *model.AuditRun, f *auditFlags, out string) ([]string, error) {
 	formats := plan.Config.Reports.Formats
 	if f.reports != "" {
 		formats = strings.Split(f.reports, ",")
@@ -207,17 +245,7 @@ func writeReports(plan *engine.Plan, run *model.AuditRun, f *auditFlags) ([]stri
 	}
 	dir := engine.Store{Root: plan.Root}.RunDir(run.RunID)
 	targets := []string{dir}
-	out := f.out
-	if out == "" {
-		out = plan.Config.Reports.Output
-	}
 	if out != "" {
-		if !filepath.IsAbs(out) {
-			out = filepath.Join(plan.Root, out)
-		}
-		if err := os.MkdirAll(out, 0o750); err != nil {
-			return nil, err
-		}
 		targets = append(targets, out)
 	}
 	var written []string
@@ -227,17 +255,13 @@ func writeReports(plan *engine.Plan, run *model.AuditRun, f *auditFlags) ([]stri
 		if !ok || format == "terminal" {
 			return nil, usageErr("unknown report format %q", format)
 		}
+		var body bytes.Buffer
+		if err := report.Write(&body, run, format, false); err != nil {
+			return nil, err
+		}
 		for _, d := range targets {
 			p := filepath.Join(d, "release-guard-report."+ext)
-			fh, err := os.OpenFile(p, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o600)
-			if err != nil {
-				return nil, err
-			}
-			err = report.Write(fh, run, format, false)
-			if cerr := fh.Close(); err == nil {
-				err = cerr
-			}
-			if err != nil {
+			if err := engine.WriteFileAtomic(p, body.Bytes()); err != nil {
 				return nil, err
 			}
 			if d == targets[len(targets)-1] {
