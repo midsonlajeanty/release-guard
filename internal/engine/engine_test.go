@@ -225,8 +225,9 @@ func TestDedupeKeepsDistinctProblemsOfOneTool(t *testing.T) {
 	out := dedupe([]model.Finding{
 		finding("trivy", "trivy.KSV-0014", "k8s/d.yaml", 15, model.SeverityHigh, "RG-16.C4"),
 		finding("trivy", "trivy.KSV-0017", "k8s/d.yaml", 15, model.SeverityHigh, "RG-16.C4"),
+		finding("kube-linter", "kube-linter.privileged-container", "k8s/d.yaml", 0, model.SeverityHigh, "RG-16.C7"),
 	})
 	if len(out) != 2 {
-		t.Fatalf("got %d findings, want read-only root and privileged kept apart", len(out))
+		t.Fatalf("got %d findings, want read-only root and privileged kept apart, privileged confirmed by both tools", len(out))
 	}
 }

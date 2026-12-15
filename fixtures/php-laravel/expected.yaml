@@ -17,7 +17,10 @@ expect:
   - {rule: gitleaks.generic-api-key, path: .env}
   - {rule: rg.supply.missing-lockfile, path: composer.json}
   - {rule: rg.docs.missing-license}
+  - {rule: mago.no-literal-password, path: app/Http/Controllers/UserController.php, line: 10}
+  - {rule: mago.no-empty-catch-clause, path: app/Http/Controllers/UserController.php, line: 43}
 forbid:
+  - {rule: "mago.*", path: app/Http/Controllers/AccountController.php}
   - {rule: rg.config.env-file-secrets, path: .env.example}
   - {rule: "gitleaks.*", path: .env.example}
   - {rule: rg.php.sql-concat, path: app/Http/Controllers/AccountController.php}
