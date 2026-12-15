@@ -1,6 +1,6 @@
 {
   "name": "release-guard",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Evidence-driven release readiness audits: real scanners, normalized findings, scores and a release gate, driven by agents through the release-guard CLI.",
   "author": {
     "name": "Release Guard contributors"
