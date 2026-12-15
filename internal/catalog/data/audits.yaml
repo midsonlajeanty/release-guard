@@ -1,0 +1,342 @@
+schema_version: "1.0"
+domains:
+  - id: architecture-quality
+    name: Architecture and code quality
+    weight: 20
+  - id: security
+    name: Security
+    weight: 25
+  - id: functional
+    name: Functional quality
+    weight: 20
+  - id: experience
+    name: UI, UX and accessibility
+    weight: 15
+  - id: operations
+    name: Production and reliability
+    weight: 15
+  - id: governance
+    name: Compliance and documentation
+    weight: 5
+
+audits:
+  - id: RG-01
+    slug: architecture
+    name: Software Architecture Audit
+    domain: architecture-quality
+    description: Structure, modularity, coupling, layering and architectural debt, judged against the project's own conventions rather than imposed patterns.
+    scope: Repository layout, module boundaries, dependency graph, framework conventions.
+    standards: [{standard: ISO/IEC 25010, id: Maintainability, version: "2023"}]
+    success: No unjustified cyclic dependency or boundary violation; documented architecture matches the code.
+    failure: Cycles, god modules or layer violations that block safe change.
+    remediation: Introduce explicit module boundaries, break cycles, record decisions as ADRs.
+    controls:
+      - {id: RG-01.C1, title: "Dependency graph and import cycles reviewed", method: agent}
+      - {id: RG-01.C2, title: "Layer boundaries and separation of concerns reviewed", method: agent}
+      - {id: RG-01.C3, title: "Single points of failure in distributed design identified", method: agent, applies_when: [backend]}
+      - {id: RG-01.C4, title: "Architecture documentation consistent with code", method: agent}
+
+  - id: RG-02
+    slug: quality
+    name: Code Quality Audit
+    domain: architecture-quality
+    description: Static quality signals per language - lint defects, complexity, error handling, resource handling.
+    scope: All first-party source files.
+    standards: [{standard: ISO/IEC 25010, id: Maintainability, version: "2023"}]
+    success: No high-severity defect reported by language linters.
+    failure: Defects that indicate bugs (undefined names, unreachable code, unsafe patterns).
+    remediation: Fix reported defects and enable the linters in CI.
+    controls:
+      - {id: RG-02.C1, title: "Python lint (Ruff)", method: tool, tools: [ruff], applies_when: [lang:Python]}
+      - {id: RG-02.C2, title: "Go static analysis (golangci-lint)", method: tool, tools: [golangci-lint], applies_when: [lang:Go]}
+      - {id: RG-02.C3, title: "Shell script analysis (ShellCheck)", method: tool, tools: [shellcheck], applies_when: [shell]}
+      - {id: RG-02.C4, title: "Multi-language code smells (Semgrep)", method: tool, tools: [semgrep], applies_when: [source]}
+      - {id: RG-02.C5, title: "Complexity, duplication and naming reviewed", method: agent, applies_when: [source]}
+
+  - id: RG-03
+    slug: ai-integrity
+    name: AI-Generated Code Integrity Audit
+    domain: architecture-quality
+    description: Detects patterns typical of incomplete or simulated implementations - placeholders, stubs, swallowed errors, assertion-free tests, fake authentication. Signals are heuristics, never a claim about authorship.
+    scope: First-party source and test files.
+    standards: [{standard: CWE, id: CWE-1164}, {standard: CWE, id: CWE-390}, {standard: CWE, id: CWE-798}]
+    success: No unresolved stub, placeholder or silent error handling on production paths.
+    failure: Production paths that are stubbed, simulated or silently swallow failures.
+    remediation: Implement or remove stubs, propagate errors, write assertions that can fail.
+    controls:
+      - {id: RG-03.C1, title: "Stubs, placeholders and unimplemented paths", method: native, tools: [rg-integrity], applies_when: [source]}
+      - {id: RG-03.C2, title: "Silently swallowed errors", method: native, tools: [rg-integrity], applies_when: [source]}
+      - {id: RG-03.C3, title: "Tests that cannot fail", method: native, tools: [rg-integrity], applies_when: [tests]}
+      - {id: RG-03.C4, title: "Simulated data and fake authentication on production paths", method: native, tools: [rg-integrity], applies_when: [source]}
+      - {id: RG-03.C5, title: "Features presented as working are wired end to end", method: agent, applies_when: [source]}
+
+  - id: RG-04
+    slug: dependencies
+    name: Software Supply Chain Audit
+    domain: security
+    description: Known vulnerabilities in direct and transitive dependencies, lockfile hygiene, pinning of build inputs, SBOM readiness.
+    scope: Package manifests, lockfiles, container base images, CI action references.
+    standards: [{standard: OWASP Top 10, id: A03, version: "2025"}, {standard: SLSA, id: Build L1, version: "1.1"}, {standard: NIST SSDF, id: PW.4, version: "1.1"}]
+    success: No known vulnerability above the policy threshold; every ecosystem has a committed lockfile.
+    failure: Exploitable known vulnerabilities or unreproducible dependency resolution.
+    remediation: Upgrade or replace vulnerable packages, commit lockfiles, pin build inputs by digest.
+    controls:
+      - {id: RG-04.C1, title: "Known vulnerabilities in dependencies (OSV)", method: tool, tools: [osv-scanner], applies_when: [dependencies]}
+      - {id: RG-04.C2, title: "Lockfiles committed for every ecosystem", method: native, tools: [rg-supply], applies_when: [dependencies]}
+      - {id: RG-04.C3, title: "SBOM generated for the release (release-guard sbom)", method: manual, applies_when: [dependencies]}
+      - {id: RG-04.C4, title: "CI action references pinned and workflow supply chain (zizmor)", method: tool, tools: [zizmor], applies_when: [github-actions]}
+      - {id: RG-04.C5, title: "Licenses, provenance and abandoned packages reviewed", method: agent, applies_when: [dependencies]}
+
+  - id: RG-05
+    slug: security
+    name: Application Security Audit
+    domain: security
+    description: Static application security testing, secret detection and contextual review of injection, XSS, SSRF, path traversal, deserialization and crypto weaknesses.
+    scope: First-party source, configuration and git-tracked files.
+    standards: [{standard: OWASP Top 10, id: A05, version: "2025"}, {standard: OWASP ASVS, id: V1, version: "5.0.0"}, {standard: OWASP ASVS, id: V11, version: "5.0.0"}, {standard: CWE, id: CWE-89}, {standard: CWE, id: CWE-79}, {standard: CWE, id: CWE-78}, {standard: CWE, id: CWE-798}]
+    success: No confirmed vulnerability or exposed secret above the policy threshold.
+    failure: Exploitable vulnerability or live secret in the repository.
+    remediation: Fix the vulnerable code path, rotate exposed secrets, add regression tests.
+    controls:
+      - {id: RG-05.C1, title: "Secret detection (Gitleaks)", method: tool, tools: [gitleaks], required: true}
+      - {id: RG-05.C2, title: "Static application security testing (Semgrep)", method: tool, tools: [semgrep], applies_when: [source], required: true}
+      - {id: RG-05.C3, title: "Python security linter (Bandit)", method: tool, tools: [bandit], applies_when: [lang:Python]}
+      - {id: RG-05.C4, title: "Dangerous production configuration", method: native, tools: [rg-config]}
+      - {id: RG-05.C5, title: "Contextual review of injection, SSRF, deserialization and crypto", method: agent, applies_when: [source]}
+
+  - id: RG-06
+    slug: auth
+    name: Authentication and Authorization Audit
+    domain: security
+    description: Password storage, sessions, tokens, OAuth/OIDC, MFA, access control and tenant isolation, with a verifiable permission matrix.
+    scope: Authentication flows, authorization checks, role models.
+    standards: [{standard: OWASP ASVS, id: V6, version: "5.0.0"}, {standard: OWASP ASVS, id: V8, version: "5.0.0"}, {standard: OWASP Top 10, id: A01, version: "2025"}, {standard: OWASP Top 10, id: A07, version: "2025"}]
+    applies_when: [backend, auth]
+    success: Every protected resource has an enforced and tested authorization rule.
+    failure: Missing, bypassable or untested access control.
+    remediation: Centralize authorization, add negative tests per role, fix weak credential storage.
+    controls:
+      - {id: RG-06.C1, title: "Authentication weaknesses detected statically", method: tool, tools: [semgrep]}
+      - {id: RG-06.C2, title: "Permission matrix built and verified", method: agent}
+      - {id: RG-06.C3, title: "Session, token and password reset flows reviewed", method: agent}
+      - {id: RG-06.C4, title: "Multi-tenant isolation reviewed", method: agent}
+
+  - id: RG-07
+    slug: api
+    name: API Security and Contract Audit
+    domain: security
+    description: API contracts, input validation, exposure, rate limiting, CORS, idempotency, webhooks and compatibility.
+    scope: REST, GraphQL and gRPC interfaces and their specifications.
+    standards: [{standard: OWASP API Security Top 10, id: API1-API10, version: "2023"}, {standard: OpenAPI, id: Specification, version: "3.1"}, {standard: OWASP ASVS, id: V4, version: "5.0.0"}]
+    applies_when: [api]
+    success: Contract exists, matches implementation, and sensitive endpoints enforce auth and limits.
+    failure: Undocumented endpoints, excessive data exposure or missing authorization.
+    remediation: Publish and lint the contract, add schema validation and contract tests.
+    controls:
+      - {id: RG-07.C1, title: "API contract present", method: native, tools: [rg-docs]}
+      - {id: RG-07.C2, title: "API security issues detected statically", method: tool, tools: [semgrep]}
+      - {id: RG-07.C3, title: "Authorization, exposure and rate limiting reviewed per endpoint", method: agent}
+      - {id: RG-07.C4, title: "Contract fuzzing against an authorized environment (Schemathesis)", method: manual}
+
+  - id: RG-08
+    slug: pentest
+    name: Authorized Penetration Testing
+    domain: security
+    description: Non-destructive dynamic validation of an explicitly authorized local or staging target. Disabled by default; scope and destinations are enforced by the engine.
+    scope: Only targets granted on the command line and resolving to loopback or private addresses, or listed in the user authorization file.
+    standards: [{standard: OWASP WSTG, id: WSTG-CONF, version: "4.2"}, {standard: OWASP ASVS, id: V3, version: "5.0.0"}]
+    execution_risk: active
+    success: Passive dynamic checks pass on the authorized target.
+    failure: Missing security headers, insecure cookies or permissive CORS observed at runtime.
+    remediation: Configure security headers, cookie flags and a strict CORS policy at the edge.
+    controls:
+      - {id: RG-08.C1, title: "Passive HTTP security checks on authorized target", method: native, tools: [rg-http-probe], active: true}
+      - {id: RG-08.C2, title: "OWASP ZAP baseline scan on authorized target", method: manual, active: true}
+
+  - id: RG-09
+    slug: functional
+    name: Functional and Business Logic Audit
+    domain: functional
+    description: Requirements, workflows, business rules, state transitions, failure scenarios and concurrency.
+    scope: Domain logic and its specifications. Without specifications, unverifiable requirements are reported explicitly.
+    standards: [{standard: ISO/IEC 25010, id: Functional Suitability, version: "2023"}, {standard: OWASP ASVS, id: V2, version: "5.0.0"}]
+    success: Critical workflows are specified and covered by tests that exercise failure paths.
+    failure: Critical workflow without specification or with broken invariants.
+    remediation: Write down the rules, encode invariants, test edge cases and concurrent use.
+    controls:
+      - {id: RG-09.C1, title: "Project test suite executes successfully", method: native, tools: [rg-test-run], applies_when: [tests], exec_project: true}
+      - {id: RG-09.C2, title: "Business rules and state transitions reviewed against specifications", method: agent}
+      - {id: RG-09.C3, title: "Failure scenarios, idempotency and concurrency reviewed", method: agent, applies_when: [backend]}
+
+  - id: RG-10
+    slug: testing
+    name: Test Quality and Coverage Audit
+    domain: functional
+    description: Presence and depth of automated tests, assertion quality, negative scenarios. High coverage alone is never treated as proof of quality.
+    scope: Test suites and their relation to source code.
+    standards: [{standard: ISO/IEC 25010, id: Testability, version: "2023"}]
+    success: Each component has meaningful automated tests that can fail.
+    failure: No tests, or tests without assertions.
+    remediation: Add tests around critical paths first, including negative cases; consider mutation testing.
+    controls:
+      - {id: RG-10.C1, title: "Automated test suite present per component", method: native, tools: [rg-tests], applies_when: [source], required: true}
+      - {id: RG-10.C2, title: "Assertion quality", method: native, tools: [rg-integrity], applies_when: [tests]}
+      - {id: RG-10.C3, title: "Coverage of critical branches and mutation score", method: manual, applies_when: [tests]}
+      - {id: RG-10.C4, title: "Mock usage, flakiness and negative scenarios reviewed", method: agent, applies_when: [tests]}
+
+  - id: RG-11
+    slug: database
+    name: Database and Data Integrity Audit
+    domain: functional
+    description: Schemas, constraints, migrations, transactions, N+1 queries and numeric precision.
+    scope: Schema definitions, migrations and data access code.
+    applies_when: [database]
+    standards: [{standard: ISO/IEC 25010, id: Reliability, version: "2023"}]
+    success: Constraints enforce invariants; migrations are reversible or have a documented rollback.
+    failure: Missing constraints on critical data, destructive migrations without rollback.
+    remediation: Add constraints and indexes, wrap multi-step writes in transactions, test migrations.
+    controls:
+      - {id: RG-11.C1, title: "SQL injection and raw query patterns", method: tool, tools: [semgrep]}
+      - {id: RG-11.C2, title: "Schema constraints, indexes and migrations reviewed", method: agent}
+      - {id: RG-11.C3, title: "Transactions, locking and N+1 access reviewed", method: agent}
+
+  - id: RG-12
+    slug: design
+    name: UI and Visual Design Audit
+    domain: experience
+    description: Visual quality, design system consistency, typography, color, spacing, responsiveness, including generic AI-generated UI patterns, respecting the project's identity.
+    scope: Rendered user interfaces and their component code.
+    applies_when: [web-ui]
+    standards: []
+    success: Consistent design system applied across pages, verified on rendered screenshots.
+    failure: Inconsistent or broken layouts on supported viewports.
+    remediation: Consolidate tokens and components, fix responsive breakpoints.
+    controls:
+      - {id: RG-12.C1, title: "Design system and component consistency reviewed on rendered pages", method: agent}
+      - {id: RG-12.C2, title: "Responsive layouts verified with screenshots", method: manual}
+
+  - id: RG-13
+    slug: ux
+    name: User Experience Audit
+    domain: experience
+    description: Navigation, journeys, empty, loading and error states, feedback, confirmation of sensitive actions, localization. Heuristic review is distinguished from tests with real users.
+    scope: User journeys of the application.
+    applies_when: [web-ui, mobile, desktop]
+    standards: []
+    success: Primary journeys handle empty, loading, error and success states.
+    failure: Dead ends or destructive actions without confirmation.
+    remediation: Add missing states and confirmations; test journeys end to end.
+    controls:
+      - {id: RG-13.C1, title: "Journeys, states and feedback reviewed heuristically", method: agent}
+      - {id: RG-13.C2, title: "Usability validated with real users", method: manual}
+
+  - id: RG-14
+    slug: accessibility
+    name: Accessibility Audit
+    domain: experience
+    description: Contrast, keyboard navigation, focus, semantics, ARIA, alternatives and forms. Automated checks cover a subset of WCAG; the rest needs human verification.
+    scope: Rendered pages and templates.
+    applies_when: [web-ui]
+    standards: [{standard: WCAG, id: "2.2 AA", version: "2.2"}]
+    success: No automated WCAG failure; manual checks recorded.
+    failure: Automated failures such as missing labels or insufficient contrast.
+    remediation: Fix semantics first, then contrast and focus management.
+    controls:
+      - {id: RG-14.C1, title: "Static markup accessibility issues", method: native, tools: [rg-a11y]}
+      - {id: RG-14.C2, title: "Rendered page checks with axe-core or Lighthouse", method: manual}
+      - {id: RG-14.C3, title: "Keyboard and screen reader verification", method: manual}
+
+  - id: RG-15
+    slug: performance
+    name: Performance and Scalability Audit
+    domain: operations
+    description: Load time, Core Web Vitals, API latency, throughput, resource usage, bundle size and scalability under controlled load profiles.
+    scope: Running application in a controlled environment.
+    standards: [{standard: ISO/IEC 25010, id: Performance Efficiency, version: "2023"}]
+    success: Measured metrics meet the objectives declared in the policy.
+    failure: Objectives missed under the declared load profile.
+    remediation: Profile hot paths, add caching and indexes, reduce bundle size.
+    controls:
+      - {id: RG-15.C1, title: "Performance hotspots reviewed in code", method: agent, applies_when: [source]}
+      - {id: RG-15.C2, title: "Load test against objectives (k6 or Locust)", method: manual, active: true}
+      - {id: RG-15.C3, title: "Lighthouse performance on rendered pages", method: manual, applies_when: [web-ui]}
+
+  - id: RG-16
+    slug: infrastructure
+    name: Infrastructure and DevSecOps Audit
+    domain: operations
+    description: Containers, Kubernetes, Terraform, CI/CD pipelines, secrets handling, network exposure and deployment safety.
+    scope: Dockerfiles, compose files, manifests, IaC and CI workflows.
+    applies_when: [containers, iac, kubernetes, ci]
+    standards: [{standard: CIS Benchmarks, id: Docker, version: "1.7"}, {standard: OWASP Top 10, id: A02, version: "2025"}, {standard: NIST SSDF, id: PO.5, version: "1.1"}]
+    success: No high-severity misconfiguration in containers, IaC or pipelines.
+    failure: Privileged containers, exposed secrets, injectable workflows.
+    remediation: Run as non-root, pin images by digest, restrict workflow permissions.
+    controls:
+      - {id: RG-16.C1, title: "Dockerfile lint (Hadolint)", method: tool, tools: [hadolint], applies_when: [containers]}
+      - {id: RG-16.C2, title: "GitHub Actions workflow validation (actionlint)", method: tool, tools: [actionlint], applies_when: [github-actions]}
+      - {id: RG-16.C3, title: "GitHub Actions security (zizmor)", method: tool, tools: [zizmor], applies_when: [github-actions]}
+      - {id: RG-16.C4, title: "IaC misconfiguration scan (Trivy)", method: tool, tools: [trivy], applies_when: [iac, containers]}
+      - {id: RG-16.C5, title: "Container runtime defaults", method: native, tools: [rg-config], applies_when: [containers]}
+      - {id: RG-16.C6, title: "Deployment, rollback and branch protection reviewed", method: agent, applies_when: [ci]}
+
+  - id: RG-17
+    slug: reliability
+    name: Reliability and Disaster Recovery Audit
+    domain: operations
+    description: Timeouts, retries, circuit breakers, graceful degradation, backups, restore, RPO and RTO.
+    scope: Service code, deployment and operational documentation.
+    applies_when: [backend]
+    standards: [{standard: ISO/IEC 25010, id: Reliability, version: "2023"}]
+    success: Outbound calls have timeouts; backups have a tested restore procedure.
+    failure: Unbounded calls on critical paths, untested backups.
+    remediation: Add timeouts and bounded retries, document and rehearse restore.
+    controls:
+      - {id: RG-17.C1, title: "Outbound calls without timeouts", method: tool, tools: [semgrep]}
+      - {id: RG-17.C2, title: "Backup, restore, RPO and RTO documented and tested", method: agent}
+      - {id: RG-17.C3, title: "Retries, circuit breakers and degradation reviewed", method: agent}
+
+  - id: RG-18
+    slug: observability
+    name: Observability Audit
+    domain: operations
+    description: Logs, metrics, tracing, health checks, alerting and secrets in logs.
+    scope: Service code and deployment configuration.
+    applies_when: [backend]
+    standards: [{standard: OWASP Top 10, id: A09, version: "2025"}, {standard: OWASP ASVS, id: V16, version: "5.0.0"}]
+    success: Health endpoints, structured logs and metrics present; no secret logged.
+    failure: Service cannot be probed or monitored; sensitive values logged.
+    remediation: Add liveness and readiness endpoints, structured logging and metrics.
+    controls:
+      - {id: RG-18.C1, title: "Health checks, structured logging and metrics present", method: native, tools: [rg-observability]}
+      - {id: RG-18.C2, title: "Alerting, incident handling and audit logging reviewed", method: agent}
+
+  - id: RG-19
+    slug: compliance
+    name: Compliance, Privacy and Licensing Audit
+    domain: governance
+    description: Personal data, minimization, consent, retention, deletion and licensing, in context. Release Guard never issues a legal or regulatory certification.
+    scope: Data models, privacy-relevant flows, licenses.
+    standards: [{standard: SPDX, id: License List}, {standard: OWASP ASVS, id: V14, version: "5.0.0"}]
+    success: Project license declared; personal data inventory and retention rules documented.
+    failure: Undeclared license or unmanaged personal data.
+    remediation: Declare a license, inventory personal data, define retention and deletion.
+    controls:
+      - {id: RG-19.C1, title: "Project license declared", method: native, tools: [rg-docs]}
+      - {id: RG-19.C2, title: "Personal data inventory, retention and consent reviewed", method: agent}
+      - {id: RG-19.C3, title: "Dependency licenses compatible with distribution", method: manual, applies_when: [dependencies]}
+
+  - id: RG-20
+    slug: documentation
+    name: Documentation and Operational Readiness Audit
+    domain: governance
+    description: README, installation, configuration, deployment, changelog, versioning, security policy and incident procedures.
+    scope: Repository documentation.
+    standards: [{standard: OpenSSF Best Practices, id: Basics}, {standard: Semantic Versioning, id: SemVer, version: "2.0.0"}]
+    success: A newcomer can install, configure, run and report a vulnerability from the docs alone.
+    failure: Missing README, setup steps or security contact.
+    remediation: Complete the README, add SECURITY.md, CHANGELOG.md and environment variable docs.
+    controls:
+      - {id: RG-20.C1, title: "Core repository documents present", method: native, tools: [rg-docs], required: true}
+      - {id: RG-20.C2, title: "Environment variables documented", method: native, tools: [rg-docs]}
+      - {id: RG-20.C3, title: "Operational runbooks and incident procedures reviewed", method: agent}
