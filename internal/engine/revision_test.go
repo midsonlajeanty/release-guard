@@ -1,0 +1,116 @@
+package engine
+
+import (
+	"context"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"testing"
+
+	"github.com/midsonlajeanty/release-guard/internal/model"
+)
+
+func gitIn(t *testing.T, dir string, args ...string) {
+	t.Helper()
+	cmd := exec.Command("git", append([]string{"-C", dir, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "protocol.file.allow=always", "-c", "commit.gpgsign=false"}, args...)...)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("git %v: %v\n%s", args, err, out)
+	}
+}
+
+func put(t *testing.T, root, rel, body string, mode os.FileMode) {
+	t.Helper()
+	p := filepath.Join(root, rel)
+	if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(p, []byte(body), mode); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func gitProject(t *testing.T) string {
+	t.Helper()
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git not found")
+	}
+	root, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	put(t, root, "app.py", "x = 1\n", 0o600)
+	gitIn(t, root, "init", "-q")
+	gitIn(t, root, "add", ".")
+	gitIn(t, root, "commit", "-qm", "init")
+	return root
+}
+
+func TestRevisionRunsNoCommandFromTheRepository(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("posix scripts")
+	}
+	root, outside := gitProject(t), t.TempDir()
+	put(t, root, ".gitattributes", "*.py filter=evil diff=evil\n", 0o600)
+	script := func(name string) string {
+		put(t, outside, name, "#!/bin/sh\ntouch '"+filepath.Join(outside, "ran-"+name)+"'\ncat\n", 0o700)
+		return filepath.Join(outside, name)
+	}
+	gitIn(t, root, "config", "core.fsmonitor", script("fsmonitor"))
+	gitIn(t, root, "config", "diff.external", script("external"))
+	gitIn(t, root, "config", "diff.evil.textconv", script("textconv"))
+	gitIn(t, root, "config", "filter.evil.clean", script("clean"))
+	gitIn(t, root, "config", "filter.evil.required", "true")
+	put(t, root, ".git/hooks/post-index-change", "#!/bin/sh\ntouch '"+filepath.Join(outside, "ran-hook")+"'\n", 0o700)
+	put(t, root, "app.py", "x = 2\n", 0o600)
+	if ran, _ := filepath.Glob(filepath.Join(outside, "ran-*")); len(ran) > 0 {
+		for _, r := range ran {
+			_ = os.Remove(r)
+		}
+	}
+	if r := Revision(context.Background(), root); !r.Dirty || r.Commit == "" {
+		t.Errorf("edit not seen: %+v", r)
+	}
+	if ran, _ := filepath.Glob(filepath.Join(outside, "ran-*")); len(ran) > 0 {
+		t.Fatalf("repository commands ran: %v", ran)
+	}
+}
+
+func TestReviewsFollowTheCodeTheyRead(t *testing.T) {
+	root, library := gitProject(t), gitProject(t)
+	gitIn(t, root, "submodule", "--quiet", "add", library, "lib")
+	gitIn(t, root, "commit", "-qm", "lib")
+	key := func() string { return Revision(context.Background(), root).Key() }
+	if r := Revision(context.Background(), root); r.Dirty || r.Tree != "" {
+		t.Fatalf("clean tree reported dirty: %+v", r)
+	}
+
+	before := key()
+	if _, err := (Store{Root: root}).CreateRun("20260101T000000Z-abcdef"); err != nil {
+		t.Fatal(err)
+	}
+	review := Review{Reviewer: "agent:x", Controls: []ReviewControl{{ID: "RG-01.C1", State: model.StatePass, Summary: "s"}}}
+	if err := RecordReview(root, review, Revision(context.Background(), root)); err != nil {
+		t.Fatal(err)
+	}
+	if key() != before {
+		t.Error("recording a review must not invalidate it")
+	}
+
+	for _, edit := range []struct{ path, body string }{
+		{"new file.py", "a = 1\n"}, {"new file.py", "a = 2\n"}, {"app.py", "x = 3\n"}, {"app.py", "x = 4\n"}, {"lib/app.py", "x = 5\n"}, {"lib/app.py", "x = 6\n"},
+	} {
+		before = key()
+		put(t, root, edit.path, edit.body, 0o600)
+		if key() == before {
+			t.Errorf("review still valid after writing %q to %s", edit.body, edit.path)
+		}
+	}
+
+	put(t, root, ".git/HEAD", "broken", 0o600)
+	before = key()
+	put(t, root, "app.py", "x = 1234\n", 0o600)
+	if key() == before || before == "@" {
+		t.Errorf("unreadable git history: key %q survives an edit", before)
+	}
+}

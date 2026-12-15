@@ -38,6 +38,9 @@ var ErrNotAbsolute = errors.New("command path must be absolute")
 
 var inheritedEnv = []string{"PATH", "HOME", "USERPROFILE", "LANG", "LC_ALL", "TMPDIR", "TEMP", "TMP", "SYSTEMROOT", "APPDATA", "LOCALAPPDATA", "XDG_CACHE_HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "SSL_CERT_FILE", "SSL_CERT_DIR", "HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY", "https_proxy", "http_proxy", "no_proxy"}
 
+// Scanners call git too: a copied .git/config must not make it run a command or fetch missing objects.
+var safeGitEnv = []string{"GIT_CONFIG_COUNT=1", "GIT_CONFIG_KEY_0=core.fsmonitor", "GIT_CONFIG_VALUE_0=false", "GIT_NO_LAZY_FETCH=1"}
+
 func Run(ctx context.Context, c Command) (Result, error) {
 	if !filepath.IsAbs(c.Path) {
 		return Result{}, fmt.Errorf("%w: %q", ErrNotAbsolute, c.Path)
@@ -94,7 +97,8 @@ func Run(ctx context.Context, c Command) (Result, error) {
 }
 
 func buildEnv(extra map[string]string) []string {
-	env := make([]string, 0, len(inheritedEnv)+len(extra))
+	env := make([]string, 0, len(inheritedEnv)+len(safeGitEnv)+len(extra))
+	env = append(env, safeGitEnv...)
 	for _, k := range inheritedEnv {
 		if v, ok := os.LookupEnv(k); ok {
 			env = append(env, k+"="+v)
