@@ -1,10 +1,22 @@
 # Contributing
 
-Thank you for helping. Release Guard is a security tool: correctness and honesty of results matter more than features.
+Thank you for helping. Bug reports, documentation, tests and features are all welcome. Release Guard is a security tool: correct and honest results matter more than features.
+
+This project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## Reporting bugs
+
+Open an [issue](https://github.com/midsonlajeanty/release-guard/issues/new/choose) with the exact command, its output and `release-guard version`. For a wrong finding, add the rule id and a minimal file that reproduces it.
+
+For vulnerabilities, follow [SECURITY.md](SECURITY.md) and never open a public issue.
 
 ## Setup
 
+Requires [mise](https://mise.jdx.dev), which installs the pinned Go and scanners.
+
 ```sh
+git clone https://github.com/midsonlajeanty/release-guard.git
+cd release-guard
 mise install                 # pinned Go and scanners from mise.toml
 lefthook install             # pre-commit, commit-msg and pre-push hooks
 go build ./...
@@ -27,7 +39,3 @@ golangci-lint run ./...
 ## Pull requests
 
 Describe the change, how it was verified (commands and results), and any effect on detection (benchmark numbers before and after). Security-relevant changes (execution, network, permissions, parsing of untrusted input) need a test that exercises the hostile case.
-
-## Reporting vulnerabilities
-
-Do not open a public issue. Follow [SECURITY.md](SECURITY.md).
