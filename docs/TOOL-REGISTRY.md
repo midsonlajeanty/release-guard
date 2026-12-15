@@ -11,6 +11,8 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | actionlint | external | tested | MIT | passive | none | 1.7.12 (`tools install`) | github-actions-validation |
 | Bandit | external | tested | Apache-2.0 | passive | none | - | python-sast |
 | Biome | external | tested | MIT OR Apache-2.0 | passive | none | 2.6.11 (`tools install`) | javascript-lint, typescript-lint |
+| cargo-deny | external | tested | MIT OR Apache-2.0 | executes-project-code | downloads the crates of Cargo.lock when network=metadata | 0.22.3 (`tools install`) | dependency-sources, dependency-bans |
+| Clippy | external | tested | MIT OR Apache-2.0 | executes-project-code | downloads the crates of Cargo.lock when network=metadata | - | rust-lint |
 | Gitleaks | external | tested | MIT | passive | none | 8.30.1 (`tools install`) | secrets |
 | golangci-lint | external | tested | GPL-3.0 (invoked as a separate program, never linked or redistributed) | loads-project-config | none (GOTOOLCHAIN=local, GOFLAGS=-mod=readonly, GOPROXY=off when offline) | - | go-lint, go-sast |
 | govulncheck | external | tested | BSD-3-Clause | passive | requests entries for the module paths in use from vuln.go.dev, and missing modules from the Go proxy, when network=metadata; does not run offline | - | dependency-vulnerabilities, reachability |
@@ -21,6 +23,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Mago | external | tested | MIT OR Apache-2.0 | passive | none | 1.66.3 (`tools install`) | php-lint |
 | OSV-Scanner (licenses) | external | tested | Apache-2.0 | passive | sends package names and versions to api.osv.dev and deps.dev when network=metadata; does not run offline | - | dependency-licenses |
 | OSV-Scanner | external | tested | Apache-2.0 | passive | sends package names and versions to api.osv.dev when network=metadata; offline mode needs a previously downloaded database | 2.7.1 (`tools install`) | dependency-vulnerabilities, sbom |
+| PHPStan | external | tested | MIT | executes-project-code | none | - | php-types |
 | Release Guard static markup accessibility | native | tested | Apache-2.0 | passive | none | - | img-alt, html-lang, positive-tabindex, click-handlers |
 | Release Guard configuration checks | native | tested | Apache-2.0 | passive | none | - | env-files, container-defaults |
 | Release Guard documentation checks | native | tested | Apache-2.0 | passive | none | - | readme, license, security-policy, changelog, env-vars, api-contract |
@@ -36,11 +39,14 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Squawk | external | tested | Apache-2.0 | passive | none | 2.75.0 (`tools install`) | sql-migration-safety |
 | Trivy (config scanning) | external | tested | Apache-2.0 | passive | downloads the misconfiguration check bundle when network=metadata | 0.77.0 (`tools install`) | iac-misconfiguration, dockerfile, kubernetes, terraform, helm |
 | vacuum | external | tested | MIT | passive | none (remote references and update checks disabled) | 0.43.0 (`tools install`) | openapi-lint |
+| Vulture | external | tested | MIT | passive | none | - | dead-code |
 | zizmor | external | tested | MIT | passive | none (runs with --offline) | - | github-actions-security |
 
 ### Adapter notes
 
 - **Biome**: Runs with Release Guard's own configuration: the project's biome.json cannot disable rules. Style and complexity rules are off.
+- **cargo-deny**: Requires --allow-exec: it calls cargo, and a .cargo/config.toml can name a program for cargo to run. Checks sources, wildcard versions and duplicates; vulnerabilities and licenses stay with OSV-Scanner.
+- **Clippy**: Requires --allow-exec: it compiles the project, which runs build scripts and procedural macros. Needs a committed Cargo.lock; builds outside the project.
 - **Gitleaks**: Runs with --redact: secret values never reach Release Guard evidence.
 - **golangci-lint**: Runs with --no-config and a fixed linter set: a repository .golangci.yml could otherwise load plugins.
 - **govulncheck**: Reports a vulnerability only when the code reaches the vulnerable function. Standard library results depend on the local Go version.
@@ -49,6 +55,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **Lizard**: Cyclomatic complexity per function: above 20 is low severity, above 50 medium. Tolerates broken syntax without reporting it.
 - **Mago**: Lint only, with Release Guard's own configuration and external extensions disabled: the project's mago.toml is ignored. Style rules are not reported.
 - **OSV-Scanner (licenses)**: Flags copyleft and unknown licenses for review. Whether a license fits depends on how the project is distributed: not legal advice.
+- **PHPStan**: Requires --allow-exec: it loads the project's vendor/autoload.php, which runs code. Level 1 with Release Guard's own configuration; needs the Composer dependencies installed.
 - **Release Guard static markup accessibility**: Static template checks only; rendered-page tools (axe-core, Lighthouse) and manual checks cover the rest of WCAG.
 - **Release Guard passive HTTP probe**: GET, HEAD and OPTIONS only; request budget, rate limit and destination pinning enforced by the engine.
 - **Release Guard integrity heuristics**: Heuristic signals of incomplete or simulated implementations. Never asserts authorship.
@@ -60,6 +67,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **Squawk**: PostgreSQL only. Reads plain SQL migrations, not the ones written in application code. Style and timeout rules are not reported.
 - **Trivy (config scanning)**: Only `trivy config` is used; dependency vulnerabilities come from OSV-Scanner to avoid duplicate findings.
 - **vacuum**: Never follows http references, and ignores the project's vacuum.conf.yaml. Local references are followed, including outside the project. Style remarks are grouped in one informational finding.
+- **Vulture**: Unreachable code is reported line by line. Names that look unused are grouped in one informational finding, since frameworks call code Vulture cannot see. The project's pyproject.toml settings are ignored.
 
 ## Planned and evaluated tools
 
@@ -71,13 +79,13 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | dependency-cruiser / Import Linter / Deptrac / ArchUnit | Architecture | planned | per ecosystem | Rule-based boundary checks for RG-01 when the project declares rules. |
 | OWASP ZAP | DAST | planned | Docker or ZAP install | Baseline scan behind the RG-08 scope gate; active scan never by default. |
 | sqlmap | DAST | evaluated | external install | Only for explicitly authorized lab targets with --risk=1 --level=1; not integrated until isolation is proven. |
-| Knip / Vulture | Dead code | planned | external install | Dead code for RG-02 and RG-03. |
+| Knip | Dead code | planned | external install | Dead code for RG-02 and RG-03. |
 | Grype | Dependencies | evaluated | external install | Duplicate of OSV-Scanner for source scanning; useful for container images. |
 | OWASP Dependency-Check | Dependencies | evaluated | NVD API key recommended | Slow database bootstrap; OSV covers the same need. |
 | npm audit | Dependencies (JS) | evaluated | npm | Sends the dependency tree to the npm registry; duplicate of OSV-Scanner. |
 | Composer audit | Dependencies (PHP) | evaluated | Composer | Duplicate of OSV-Scanner. |
 | pip-audit | Dependencies (Python) | evaluated | external install | Duplicate of OSV-Scanner. |
-| cargo-audit / cargo-deny | Dependencies (Rust) | planned | external install | cargo-deny adds license and source policy checks. |
+| cargo-audit | Dependencies (Rust) | evaluated | external install | Duplicate of OSV-Scanner, which reads the same RustSec advisories. |
 | lychee | Docs | planned | external install | Link checking needs network. |
 | yamllint / markdownlint / Vale | Docs | planned | external install | Documentation quality for RG-20. |
 | Playwright | E2E, UI, a11y | planned | Node.js and browsers | Screenshots and axe-core runs for RG-12 and RG-14. |
@@ -85,9 +93,8 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | kube-bench | Kubernetes | planned | external install | kube-bench inspects a live node: active, out of default scope. |
 | ESLint | Lint (JS/TS) | planned | Node.js | ESLint configs execute JavaScript: requires --allow-exec. Biome covers the safe path. |
 | Checkstyle / PMD / Detekt | Lint (JVM) | planned | external install | SARIF output available. |
-| PHPStan / Psalm / PHP_CodeSniffer | Lint (PHP) | planned | Composer dependencies | PHPStan loads project bootstrap files: requires --allow-exec. |
+| Psalm / PHP_CodeSniffer | Lint (PHP) | planned | Composer dependencies | Psalm overlaps with PHPStan and can load project plugins: requires --allow-exec. |
 | Pylint / MyPy / Pyright | Lint (Python) | planned | external install | Type checking needs installed dependencies. |
-| Clippy | Lint (Rust) | planned | Rust toolchain | Executes build scripts: requires --allow-exec. |
 | k6 / Locust / JMeter | Load testing | planned | external install | Active: only against authorized targets with explicit load profiles. |
 | Stryker / PIT / cargo-mutants | Mutation testing | planned | per ecosystem | Executes project code: requires --allow-exec. |
 | Cosign | Provenance | planned | external install | Verify signatures of release artifacts and images. |
@@ -96,7 +103,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | DevSkim | SAST | evaluated | external install | Overlaps with Semgrep rules; low priority. |
 | gosec | SAST (Go) | covered | - | Run through golangci-lint (gosec linter enabled). |
 | SpotBugs + Find Security Bugs | SAST (JVM) | planned | external install, compiled classes | Needs a successful build; adapter to read SARIF output. |
-| Brakeman | SAST (Rails) | planned | external install | JSON output; Ruby adapter pack. |
+| Brakeman | SAST (Rails) | not planned | license or account | Brakeman Public Use License: commercial use needs a paid license. Semgrep rules cover Ruby. |
 | Syft | SBOM | evaluated | external install | SBOM is generated through OSV-Scanner (`release-guard sbom`); Syft for images later. |
 | TruffleHog | Secrets | evaluated | external install | Verification mode contacts third-party APIs; only with --no-verification under privacy-first policy. Gitleaks is the default. |
 | detect-secrets | Secrets | evaluated | external install | Duplicate of Gitleaks; baseline workflow may be offered later. |

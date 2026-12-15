@@ -12,7 +12,7 @@ Complement osv-scanner, lockfile and zizmor results with a contextual review of 
 
 ## Controls owned
 
-RG-04.C5 (licenses, provenance, abandoned packages). RG-04.C3 (manual, SBOM) only when the delegating prompt supplies an SBOM file produced by `release-guard sbom`. RG-04.C1, C2, C4 and C6 are tool or native: never attest them.
+RG-04.C5 (licenses, provenance, abandoned packages). RG-04.C3 (manual, SBOM) only when the delegating prompt supplies an SBOM file produced by `release-guard sbom`. RG-04.C1, C2, C4, C6 and C7 are tool or native: never attest them.
 
 ## Inputs
 

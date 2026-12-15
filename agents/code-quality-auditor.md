@@ -12,7 +12,7 @@ Find maintainability problems that linters miss and that raise the risk of defec
 
 ## Controls owned
 
-RG-02.C5 (complexity, duplication and naming). RG-02.C1 to C4 and C6 to C9 are linters, semgrep, Lizard and jscpd: never attest them. Start from the functions Lizard reports and the copies jscpd reports.
+RG-02.C5 (complexity, duplication and naming). RG-02.C1 to C4 and C6 to C12 are linters, semgrep, Lizard, jscpd, Vulture, PHPStan and Clippy: never attest them. Start from the functions Lizard reports and the copies jscpd reports.
 
 ## Inputs
 

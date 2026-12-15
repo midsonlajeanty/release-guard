@@ -8,7 +8,7 @@ Legend: **done** (implemented and covered by automated tests), **partial** (impl
 
 Discovery, audit selection, real scanners, evidence, normalization, report and gate work end to end. Verified by:
 - `internal/cli/cli_test.go`: `init`, `policy validate`, `audit` (JSON), SARIF, JUnit, HTML, `fix-plan`, `findings`, `record` (accepted and forged reviews), re-audit with attestation, `verify` after a fix, exit codes, MCP handshake.
-- `internal/benchmark`: six fixtures, every scanner installed. Offline: 93/93 planted flaws detected, 0/24 clean probes flagged. With network metadata: 101/101, 0/24 (2026-12-15).
+- `internal/benchmark`: six fixtures, every scanner installed. Offline: 94/94 planted flaws detected, 0/25 clean probes flagged. With network metadata: 102/102, 0/25 (2026-12-15).
 - Self-audit of this repository (`release-guard audit`, standard profile): READY WITH CONDITIONS, score 94, coverage 46%, confidence medium. Conditions: two heuristic signals to triage and RG-04.C1 not run because OSV-Scanner could not resolve api.osv.dev in that environment. Two risks are accepted in `release-guard.yaml` with justification, owner and expiry.
 
 ## Components
@@ -17,9 +17,9 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 |---|---|---|
 | Core engine (plan, worker pool, timeouts, cancellation, partial runs) | done | engine and CLI tests |
 | Project discovery | done | `discovery_test.go`, fixtures' expected discovery |
-| Audit registry (RG-01 to RG-20, 79 controls) | done | `catalog_test.go` |
-| Tool registry and adapters (20 external, 8 native, 1 active probe) | done | `external_test.go` and `unanalyzed_test.go` run the scanners for real; OSV-Scanner, its license mode and govulncheck through the networked benchmark |
-| Files a scanner could not analyze: reported, control WARNING, gate condition | done | `unanalyzed_test.go` runs fourteen scanners on broken files; engine and policy tests |
+| Audit registry (RG-01 to RG-20, 83 controls) | done | `catalog_test.go` |
+| Tool registry and adapters (24 external, 8 native, 1 active probe) | done | `external_test.go` and `unanalyzed_test.go` run the scanners for real; OSV-Scanner, its license mode and govulncheck through the networked benchmark |
+| Files a scanner could not analyze: reported, control WARNING, gate condition | done | `unanalyzed_test.go` runs seventeen scanners on broken files; engine and policy tests |
 | Verified tool installation | done | `toolman_test.go`; manual install of actionlint, Hadolint, ShellCheck with checksum verification |
 | Policy engine and gate | done | `policy_test.go` |
 | Evidence store with redaction and hashes | done | engine tests, redact tests |
@@ -34,6 +34,7 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 | MCP server (stdio, typed tools) | done | CLI test (initialize, tools/list, refusal of unknown tools and arguments, discover call) |
 | Active testing scope gate and passive probe | done | `pentest_test.go` with `httptest` (budget, methods, findings, no exfiltration) and scope table |
 | Test suite execution (`--allow-exec`) | done | `native_test.go` runs a failing Go test suite |
+| PHPStan, Clippy and cargo-deny (`--allow-exec`) | done | `unanalyzed_test.go` runs them on small projects and checks they refuse to run without permission; the benchmark does not grant it |
 | Offline vulnerability database (`tools update-db`) | done | benchmark offline run uses the cache for Go |
 
 ## Agent integrations
@@ -61,7 +62,7 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 
 - Repository location and module path: `github.com/midsonlajeanty/release-guard`. The source repository is public and releases are published on GitHub since v0.2.0; no package registry or marketplace listing has been published.
 - JavaScript, PHP and Rust dependency vulnerabilities need a committed lockfile.
-- No adapters yet for ESLint, PHPStan, Psalm, Clippy, SpotBugs, ZAP, Schemathesis, Playwright, axe-core, Lighthouse, k6, Scorecard, cargo-deny (see TOOL-REGISTRY.md, planned section).
+- No adapters yet for ESLint, Psalm, SpotBugs, ZAP, Schemathesis, Playwright, axe-core, Lighthouse, k6, Scorecard (see TOOL-REGISTRY.md, planned section).
 - RG-01, RG-12, RG-13, RG-15 rely on contextual reviews only.
 - Windows: child processes of a timed-out scanner may survive.
 - Trivy Sigstore signatures are not verified by `tools install`; ShellCheck checksums were computed by the maintainers because upstream publishes none.
