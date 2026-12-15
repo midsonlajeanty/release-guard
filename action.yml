@@ -1,0 +1,60 @@
+name: Release Guard
+description: Run Release Guard audits and evaluate the release gate
+branding:
+  icon: shield
+  color: blue
+inputs:
+  version:
+    description: Release Guard version to build from this action's source tree
+    default: ""
+  audits:
+    description: Space separated audit slugs; empty runs every applicable audit
+    default: ""
+  profile:
+    description: Policy profile
+    default: standard
+  baseline:
+    description: Run id or run.json used to mark new findings
+    default: ""
+  strict:
+    description: Fail on READY_WITH_CONDITIONS
+    default: "false"
+  offline:
+    description: Forbid network access by scanners
+    default: "false"
+  out:
+    description: Directory for reports
+    default: release-guard-report
+outputs:
+  decision:
+    description: Release decision
+    value: ${{ steps.gate.outputs.decision }}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      working-directory: ${{ github.action_path }}
+      run: go build -trimpath -o "$RUNNER_TEMP/release-guard" ./cmd/release-guard
+    - id: gate
+      shell: bash
+      env:
+        RG_AUDITS: ${{ inputs.audits }}
+        RG_PROFILE: ${{ inputs.profile }}
+        RG_BASELINE: ${{ inputs.baseline }}
+        RG_STRICT: ${{ inputs.strict }}
+        RG_OFFLINE: ${{ inputs.offline }}
+        RG_OUT: ${{ inputs.out }}
+      run: |
+        args=(--ci)
+        if [ "$RG_OFFLINE" = "true" ]; then args+=(--offline); fi
+        args+=(audit --profile "$RG_PROFILE" --report md,json,html,sarif,junit --out "$RG_OUT" --gate --format md)
+        if [ -n "$RG_BASELINE" ]; then args+=(--baseline "$RG_BASELINE"); fi
+        if [ "$RG_STRICT" = "true" ]; then args+=(--strict); fi
+        read -r -a audits <<< "$RG_AUDITS"
+        set +e
+        "$RUNNER_TEMP/release-guard" "${args[@]}" "${audits[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+        code=${PIPESTATUS[0]}
+        set -e
+        decision=$(jq -r '.gate.decision' "$RG_OUT/release-guard-report.json" 2>/dev/null || echo ERROR)
+        echo "decision=$decision" >> "$GITHUB_OUTPUT"
+        exit "$code"

@@ -1,0 +1,19 @@
+pipeline {
+  agent any
+  environment {
+    RG_PROFILE = 'standard'
+  }
+  stages {
+    stage('Release Guard') {
+      steps {
+        sh 'release-guard --ci audit --profile "$RG_PROFILE" --report md,json,html,sarif,junit --out release-guard-report --gate'
+      }
+    }
+  }
+  post {
+    always {
+      junit allowEmptyResults: true, testResults: 'release-guard-report/release-guard-report.junit.xml'
+      archiveArtifacts artifacts: 'release-guard-report/**', allowEmptyArchive: true
+    }
+  }
+}
