@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Synthetic secrets planted in reference fixtures and unit tests"
+paths = ['''^fixtures/''', '''_test\.go$''']

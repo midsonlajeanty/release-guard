@@ -1,0 +1,20 @@
+version: 1
+project:
+  name: release-guard
+profile: standard
+exclude:
+  - fixtures/
+  - bin/
+  - dist/
+exceptions:
+  - id: RG-EX-001
+    rule_id: go.lang.security.audit.dangerous-exec-command.dangerous-exec-command
+    path: internal/execx/execx.go
+    justification: execx is the single process launcher; it requires an absolute binary path, never uses a shell and rejects NUL bytes in arguments.
+    owner: maintainers
+    expires: 2027-06-30
+  - id: RG-EX-002
+    rule_id: golangci.gosec.G304
+    justification: Reading files chosen at runtime is the purpose of a code auditor; paths come from the audited tree walk or the operator, and reads are size-limited without following symlinks.
+    owner: maintainers
+    expires: 2027-06-30
