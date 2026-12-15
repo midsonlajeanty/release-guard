@@ -1,5 +1,9 @@
 # Release Guard
 
+[![CI](https://github.com/midsonlajeanty/release-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/midsonlajeanty/release-guard/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/midsonlajeanty/release-guard)](https://github.com/midsonlajeanty/release-guard/releases)
+[![License](https://img.shields.io/github/license/midsonlajeanty/release-guard)](LICENSE)
+
 Can this revision ship? Release Guard runs real open-source scanners on your project, scores the result and returns a decision with its evidence: `READY`, `READY WITH CONDITIONS`, `BLOCKED` or `INCONCLUSIVE`.
 
 It works as a CLI, in CI, and as a plugin for coding agents.
@@ -91,6 +95,14 @@ Templates: [GitLab CI](ci/gitlab/release-guard.gitlab-ci.yml), [Jenkins](ci/jenk
 - [Usage reference](docs/USAGE.md): commands, exit codes, configuration, permissions
 - [Audit catalog](docs/AUDIT-CATALOG.md) and [supported stacks](docs/SUPPORT-MATRIX.md)
 - [Implementation status](docs/IMPLEMENTATION-STATUS.md): what is tested and what is not
-- [Contributing](CONTRIBUTING.md) and [security policy](SECURITY.md)
+- [Changelog](CHANGELOG.md)
 
-Licensed under [Apache 2.0](LICENSE).
+## Contributing
+
+Report a bug or suggest an idea in the [issues](https://github.com/midsonlajeanty/release-guard/issues/new/choose), or read the [contributing guide](CONTRIBUTING.md) to send a change. Report vulnerabilities privately, as described in the [security policy](SECURITY.md).
+
+If Release Guard helps you, you can [support its development](https://buymeacoffee.com/midsonlajeanty).
+
+## License
+
+[Apache License 2.0](LICENSE). Copyright 2026 Louis Midson Lajeanty.
