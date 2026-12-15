@@ -1,0 +1,45 @@
+rules:
+  - id: rg.php.sql-concat
+    languages: [php]
+    severity: ERROR
+    message: SQL built by concatenating variables. Use prepared statements or the query builder bindings.
+    metadata: {category: security, cwe: ["CWE-89"], rg_control: RG-05.C2, rg_related: [RG-11.C1], confidence: MEDIUM}
+    pattern-either:
+      - pattern: DB::raw("..." . $X)
+      - pattern: DB::select("..." . $X, ...)
+      - pattern: DB::statement("..." . $X, ...)
+      - pattern: $PDO->query("..." . $X)
+      - pattern: mysqli_query($C, "..." . $X)
+      - pattern: $Q->whereRaw("..." . $X, ...)
+  - id: rg.php.command-exec
+    languages: [php]
+    severity: ERROR
+    message: Shell command built from a variable. Validate input and use escapeshellarg or Symfony Process with an argument list.
+    metadata: {category: security, cwe: ["CWE-78"], rg_control: RG-05.C2, confidence: MEDIUM}
+    patterns:
+      - pattern-either:
+          - pattern: exec($X, ...)
+          - pattern: shell_exec($X)
+          - pattern: system($X, ...)
+          - pattern: passthru($X, ...)
+      - pattern-not: exec("...", ...)
+      - pattern-not: shell_exec("...")
+      - pattern-not: system("...", ...)
+  - id: rg.php.unserialize
+    languages: [php]
+    severity: ERROR
+    message: unserialize on untrusted data enables object injection. Use json_decode.
+    metadata: {category: security, cwe: ["CWE-502"], rg_control: RG-05.C2, confidence: MEDIUM}
+    patterns:
+      - pattern: unserialize($X, ...)
+      - pattern-not: unserialize("...", ...)
+  - id: rg.php.md5-password
+    languages: [php]
+    severity: ERROR
+    message: md5 or sha1 used for passwords. Use password_hash.
+    metadata: {category: security, cwe: ["CWE-916"], rg_control: RG-06.C1, confidence: MEDIUM}
+    patterns:
+      - pattern-either:
+          - pattern: md5($X)
+          - pattern: sha1($X)
+      - metavariable-regex: {metavariable: $X, regex: (?i).*pass.*}

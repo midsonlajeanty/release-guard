@@ -1,0 +1,25 @@
+rules:
+  - id: rg.rust.sql-format
+    languages: [rust]
+    severity: ERROR
+    message: SQL built with format!. Use bind parameters.
+    metadata: {category: security, cwe: ["CWE-89"], rg_control: RG-05.C2, rg_related: [RG-11.C1], confidence: MEDIUM}
+    pattern-either:
+      - pattern: sqlx::query(&format!(...))
+      - pattern: sqlx::query(format!(...).as_str())
+      - pattern: $C.execute(&format!(...), ...)
+  - id: rg.rust.command-shell
+    languages: [rust]
+    severity: ERROR
+    message: Command executed through a shell with a non-literal argument.
+    metadata: {category: security, cwe: ["CWE-78"], rg_control: RG-05.C2, confidence: MEDIUM}
+    patterns:
+      - pattern: Command::new("$SH").arg("-c").arg($X)
+      - metavariable-regex: {metavariable: $SH, regex: ^(sh|bash)$}
+      - pattern-not: Command::new("$SH").arg("-c").arg("...")
+  - id: rg.rust.tls-danger
+    languages: [rust]
+    severity: ERROR
+    message: TLS certificate validation disabled.
+    metadata: {category: security, cwe: ["CWE-295"], rg_control: RG-05.C2, confidence: HIGH}
+    pattern: $B.danger_accept_invalid_certs(true)

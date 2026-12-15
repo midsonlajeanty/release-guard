@@ -1,0 +1,36 @@
+rules:
+  - id: rg.go.sql-sprintf
+    languages: [go]
+    severity: ERROR
+    message: SQL built with fmt.Sprintf or concatenation. Use placeholders.
+    metadata: {category: security, cwe: ["CWE-89"], rg_control: RG-05.C2, rg_related: [RG-11.C1], confidence: MEDIUM}
+    pattern-either:
+      - pattern: $DB.Query(fmt.Sprintf(...), ...)
+      - pattern: $DB.Exec(fmt.Sprintf(...), ...)
+      - pattern: $DB.QueryRow(fmt.Sprintf(...), ...)
+      - pattern: $DB.Query("..." + $X, ...)
+      - pattern: $DB.Exec("..." + $X, ...)
+  - id: rg.go.exec-shell
+    languages: [go]
+    severity: ERROR
+    message: Command executed through a shell with a non-literal argument.
+    metadata: {category: security, cwe: ["CWE-78"], rg_control: RG-05.C2, confidence: MEDIUM}
+    patterns:
+      - pattern: exec.Command("$SH", "-c", $X)
+      - metavariable-regex: {metavariable: $SH, regex: ^(sh|bash|/bin/sh|/bin/bash|cmd)$}
+      - pattern-not: exec.Command("$SH", "-c", "...")
+  - id: rg.go.http-default-client
+    languages: [go]
+    severity: WARNING
+    message: http.Get and the default client have no timeout. Use an http.Client with Timeout.
+    metadata: {category: reliability, cwe: ["CWE-400"], rg_control: RG-17.C1, confidence: HIGH}
+    pattern-either:
+      - pattern: http.Get(...)
+      - pattern: http.Post(...)
+      - pattern: http.DefaultClient.Do(...)
+  - id: rg.go.tls-insecure
+    languages: [go]
+    severity: ERROR
+    message: TLS certificate verification disabled.
+    metadata: {category: security, cwe: ["CWE-295"], rg_control: RG-05.C2, confidence: HIGH}
+    pattern: "tls.Config{..., InsecureSkipVerify: true, ...}"

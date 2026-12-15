@@ -1,0 +1,68 @@
+rules:
+  - id: rg.js.sql-template-concat
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: SQL query built with string interpolation. Use parameterized queries.
+    metadata: {category: security, cwe: ["CWE-89"], rg_control: RG-05.C2, rg_related: [RG-11.C1], confidence: MEDIUM}
+    patterns:
+      - pattern-either:
+          - pattern: $DB.query(`...${$X}...`, ...)
+          - pattern: $DB.query("..." + $X, ...)
+          - pattern: $DB.execute(`...${$X}...`, ...)
+          - pattern: $DB.raw(`...${$X}...`, ...)
+  - id: rg.js.child-process-exec
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Shell command built from a variable. Use execFile or spawn with an argument array.
+    metadata: {category: security, cwe: ["CWE-78"], rg_control: RG-05.C2, confidence: MEDIUM}
+    patterns:
+      - pattern-either:
+          - pattern: exec(`...${$X}...`, ...)
+          - pattern: exec("..." + $X, ...)
+          - pattern: $CP.exec(`...${$X}...`, ...)
+          - pattern: $CP.exec("..." + $X, ...)
+          - pattern: execSync("..." + $X, ...)
+          - pattern: execSync(`...${$X}...`, ...)
+  - id: rg.js.eval
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: eval or Function constructor on non-literal input executes arbitrary code.
+    metadata: {category: security, cwe: ["CWE-95"], rg_control: RG-05.C2, confidence: MEDIUM}
+    patterns:
+      - pattern-either:
+          - pattern: eval($X)
+          - pattern: new Function(..., $X)
+      - pattern-not: eval("...")
+  - id: rg.js.cors-any-origin
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: CORS allows any origin. Restrict origins for authenticated APIs.
+    metadata: {category: security, cwe: ["CWE-942"], rg_control: RG-07.C2, confidence: MEDIUM}
+    pattern-either:
+      - pattern: 'cors({..., origin: "*", ...})'
+      - pattern: cors()
+      - pattern: $RES.setHeader("Access-Control-Allow-Origin", "*")
+      - pattern: $RES.header("Access-Control-Allow-Origin", "*")
+  - id: rg.js.jwt-none-or-no-verify
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: JWT accepted without verifying the signature.
+    metadata: {category: security, cwe: ["CWE-347"], rg_control: RG-06.C1, confidence: HIGH}
+    pattern-either:
+      - pattern: jwt.decode(...)
+      - pattern: 'jwt.verify($T, $K, {..., algorithms: [..., "none", ...], ...})'
+  - id: rg.js.inner-html
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Assignment to innerHTML or dangerouslySetInnerHTML with dynamic content can lead to XSS.
+    metadata: {category: security, cwe: ["CWE-79"], rg_control: RG-05.C2, confidence: LOW}
+    pattern-either:
+      - pattern: $E.innerHTML = $X
+      - pattern: <$T dangerouslySetInnerHTML={...} />
+  - id: rg.js.fetch-no-timeout
+    languages: [javascript, typescript]
+    severity: INFO
+    message: fetch without an AbortSignal has no timeout. Pass signal (for example AbortSignal.timeout()).
+    metadata: {category: reliability, cwe: ["CWE-400"], rg_control: RG-17.C1, confidence: LOW}
+    patterns:
+      - pattern: fetch($URL)

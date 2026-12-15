@@ -1,0 +1,30 @@
+rules:
+  - id: rg.java.sql-concat
+    languages: [java, kotlin]
+    severity: ERROR
+    message: SQL built by string concatenation. Use PreparedStatement parameters.
+    metadata: {category: security, cwe: ["CWE-89"], rg_control: RG-05.C2, rg_related: [RG-11.C1], confidence: MEDIUM}
+    pattern-either:
+      - pattern: $S.executeQuery("..." + $X)
+      - pattern: $S.execute("..." + $X)
+      - pattern: $S.executeUpdate("..." + $X)
+      - pattern: $J.queryForList("..." + $X, ...)
+      - pattern: $J.query("..." + $X, ...)
+  - id: rg.java.runtime-exec
+    languages: [java]
+    severity: ERROR
+    message: Runtime.exec with a concatenated command string.
+    metadata: {category: security, cwe: ["CWE-78"], rg_control: RG-05.C2, confidence: MEDIUM}
+    pattern: Runtime.getRuntime().exec("..." + $X)
+  - id: rg.java.object-input-stream
+    languages: [java]
+    severity: WARNING
+    message: Java native deserialization of untrusted data enables gadget-chain attacks.
+    metadata: {category: security, cwe: ["CWE-502"], rg_control: RG-05.C2, confidence: LOW}
+    pattern: new ObjectInputStream(...).readObject()
+  - id: rg.java.spring-csrf-disabled
+    languages: [java, kotlin]
+    severity: WARNING
+    message: CSRF protection disabled. Acceptable only for stateless token-authenticated APIs.
+    metadata: {category: security, cwe: ["CWE-352"], rg_control: RG-06.C1, confidence: LOW}
+    pattern: $H.csrf().disable()
