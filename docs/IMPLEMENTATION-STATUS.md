@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot of 2026-12-14, version 0.1.0 (not yet published). Each line states what exists and how it is verified. A directory or instruction file existing is not counted as a finished phase.
+Snapshot of 2026-12-15, after version 0.2.0. Each line states what exists and how it is verified. A directory or instruction file existing is not counted as a finished phase.
 
 Legend: **done** (implemented and covered by automated tests), **partial** (implemented with known gaps), **planned** (not implemented).
 
@@ -8,7 +8,7 @@ Legend: **done** (implemented and covered by automated tests), **partial** (impl
 
 Discovery, audit selection, real scanners, evidence, normalization, report and gate work end to end. Verified by:
 - `internal/cli/cli_test.go`: `init`, `policy validate`, `audit` (JSON), SARIF, JUnit, HTML, `fix-plan`, `findings`, `record` (accepted and forged reviews), re-audit with attestation, `verify` after a fix, exit codes, MCP handshake.
-- `internal/benchmark`: six fixtures, every scanner installed. Offline: 80/80 planted flaws detected, 0/18 clean probes flagged. With network metadata: 86/86 on a run where api.osv.dev was reachable; later runs gave 83/86 because DNS resolution of api.osv.dev failed for Go binaries in the development environment (WSL), which Release Guard reported as tool errors, not as clean results (2026-12-14).
+- `internal/benchmark`: six fixtures, every scanner installed. Offline: 82/82 planted flaws detected, 0/21 clean probes flagged. With network metadata: 90/90, 0/21 (2026-12-15).
 - Self-audit of this repository (`release-guard audit`, standard profile): READY WITH CONDITIONS, score 94, coverage 46%, confidence medium. Conditions: two heuristic signals to triage and RG-04.C1 not run because OSV-Scanner could not resolve api.osv.dev in that environment. Two risks are accepted in `release-guard.yaml` with justification, owner and expiry.
 
 ## Components
@@ -17,8 +17,9 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 |---|---|---|
 | Core engine (plan, worker pool, timeouts, cancellation, partial runs) | done | engine and CLI tests |
 | Project discovery | done | `discovery_test.go`, fixtures' expected discovery |
-| Audit registry (RG-01 to RG-20, 71 controls) | done | `catalog_test.go` |
-| Tool registry and adapters (11 external, 8 native, 1 active probe) | done | `external_test.go` runs 9 scanners for real; OSV-Scanner and golangci-lint through the benchmark |
+| Audit registry (RG-01 to RG-20, 74 controls) | done | `catalog_test.go` |
+| Tool registry and adapters (15 external, 8 native, 1 active probe) | done | `external_test.go` and `unanalyzed_test.go` run the scanners for real; OSV-Scanner, its license mode and govulncheck through the networked benchmark |
+| Files a scanner could not analyze: reported, control WARNING, gate condition | done | `unanalyzed_test.go` runs ten scanners on broken files; engine and policy tests |
 | Verified tool installation | done | `toolman_test.go`; manual install of actionlint, Hadolint, ShellCheck with checksum verification |
 | Policy engine and gate | done | `policy_test.go` |
 | Evidence store with redaction and hashes | done | engine tests, redact tests |
@@ -60,7 +61,7 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 
 - Repository location and module path: `github.com/midsonlajeanty/release-guard`. The source repository is public and releases are published on GitHub since v0.2.0; no package registry or marketplace listing has been published.
 - JavaScript, PHP and Rust dependency vulnerabilities need a committed lockfile.
-- No adapters yet for ESLint, PHPStan, Psalm, Clippy, SpotBugs, ZAP, Schemathesis, Playwright, axe-core, Lighthouse, k6, Scorecard, govulncheck, cargo-deny (see TOOL-REGISTRY.md, planned section).
+- No adapters yet for ESLint, PHPStan, Psalm, Clippy, SpotBugs, ZAP, Schemathesis, Playwright, axe-core, Lighthouse, k6, Scorecard, cargo-deny (see TOOL-REGISTRY.md, planned section).
 - RG-01, RG-12, RG-13, RG-15 rely on contextual reviews only.
 - Windows: child processes of a timed-out scanner may survive.
 - Trivy Sigstore signatures are not verified by `tools install`; ShellCheck checksums were computed by the maintainers because upstream publishes none.

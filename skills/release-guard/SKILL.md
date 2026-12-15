@@ -16,7 +16,8 @@ Never call it `rg`: that is ripgrep.
    secure, compliant or ready.
 2. **No issue seen is not a pass.** Never claim a project is secure, compliant
    or ready because nothing was found. READY is not a guarantee. Always report
-   coverage, controls NOT_EXECUTED, missing tools and the gate's limits.
+   coverage, controls NOT_EXECUTED, missing tools, files not fully analyzed and
+   the gate's limits.
 3. **Reviews attest only agent and manual controls.** Tool and native controls
    are verified by tools. Every attestation carries a summary and `file:line`
    evidence. Every review finding carries severity and confidence; when unsure,
@@ -206,6 +207,7 @@ Run <run id>, revision <revision>, scope <audits or "all applicable">.
 - Conditions: <gate.conditions>
 - Reviews recorded: <control ids and states, reviewer>
 - Not executed: <controls NOT_EXECUTED or ERROR, grouped; missing tools>
+- Not fully analyzed: <files listed by the gate, with the tools concerned>
 - Limits: <gate.limits>, plus anything not covered by this scope
 
 Next steps

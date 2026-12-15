@@ -12,7 +12,7 @@ Find maintainability problems that linters miss and that raise the risk of defec
 
 ## Controls owned
 
-RG-02.C5 (complexity, duplication and naming). RG-02.C1 to C4 are linters and semgrep: never attest them.
+RG-02.C5 (complexity, duplication and naming). RG-02.C1 to C4, C6 and C7 are linters, semgrep and Lizard: never attest them. Start from the functions Lizard reports.
 
 ## Inputs
 

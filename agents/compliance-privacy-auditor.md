@@ -12,7 +12,7 @@ Map which personal data the project handles and how it is retained, deleted and 
 
 ## Controls owned
 
-RG-19.C2 (personal data inventory, retention and consent). RG-19.C1 is native. RG-19.C3 (manual, dependency licenses) only from a license report the user supplies.
+RG-19.C2 (personal data inventory, retention and consent). RG-19.C1 is native. RG-19.C3 (dependency licenses) is a tool control: never attest it; triage the licenses it raises.
 
 ## Inputs
 

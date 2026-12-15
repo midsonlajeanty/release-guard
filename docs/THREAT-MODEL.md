@@ -37,7 +37,8 @@ A malicious `release-guard.yaml` enables network access, project code execution 
 Some scanners execute or load project code or configuration: build scripts, linter plugins, test runners.
 
 - Adapters that would execute project code (`rg-test-run`) are marked `executes-project-code` and need `--allow-exec`; the adapter checks the permission itself as well as the planner.
-- golangci-lint runs with `--no-config` (a repository config can load plugins), `GOTOOLCHAIN=local`, and `GOFLAGS=-mod=mod` with `GOPROXY=off` when offline.
+- golangci-lint runs with `--no-config` (a repository config can load plugins), `GOTOOLCHAIN=local`, `GOFLAGS=-mod=readonly` so it cannot edit go.mod, and `GOPROXY=off` when offline. govulncheck uses the same environment.
+- Biome runs with Release Guard's own configuration, so a `biome.json` in the repository cannot load plugins or turn rules off. Lizard starts outside the repository because it reads `whitelizer.txt` from its working directory.
 - Scanners are invoked by absolute path with argument vectors, never through a shell; arguments containing NUL bytes are refused; the inherited environment is reduced to an allowlist so tokens in the operator's environment do not reach scanners.
 - Each tool runs in its own process group, killed on timeout or cancellation; stdout and stderr are capped.
 - Residual: scanners themselves may have vulnerabilities when parsing hostile input. Keep them updated; run Release Guard in a disposable CI job for untrusted contributions.
@@ -55,7 +56,7 @@ Comments or documents in the repository instruct an AI agent to mark controls as
 ### T4. Secret leakage
 
 - Gitleaks runs with `--redact`; evidence files and snippets go through redaction (private keys, cloud and SaaS tokens, JWTs, credentials in URLs, password assignments).
-- Release Guard never sends source code to external services. In `metadata` network mode, scanners may download rules and vulnerability data and send package names and versions (OSV); `--offline` disables all of it.
+- Release Guard never sends source code to external services. In `metadata` network mode, scanners may download rules and vulnerability data and send package names and versions (OSV, deps.dev, the Go vulnerability database and module proxy); `--offline` disables all of it.
 - The state directory ignores itself in git, except `reviews.json`.
 - The HTTP probe checks exposed `.env` or `.git` files by pattern only and stores the request log, not the body.
 - Residual: redaction is pattern based. Treat `.release-guard/` as sensitive and do not publish raw evidence.

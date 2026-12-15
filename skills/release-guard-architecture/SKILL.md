@@ -32,8 +32,8 @@ or refute each one by reading the code, and say which in your summary.
 | RG-02.C5 | Complexity, duplication and naming |
 | RG-03.C5 | Features presented as working are wired end to end |
 
-Never attest RG-02.C1 to C4 (linters, semgrep) or RG-03.C1 to C4
-(rg-integrity).
+Never attest RG-02.C1 to C4, C6 or C7 (linters, semgrep, Lizard) or
+RG-03.C1 to C4 (rg-integrity).
 
 ## 3. Checklist
 
