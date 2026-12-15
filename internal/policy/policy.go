@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/midsonlajeanty/release-guard/internal/catalog"
 	"github.com/midsonlajeanty/release-guard/internal/config"
 	"github.com/midsonlajeanty/release-guard/internal/model"
 )
@@ -101,6 +102,7 @@ func clone(p Profile) Profile {
 type Effective struct {
 	Profile
 	Relaxations []string `json:"relaxations,omitempty"`
+	leftOut     map[string]bool
 }
 
 func Resolve(name string, cfg *config.Config) (Effective, error) {
@@ -111,10 +113,19 @@ func Resolve(name string, cfg *config.Config) (Effective, error) {
 	if !ok {
 		return Effective{}, fmt.Errorf("%w %q (valid: %s)", ErrUnknownProfile, name, strings.Join(Names(), ", "))
 	}
-	eff := Effective{Profile: p}
+	eff := Effective{Profile: p, leftOut: map[string]bool{}}
 	for _, m := range cfg.Audits.Mandatory {
 		if !containsString(eff.Mandatory, m) && !containsString(eff.Mandatory, all) {
 			eff.Mandatory = append(eff.Mandatory, m)
+		}
+	}
+	if len(cfg.Exclude) > 0 {
+		eff.Relaxations = append(eff.Relaxations, "files left out of every check: "+strings.Join(cfg.Exclude, ", "))
+	}
+	for _, a := range catalog.MustLoad().Audits {
+		if why := cfg.Audits.LeavesOut(a); why != "" && eff.IsMandatory(a.Slug) {
+			eff.leftOut[a.Slug] = true
+			eff.Relaxations = append(eff.Relaxations, "mandatory audit "+a.Slug+" "+why)
 		}
 	}
 	for sevName, limit := range cfg.Thresholds.MaxOpen {
@@ -156,6 +167,32 @@ func containsString(list []string, v string) bool {
 	return false
 }
 
+// Reevaluate judges a stored run under another policy; mandatory audits that the run left out count as missing.
+func Reevaluate(run *model.AuditRun, eff Effective, now time.Time) {
+	for i := range run.Audits {
+		run.Audits[i].Mandatory = run.Audits[i].Selected && eff.IsMandatory(run.Audits[i].Slug)
+	}
+	run.Profile = eff.Name
+	run.Gate = Evaluate(run, eff, now)
+}
+
+func neverRun(run *model.AuditRun, eff Effective) []string {
+	if len(run.Selection) > 0 {
+		return nil
+	}
+	var out []string
+	for _, a := range run.Audits {
+		if a.Selected || !eff.IsMandatory(a.Slug) || eff.leftOut[a.Slug] {
+			continue
+		}
+		audit, _ := catalog.MustLoad().Audit(a.Slug)
+		if applies, _ := catalog.Applies(audit.AppliesWhen, run.Project); applies {
+			out = append(out, a.ID+" "+a.Slug)
+		}
+	}
+	return out
+}
+
 func Evaluate(run *model.AuditRun, eff Effective, now time.Time) model.GateResult {
 	g := model.GateResult{Decision: model.DecisionReady, Policy: eff.Name, EvaluatedAt: now}
 	add := func(rule string, outcome model.Decision, msg string, ids []string) {
@@ -187,7 +224,8 @@ func Evaluate(run *model.AuditRun, eff Effective, now time.Time) model.GateResul
 			add("warn_open."+string(sev), model.DecisionReadyConditions, fmt.Sprintf("%d open %s finding(s) must be accepted or fixed (target %d)", n, sev, limit), first(open[sev], 20))
 		}
 	}
-	var missing, errored []string
+	missing := neverRun(run, eff)
+	var errored []string
 	for _, a := range run.Audits {
 		if !a.Mandatory {
 			continue

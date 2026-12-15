@@ -270,10 +270,7 @@ func (s *server) call(ctx context.Context, name string, raw json.RawMessage) (st
 			if err != nil {
 				return "", err
 			}
-			for i := range run.Audits {
-				run.Audits[i].Mandatory = run.Audits[i].Selected && eff.IsMandatory(run.Audits[i].Slug)
-			}
-			run.Gate = policy.Evaluate(run, eff, time.Now().UTC())
+			policy.Reevaluate(run, eff, time.Now().UTC())
 		}
 		return toJSON(run.Gate)
 	case "remediation_plan":

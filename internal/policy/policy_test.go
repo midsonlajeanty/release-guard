@@ -183,3 +183,42 @@ func TestUnanalyzedFilesAreAConditionOfTheDecision(t *testing.T) {
 	}
 	t.Fatalf("no reason names the file: %+v", g.Reasons)
 }
+
+func TestRepositoryCannotHideScopeSilently(t *testing.T) {
+	for _, doc := range []string{"exclude: ['**']", "audits: {exclude: [security]}", "audits: {exclude: [RG-05]}", "audits: {include: [design]}"} {
+		cfg, err := config.Parse([]byte("version: 1\n" + doc + "\n"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if g := eval(t, baseRun(), "standard", cfg); g.Decision != model.DecisionReadyConditions {
+			t.Errorf("%s: got %s", doc, g.Decision)
+		}
+	}
+	cfg, err := config.Parse([]byte("version: 1\naudits: {exclude: [design]}\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if g := eval(t, baseRun(), "standard", cfg); g.Decision != model.DecisionReady {
+		t.Errorf("optional audit excluded: got %s", g.Decision)
+	}
+}
+
+func TestReevaluationCountsAuditsThatNeverRan(t *testing.T) {
+	run := baseRun()
+	run.Audits = append(run.Audits, model.AuditResult{ID: "RG-02", Slug: "quality", State: model.StateSkipped}, model.AuditResult{ID: "RG-16", Slug: "infrastructure", State: model.StateSkipped})
+	for profile, want := range map[string]model.Decision{"quick": model.DecisionReady, "standard": model.DecisionInconclusive, "production": model.DecisionBlocked} {
+		eff, err := Resolve(profile, config.Default())
+		if err != nil {
+			t.Fatal(err)
+		}
+		Reevaluate(run, eff, time.Now())
+		if run.Gate.Decision != want {
+			t.Errorf("%s: got %s, want %s", profile, run.Gate.Decision, want)
+		}
+		for _, r := range run.Gate.Reasons {
+			if strings.Contains(r.Message, "infrastructure") {
+				t.Errorf("%s: an audit that does not apply is reported missing: %s", profile, r.Message)
+			}
+		}
+	}
+}

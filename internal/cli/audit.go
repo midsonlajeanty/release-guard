@@ -293,11 +293,7 @@ func cmdGate(_ context.Context, a *App, g *globals, args []string) error {
 		if err != nil {
 			return usageErr("%v", err)
 		}
-		for i := range run.Audits {
-			run.Audits[i].Mandatory = run.Audits[i].Selected && eff.IsMandatory(run.Audits[i].Slug)
-		}
-		run.Profile = eff.Name
-		run.Gate = policy.Evaluate(run, eff, time.Now().UTC())
+		policy.Reevaluate(run, eff, time.Now().UTC())
 	}
 	if *format == "json" {
 		if err := writeJSON(a.Stdout, run.Gate); err != nil {

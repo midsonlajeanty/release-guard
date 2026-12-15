@@ -176,10 +176,8 @@ func isSelected(a catalog.Audit, selection []string, eff policy.Effective, cfg *
 		}
 		return false, "not selected for this run"
 	}
-	for _, e := range cfg.Audits.Exclude {
-		if e == a.Slug || e == a.ID {
-			return false, "excluded by release-guard.yaml"
-		}
+	if why := cfg.Audits.LeavesOut(a); why != "" {
+		return false, why
 	}
 	if len(cfg.Audits.Include) > 0 {
 		for _, i := range cfg.Audits.Include {

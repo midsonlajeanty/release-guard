@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -38,6 +39,17 @@ type Audits struct {
 	Include   []string `yaml:"include,omitempty" json:"include,omitempty"`
 	Exclude   []string `yaml:"exclude,omitempty" json:"exclude,omitempty"`
 	Mandatory []string `yaml:"mandatory,omitempty" json:"mandatory,omitempty"`
+}
+
+func (a Audits) LeavesOut(audit catalog.Audit) string {
+	names := func(s string) bool { return s == audit.Slug || s == audit.ID }
+	switch {
+	case slices.ContainsFunc(a.Exclude, names):
+		return "excluded by release-guard.yaml"
+	case len(a.Include) > 0 && !slices.ContainsFunc(a.Include, names):
+		return "not included by release-guard.yaml"
+	}
+	return ""
 }
 
 type SemgrepOptions struct {
