@@ -34,7 +34,7 @@ func activeControls(p *Plan) map[string]bool {
 	return active
 }
 
-var lowersInTests = map[string]bool{"semgrep": true, "golangci-lint": true, "bandit": true, "ruff": true, "biome": true, "lizard": true}
+var lowersInTests = map[string]bool{"semgrep": true, "golangci-lint": true, "bandit": true, "ruff": true, "biome": true, "lizard": true, "mago": true}
 
 func normalize(p *Plan, results []toolResult) []model.Finding {
 	active := activeControls(p)
@@ -247,6 +247,7 @@ var topics = map[string]struct {
 	"ruff.BLE001":                      {"swallowed-exception", false},
 	"bandit.B110":                      {"swallowed-exception", false},
 	"rg.tests.none":                    {"no-tests", true},
+	"mago.no-empty-catch-clause":       {"swallowed-exception", false},
 }
 
 var mergeClass = map[string]string{

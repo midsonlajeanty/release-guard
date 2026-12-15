@@ -54,6 +54,7 @@ audits:
       - {id: RG-02.C5, title: "Complexity, duplication and naming reviewed", method: agent, applies_when: [source]}
       - {id: RG-02.C6, title: "JavaScript and TypeScript lint (Biome)", method: tool, tools: [biome], applies_when: ["lang:JavaScript", "lang:TypeScript"]}
       - {id: RG-02.C7, title: "Function complexity measured (Lizard)", method: tool, tools: [lizard], applies_when: [source]}
+      - {id: RG-02.C8, title: "PHP lint (Mago)", method: tool, tools: [mago], applies_when: ["lang:PHP"]}
 
   - id: RG-03
     slug: ai-integrity

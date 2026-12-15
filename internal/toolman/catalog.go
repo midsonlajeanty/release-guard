@@ -109,6 +109,17 @@ var releases = []Release{
 			"windows/amd64": {gh + "sbdchd/squawk/releases/download/v2.75.0/squawk-windows-x64.exe", "5fcc08221ea16a1cca8747c7b2f806898150f07588e680682f829711d85ea249", "raw", ""},
 		},
 	},
+	{
+		Tool: "mago", Version: "1.66.3", License: "MIT OR Apache-2.0",
+		ChecksumSource: "SHA-256 digests GitHub computed for the upstream release assets, read on 2026-12-15",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "carthage-software/mago/releases/download/1.66.3/mago-1.66.3-x86_64-unknown-linux-musl.tar.gz", "c70669d844e53373ced08bcfac72a029c630c7beaa9a851bb528c943adc75552", "tar.gz", "mago-1.66.3-x86_64-unknown-linux-musl/mago"},
+			"linux/arm64":   {gh + "carthage-software/mago/releases/download/1.66.3/mago-1.66.3-aarch64-unknown-linux-musl.tar.gz", "addd585ecb47770f9922485638484752b7fc783cf43d6688b3a781d41b0d13c1", "tar.gz", "mago-1.66.3-aarch64-unknown-linux-musl/mago"},
+			"darwin/amd64":  {gh + "carthage-software/mago/releases/download/1.66.3/mago-1.66.3-x86_64-apple-darwin.tar.gz", "59580a1267bcbcbeca6e5559d1f3ec93c7b762d39a148f9df9ea252e913c7b02", "tar.gz", "mago-1.66.3-x86_64-apple-darwin/mago"},
+			"darwin/arm64":  {gh + "carthage-software/mago/releases/download/1.66.3/mago-1.66.3-aarch64-apple-darwin.tar.gz", "df0f2a1c655227de7180c3b4d32d6d76552e39fe168976ca5c8d0b3e0dddb7ce", "tar.gz", "mago-1.66.3-aarch64-apple-darwin/mago"},
+			"windows/amd64": {gh + "carthage-software/mago/releases/download/1.66.3/mago-1.66.3-x86_64-pc-windows-msvc.zip", "1ed2f9ff0eb15a6bf9b35868a9d8a6d45b97c6093e45cafebf57066d3aaf0c02", "zip", "mago-1.66.3-x86_64-pc-windows-msvc/mago.exe"},
+		},
+	},
 }
 
 func Releases() []Release { return releases }
