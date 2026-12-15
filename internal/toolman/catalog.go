@@ -1,0 +1,100 @@
+package toolman
+
+type Asset struct {
+	URL     string `json:"url"`
+	SHA256  string `json:"sha256"`
+	Archive string `json:"archive"`
+	Member  string `json:"member,omitempty"`
+}
+
+type Release struct {
+	Tool           string           `json:"tool"`
+	Version        string           `json:"version"`
+	License        string           `json:"license"`
+	ChecksumSource string           `json:"checksum_source"`
+	Assets         map[string]Asset `json:"assets"`
+}
+
+const gh = "https://github.com/"
+
+var releases = []Release{
+	{
+		Tool: "gitleaks", Version: "8.30.1", License: "MIT",
+		ChecksumSource: "gitleaks_8.30.1_checksums.txt published with the upstream release",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz", "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb", "tar.gz", "gitleaks"},
+			"linux/arm64":   {gh + "gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_arm64.tar.gz", "e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080", "tar.gz", "gitleaks"},
+			"darwin/amd64":  {gh + "gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_darwin_x64.tar.gz", "dfe101a4db2255fc85120ac7f3d25e4342c3c20cf749f2c20a18081af1952709", "tar.gz", "gitleaks"},
+			"darwin/arm64":  {gh + "gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_darwin_arm64.tar.gz", "b40ab0ae55c505963e365f271a8d3846efbc170aa17f2607f13df610a9aeb6a5", "tar.gz", "gitleaks"},
+			"windows/amd64": {gh + "gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_windows_x64.zip", "d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e", "zip", "gitleaks.exe"},
+			"windows/arm64": {gh + "gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_windows_arm64.zip", "b95f5e4f5c425cedca7ee203d9afd29597e692c4924a12ed42f970537c72cc0f", "zip", "gitleaks.exe"},
+		},
+	},
+	{
+		Tool: "osv-scanner", Version: "2.7.1", License: "Apache-2.0",
+		ChecksumSource: "osv-scanner_SHA256SUMS published with the upstream release",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64", "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8", "raw", ""},
+			"linux/arm64":   {gh + "google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_arm64", "983d22fbad9724514e3fcc6acc83b5fa64c5ffa6b0d9f510028f22c1b223ff81", "raw", ""},
+			"darwin/amd64":  {gh + "google/osv-scanner/releases/download/v2.7.1/osv-scanner_darwin_amd64", "b8420d5485ba792626315f1bf9a5a2046e971d38eea75bf9090c38852dbc3b1b", "raw", ""},
+			"darwin/arm64":  {gh + "google/osv-scanner/releases/download/v2.7.1/osv-scanner_darwin_arm64", "b22c02877a811c8f78956e8643efa554932b7378f590d13f8e97d4e9448a29f3", "raw", ""},
+			"windows/amd64": {gh + "google/osv-scanner/releases/download/v2.7.1/osv-scanner_windows_amd64.exe", "7121dcf420aefbbf89a7f0050c4d3094e079ff93afd334dfc96f16b02ec85800", "raw", ""},
+			"windows/arm64": {gh + "google/osv-scanner/releases/download/v2.7.1/osv-scanner_windows_arm64.exe", "5f3998b55c9268f8468502bbcb60645038fd5b145ee5e685e6ae2a32e923afc7", "raw", ""},
+		},
+	},
+	{
+		Tool: "actionlint", Version: "1.7.12", License: "MIT",
+		ChecksumSource: "actionlint_1.7.12_checksums.txt published with the upstream release",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz", "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8", "tar.gz", "actionlint"},
+			"linux/arm64":   {gh + "rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_arm64.tar.gz", "325e971b6ba9bfa504672e29be93c24981eeb1c07576d730e9f7c8805afff0c6", "tar.gz", "actionlint"},
+			"darwin/amd64":  {gh + "rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_darwin_amd64.tar.gz", "5b44c3bc2255115c9b69e30efc0fecdf498fdb63c5d58e17084fd5f16324c644", "tar.gz", "actionlint"},
+			"darwin/arm64":  {gh + "rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_darwin_arm64.tar.gz", "aba9ced2dee8d27fecca3dc7feb1a7f9a52caefa1eb46f3271ea66b6e0e6953f", "tar.gz", "actionlint"},
+			"windows/amd64": {gh + "rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_windows_amd64.zip", "6e7241b51e6817ea6a047693d8e6fed13b31819c9a0dd6c5a726e1592d22f6e9", "zip", "actionlint.exe"},
+			"windows/arm64": {gh + "rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_windows_arm64.zip", "cadcf7ea4efe3a68728893813643cebe1185e5b1d4be5b96245f65c9a4d5ea41", "zip", "actionlint.exe"},
+		},
+	},
+	{
+		Tool: "trivy", Version: "0.77.0", License: "Apache-2.0",
+		ChecksumSource: "trivy_0.77.0_checksums.txt published with the upstream release (also signed with Sigstore upstream)",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.tar.gz", "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6", "tar.gz", "trivy"},
+			"linux/arm64":   {gh + "aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-ARM64.tar.gz", "fd74c0251b136a68532f1cdbe38c3a52c2da1b4f11b0b81f643babfbc36ca595", "tar.gz", "trivy"},
+			"darwin/amd64":  {gh + "aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_macOS-64bit.tar.gz", "80418b41b3371b2013a28d438f6051e0d430ba6619a71efb4bcb423b367fdfd7", "tar.gz", "trivy"},
+			"darwin/arm64":  {gh + "aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_macOS-ARM64.tar.gz", "83a0ed9b360e31c07b9bdfed3dadea01136f83fbe3b7f6f57112b2aa033783c5", "tar.gz", "trivy"},
+			"windows/amd64": {gh + "aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_windows-64bit.zip", "a9edb7f1fa8cc1617368dc9012a949448f37e0649f3995028bf15d0915115ceb", "zip", "trivy.exe"},
+		},
+	},
+	{
+		Tool: "hadolint", Version: "2.16.1", License: "GPL-3.0",
+		ChecksumSource: "checksums.sha256 published with the upstream release",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "hadolint/hadolint/releases/download/v2.16.1/hadolint-linux-x86_64", "a61d39d96e6567f80066a978f37374116392ebae7024f1e09130eb1c96402244", "raw", ""},
+			"linux/arm64":   {gh + "hadolint/hadolint/releases/download/v2.16.1/hadolint-linux-arm64", "1456de767eff1cdd566a4a2f73d600f98d9f7af7e010212de98b40a02e02802e", "raw", ""},
+			"darwin/amd64":  {gh + "hadolint/hadolint/releases/download/v2.16.1/hadolint-macos-x86_64", "a92fe0bfefe1d4aa5082c54ad051f1e9c8b5b21f0a9cfa475867ee1cd5882672", "raw", ""},
+			"darwin/arm64":  {gh + "hadolint/hadolint/releases/download/v2.16.1/hadolint-macos-arm64", "9c04539bd0eb6306b07bb42431013ddc2099f3d3e2363449df11709008d61712", "raw", ""},
+			"windows/amd64": {gh + "hadolint/hadolint/releases/download/v2.16.1/hadolint-windows-x86_64.exe", "5a6143afe4def7cab2d0f7deb1038171ee16095c2a020df648fdb75d541301da", "raw", ""},
+		},
+	},
+	{
+		Tool: "shellcheck", Version: "0.11.0", License: "GPL-3.0",
+		ChecksumSource: "computed by Release Guard maintainers from the upstream release assets on 2026-12-14; upstream publishes no checksum file",
+		Assets: map[string]Asset{
+			"linux/amd64":  {gh + "koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.gz", "b7af85e41cc99489dcc21d66c6d5f3685138f06d34651e6d34b42ec6d54fe6f6", "tar.gz", "shellcheck-v0.11.0/shellcheck"},
+			"linux/arm64":  {gh + "koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.aarch64.tar.gz", "68a8133197a50beb8803f8d42f9908d1af1c5540d4bb05fdfca8c1fa47decefc", "tar.gz", "shellcheck-v0.11.0/shellcheck"},
+			"darwin/amd64": {gh + "koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.darwin.x86_64.tar.gz", "c2c15e08df0e8fbc374c335b230a7ee958c313fa5714817a59aa59f1aa594f51", "tar.gz", "shellcheck-v0.11.0/shellcheck"},
+			"darwin/arm64": {gh + "koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.darwin.aarch64.tar.gz", "339b930feb1ea764467013cc1f72d09cd6b869ebf1013296ba9055ab2ffbd26f", "tar.gz", "shellcheck-v0.11.0/shellcheck"},
+		},
+	},
+}
+
+func Releases() []Release { return releases }
+
+func Find(tool string) (Release, bool) {
+	for _, r := range releases {
+		if r.Tool == tool {
+			return r, true
+		}
+	}
+	return Release{}, false
+}
