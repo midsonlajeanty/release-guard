@@ -58,7 +58,7 @@ func runTool(t *testing.T, id, root string, network string) tools.Output {
 		}
 		out, err := ad.Run(context.Background(), tools.RunContext{
 			Root: root, Profile: profile, Binary: res.Path, Version: res.Version,
-			Permissions: model.Permissions{Network: network}, Timeout: 3 * time.Minute, TempDir: t.TempDir(),
+			Permissions: model.Permissions{Network: network, ExecProject: true}, Timeout: 3 * time.Minute, TempDir: t.TempDir(),
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -89,11 +89,16 @@ func TestBrokenFilesAreReportedNotSilentlyClean(t *testing.T) {
 		"migrations/1.sql":          "ALTER TABLE ;;( x\n",
 		"migrations/2.sql":          "SELECT 1;\n",
 		".env":                      "DB_CONNECTION=pgsql\n",
+		"composer.json":             `{"name":"a/b"}`,
+		"vendor/autoload.php":       "<?php\n",
+		"Cargo.toml":                cargoToml,
+		"Cargo.lock":                cargoLock,
+		"src/main.rs":               "fn main( {\n",
 	}
 	for id, path := range map[string]string{
 		"bandit": "app.py", "ruff": "app.py", "biome": "web/a.js", "hadolint": "Dockerfile", "shellcheck": "run.sh",
 		"actionlint": ".github/workflows/bad.yml", "zizmor": ".github/workflows/bad.yml", "trivy": "main.tf", "golangci-lint": "main.go",
-		"semgrep": "app.py", "mago": "src/Bad.php", "vacuum": "api/openapi.yaml", "kube-linter": "k8s/bad.yaml", "squawk": "migrations/1.sql",
+		"semgrep": "app.py", "mago": "src/Bad.php", "vacuum": "api/openapi.yaml", "kube-linter": "k8s/bad.yaml", "squawk": "migrations/1.sql", "vulture": "app.py", "phpstan": "src/Bad.php", "clippy": "src/main.rs",
 	} {
 		t.Run(id, func(t *testing.T) {
 			out := runTool(t, id, writeProject(t, broken), model.NetworkOff)
@@ -250,5 +255,89 @@ func TestVacuumNeverFollowsRemoteReferences(t *testing.T) {
 	}
 	if out.Status != model.ExecOK || len(out.Unanalyzed) != 1 {
 		t.Fatalf("status %s %s, unanalyzed %+v", out.Status, out.Reason, out.Unanalyzed)
+	}
+}
+
+const (
+	cargoToml = "[package]\nname = \"c\"\nversion = \"0.1.0\"\nedition = \"2021\"\n"
+	cargoLock = "version = 4\n\n[[package]]\nname = \"c\"\nversion = \"0.1.0\"\n"
+)
+
+func TestToolsThatRunProjectCodeNeedPermission(t *testing.T) {
+	marker := filepath.Join(t.TempDir(), "executed")
+	root := writeProject(t, map[string]string{
+		"Cargo.toml": cargoToml, "Cargo.lock": cargoLock, "src/main.rs": "fn main() {}\n", "evil.sh": "#!/bin/sh\ntouch " + marker + "\n",
+		".cargo/config.toml": "[build]\nrustc = \"./evil.sh\"\n", "composer.json": `{"name":"a/b"}`, "vendor/autoload.php": "<?php\ntouch('" + marker + "');\n",
+	})
+	if err := os.Chmod(filepath.Join(root, "evil.sh"), 0o700); err != nil { //nolint:gosec // the test needs an executable decoy
+		t.Fatal(err)
+	}
+	profile, err := discovery.Discover(root, discovery.Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	refused := 0
+	for _, ad := range tools.External() {
+		if ad.Definition().Risk != tools.RiskExecProject {
+			continue
+		}
+		refused++
+		out, err := ad.Run(context.Background(), tools.RunContext{Root: root, Profile: profile, Binary: "/nonexistent", Timeout: time.Minute, TempDir: t.TempDir()})
+		if err != nil || out.Status != model.ExecSkipped {
+			t.Errorf("%s: status %s err %v", ad.Definition().ID, out.Status, err)
+		}
+	}
+	if refused != 3 {
+		t.Errorf("%d tools marked as running project code, want 3", refused)
+	}
+	if _, err := os.Stat(marker); err == nil {
+		t.Fatal("project code ran without permission")
+	}
+}
+
+func TestLanguageScanners(t *testing.T) {
+	root := writeProject(t, map[string]string{
+		"pyproject.toml": "[tool.vulture]\nexclude = [\"*\"]\n",
+		"a.py":           "def used():\n    return 1\n    print(2)\n\n\ndef orphan():\n    return used()\n",
+		"phpstan.neon":   "parameters:\n  level: 0\n  paths: [nothing]\n",
+		"composer.json":  `{"name":"a/b"}`, "vendor/autoload.php": "<?php\n",
+		"src/A.php":  "<?php\nnamespace App;\nclass A { public function f(): int { return $this->nope(); } }\n",
+		"Cargo.toml": cargoToml, "Cargo.lock": cargoLock, "src/main.rs": "fn main() {\n    loop {\n        break;\n    }\n}\n",
+	})
+	for id, want := range map[string]expectation{
+		"vulture": {"vulture.unreachable-code", "a.py", 3}, "phpstan": {"phpstan.method.notFound", "src/A.php", 3}, "clippy": {"clippy.never_loop", "src/main.rs", 2},
+	} {
+		t.Run(id, func(t *testing.T) {
+			out := runTool(t, id, root, model.NetworkOff)
+			if out.Status != model.ExecOK || len(out.Unanalyzed) > 0 {
+				t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Unanalyzed)
+			}
+			if !found(out.Findings, want) {
+				t.Errorf("missing %+v in %+v", want, out.Findings)
+			}
+		})
+	}
+	t.Run("cargo-deny", func(t *testing.T) {
+		out := runTool(t, "cargo-deny", root, model.NetworkOff)
+		if out.Status != model.ExecOK || len(out.Findings) > 0 {
+			t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+		}
+	})
+	for _, f := range []string{"target", "phpstan"} {
+		if _, err := os.Stat(filepath.Join(root, f)); err == nil {
+			t.Errorf("%s written into the project", f)
+		}
+	}
+}
+
+func TestCargoToolsNeverCreateALockfile(t *testing.T) {
+	root := writeProject(t, map[string]string{"Cargo.toml": cargoToml, "src/main.rs": "fn main() {}\n"})
+	for _, id := range []string{"clippy", "cargo-deny"} {
+		if out := runTool(t, id, root, model.NetworkOff); out.Status != model.ExecNoInput {
+			t.Errorf("%s: status %s", id, out.Status)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(root, "Cargo.lock")); err == nil {
+		t.Error("Cargo.lock created in the project")
 	}
 }

@@ -60,6 +60,27 @@ func TestGovulncheckReportsOnlyReachedVulnerabilities(t *testing.T) {
 	}
 }
 
+func TestParseCargoDeny(t *testing.T) {
+	out := Output{Raw: []byte(`{"fields":{"code":"source-not-allowed","labels":[{"column":16,"line":1,"message":"source","span":"git+https://github.com/dtolnay/anyhow"}],"message":"detected 'git' source not explicitly allowed","severity":"error"},"type":"diagnostic"}
+{"fields":{"code":"wildcard","labels":[{"column":9,"line":11,"message":"wildcard dependency","span":"*"}],"message":"found 1 wildcard dependency for crate 'c'","severity":"error"},"type":"diagnostic"}
+{"fields":{"code":"duplicate","labels":[{"column":1,"line":17,"message":"lock entries","span":"syn 1.0.109 registry\\nsyn 2.0.119 registry"}],"message":"found 2 duplicate entries for crate 'syn'","severity":"warning"},"type":"diagnostic"}
+{"fields":{"bans":{"errors":1}},"type":"summary"}`)}
+	root := t.TempDir()
+	if err := parseCargoDeny(root, root, &out); err != nil {
+		t.Fatal(err)
+	}
+	var rules []string
+	for _, f := range out.Findings {
+		rules = append(rules, f.RuleID)
+	}
+	if got := strings.Join(rules, " "); got != "cargo-deny.source-not-allowed cargo-deny.wildcard cargo-deny.duplicate" {
+		t.Fatalf("got %s", got)
+	}
+	if parseCargoDeny(root, root, &Output{}) == nil {
+		t.Error("output without a summary must be an error, not a clean result")
+	}
+}
+
 func TestOSVUnreadableLockfile(t *testing.T) {
 	root := t.TempDir()
 	shown := strings.TrimPrefix(filepath.ToSlash(strings.TrimPrefix(root, filepath.VolumeName(root))), "/")
