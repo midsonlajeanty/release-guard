@@ -25,7 +25,7 @@ func (phpstanAdapter) Definition() Definition {
 		License: "MIT", Capabilities: []string{"php-types"}, Platforms: allPlatforms,
 		Install: []string{"composer global require phpstan/phpstan"}, Network: "none",
 		Risk: RiskExecProject, Timeout: 15 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"--version"},
-		Notes: fmt.Sprintf("Requires --allow-exec: it loads the project's vendor/autoload.php, which runs code. Level %d with Release Guard's own configuration; needs the Composer dependencies installed.", phpstanLevel),
+		Notes: fmt.Sprintf("Requires --allow-exec: it loads the project's vendor/autoload.php, which runs code. Level %d with Release Guard's own configuration, without magic methods and properties, which frameworks such as Laravel rely on, nor Blade templates; needs the Composer dependencies installed.", phpstanLevel),
 	}
 }
 
@@ -121,12 +121,14 @@ func (phpstanAdapter) analyze(ctx context.Context, rc RunContext, dir string, ne
 		}
 		sort.Strings(files)
 		again := false
+		seen := map[string]bool{}
 		for _, f := range files {
-			rel := Rel(rc.Root, f)
+			file, _, _ := strings.Cut(f, " (in context of ")
+			rel := Rel(rc.Root, file)
 			for _, m := range doc.Files[f].Messages {
 				if m.Identifier == "phpstan.parse" {
 					broken = append(broken, model.FileIssue{Path: rel, Line: m.Line, Reason: firstLine(m.Message)})
-					excluded = append(excluded, f)
+					excluded = append(excluded, file)
 					again = true
 					break
 				}
@@ -134,6 +136,12 @@ func (phpstanAdapter) analyze(ctx context.Context, rc RunContext, dir string, ne
 					out.unanalyzed(rel, m.Line, firstLine(m.Message))
 					continue
 				}
+				// A trait is analyzed once per class that uses it.
+				key := fmt.Sprintf("%s:%d:%s", rel, m.Line, m.Identifier)
+				if seen[key] {
+					continue
+				}
+				seen[key] = true
 				out.Findings = append(out.Findings, RawFinding{
 					RuleID: "phpstan." + m.Identifier, Title: firstSentence(m.Message), Description: strings.TrimSpace(m.Message + " " + m.Tip),
 					Severity: model.SeverityMedium, Confidence: model.ConfidenceMedium, Kind: model.KindDetected,
@@ -151,12 +159,13 @@ func (phpstanAdapter) analyze(ctx context.Context, rc RunContext, dir string, ne
 }
 
 func phpstanConfig(rc RunContext, dir string, excluded []string) (string, error) {
-	exclude := slices.Clone(excluded)
+	exclude := append(slices.Clone(excluded), "*.blade.php")
 	for _, d := range sortedIgnored() {
 		exclude = append(exclude, "*/"+d+"/*")
 	}
 	body, err := json.Marshal(map[string]any{"parameters": map[string]any{
 		"level": phpstanLevel, "paths": []string{dir}, "tmpDir": filepath.Join(rc.TempDir, "phpstan"),
+		"reportMagicMethods": false, "reportMagicProperties": false,
 		"excludePaths": map[string]any{"analyse": exclude},
 	}})
 	if err != nil {

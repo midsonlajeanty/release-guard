@@ -32,6 +32,8 @@ expect:
   - {rule: kube-linter.dangling-service, path: k8s/service.yaml}
   - {rule: trivy.KSV-0017, path: k8s/deployment.yaml}
   - {rule: vulture.unreachable-code, path: legacy.py, line: 3}
+  - {rule: mypy.return-value, path: legacy.py, line: 7}
 forbid:
+  - {rule: "mypy.*", path: app.py}
   - {rule: vulture.unreachable-code, path: app.py}
   - {rule: "rg.integrity.*", path: README.md}
