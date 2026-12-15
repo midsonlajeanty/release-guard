@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Release Guard: {{.Run.Project.Name}}</title>
+<style>
+:root {
+  --ink: #15181e; --muted: #5b6270; --line: #e3e1db; --paper: #faf9f6; --card: #ffffff;
+  --ready: #1f7a4d; --cond: #a2620b; --blocked: #b42318; --inconclusive: #6941c6;
+  --crit: #b42318; --high: #d1491f; --med: #b7791f; --low: #2f6f8f; --info: #7a808c;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #eceae4; --muted: #a3a8b3; --line: #2c3039; --paper: #121419; --card: #1a1d24; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 var(--sans); }
+main { max-width: 1120px; margin: 0 auto; padding: 40px 24px 80px; }
+header { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; border-bottom: 1px solid var(--line); padding-bottom: 28px; }
+.brand { font: 600 12px/1 var(--mono); letter-spacing: .08em; color: var(--muted); }
+h1 { font-size: 30px; line-height: 1.15; margin: 10px 0 6px; font-weight: 650; }
+h2 { font-size: 18px; margin: 44px 0 14px; font-weight: 650; }
+.meta { color: var(--muted); font-size: 13px; }
+.meta code, td code, .mono { font-family: var(--mono); font-size: 12.5px; }
+.decision { text-align: right; }
+.decision .label { font-size: 12px; color: var(--muted); }
+.decision .value { font-size: 26px; font-weight: 700; margin-top: 4px; }
+.READY { color: var(--ready); } .READY_WITH_CONDITIONS { color: var(--cond); } .BLOCKED { color: var(--blocked); } .INCONCLUSIVE { color: var(--inconclusive); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); margin-top: 28px; }
+.kpi { background: var(--card); padding: 16px 18px; }
+.kpi .n { font-size: 26px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.kpi .t { font-size: 12.5px; color: var(--muted); }
+.sev { display: inline-block; min-width: 64px; font: 600 11px/20px var(--mono); text-transform: uppercase; letter-spacing: .04em; }
+.sev.critical { color: var(--crit); } .sev.high { color: var(--high); } .sev.medium { color: var(--med); } .sev.low { color: var(--low); } .sev.info { color: var(--info); }
+table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); font-size: 13.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 12px; background: transparent; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.state { font: 600 11.5px/1 var(--mono); }
+.state.PASS { color: var(--ready); } .state.FAIL { color: var(--blocked); } .state.WARNING { color: var(--cond); }
+.state.ERROR, .state.INCONCLUSIVE { color: var(--inconclusive); } .state.NOT_EXECUTED, .state.SKIPPED, .state.NOT_APPLICABLE { color: var(--muted); }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; min-width: 120px; }
+.bar span { display: block; height: 100%; background: var(--ink); }
+.reasons li { margin: 4px 0; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.toolbar button, .toolbar input { font: inherit; font-size: 13px; padding: 6px 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 6px; cursor: pointer; }
+.toolbar button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.toolbar input { flex: 1; min-width: 200px; cursor: text; }
+details.finding { background: var(--card); border: 1px solid var(--line); border-top: none; }
+details.finding:first-of-type { border-top: 1px solid var(--line); }
+details.finding summary { display: grid; grid-template-columns: 76px 1fr auto; gap: 12px; padding: 11px 14px; cursor: pointer; list-style: none; }
+details.finding summary::-webkit-details-marker { display: none; }
+details.finding summary .loc { color: var(--muted); font: 12px var(--mono); }
+details.finding .body { padding: 0 14px 14px 102px; font-size: 13.5px; }
+details.finding .body dt { color: var(--muted); font-size: 12px; margin-top: 8px; }
+details.finding .body dd { margin: 2px 0 0; }
+pre { background: var(--paper); border: 1px solid var(--line); padding: 8px 10px; overflow-x: auto; font: 12.5px var(--mono); margin: 0; }
+.tag { display: inline-block; font: 11px/18px var(--mono); padding: 0 6px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); margin-left: 6px; }
+.limits { color: var(--muted); font-size: 13px; border-left: 2px solid var(--line); padding-left: 14px; }
+footer { margin-top: 56px; color: var(--muted); font-size: 12.5px; }
+@media (max-width: 720px) {
+  header { grid-template-columns: 1fr; } .decision { text-align: left; }
+  details.finding .body { padding-left: 14px; } details.finding summary { grid-template-columns: 70px 1fr; }
+  details.finding summary .loc { grid-column: 2; }
+  table { display: block; overflow-x: auto; }
+}
+@media print { .toolbar { display: none; } details.finding { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <div class="brand">RELEASE GUARD</div>
+    <h1>{{.Run.Project.Name}}</h1>
+    <div class="meta">Revision <code>{{.Run.Revision.String}}</code>{{if .Run.Revision.Branch}} on {{.Run.Revision.Branch}}{{end}} · policy <strong>{{.Run.Profile}}</strong> · run <code>{{.Run.RunID}}</code> · {{.Run.FinishedAt.Format "2006-01-02 15:04 MST"}}</div>
+  </div>
+  <div class="decision">
+    <div class="label">Release decision</div>
+    <div class="value {{.Run.Gate.Decision}}">{{decision .Run.Gate.Decision}}</div>
+  </div>
+</header>
+
+<section class="kpis" aria-label="Key indicators">
+  <div class="kpi"><div class="n">{{score .Run.Score.Overall}}</div><div class="t">Overall score / 100</div></div>
+  <div class="kpi"><div class="n">{{score .Run.Score.Security}}</div><div class="t">Security score</div></div>
+  <div class="kpi"><div class="n">{{pct .Run.Score.Coverage}}%</div><div class="t">Control coverage</div></div>
+  <div class="kpi"><div class="n">{{.Run.Score.Confidence}}</div><div class="t">Confidence</div></div>
+  <div class="kpi"><div class="n">{{index .Counts "critical"}} / {{index .Counts "high"}}</div><div class="t">Open critical / high</div></div>
+</section>
+
+<h2>Why this decision</h2>
+<ul class="reasons">
+{{range .Run.Gate.Reasons}}<li><span class="state {{if eq .Outcome "READY"}}PASS{{else if eq .Outcome "BLOCKED"}}FAIL{{else if eq .Outcome "INCONCLUSIVE"}}INCONCLUSIVE{{else}}WARNING{{end}}">{{decision .Outcome}}</span> {{.Message}}</li>
+{{end}}</ul>
+<p class="meta">Residual risk: {{.Run.Score.ResidualRisk}}</p>
+
+<h2>Scores by domain</h2>
+<table>
+<thead><tr><th>Domain</th><th class="num">Weight</th><th class="num">Score</th><th></th><th class="num">Audits with results</th></tr></thead>
+<tbody>
+{{range .Run.Score.Domains}}<tr><td>{{.Name}}</td><td class="num">{{.Weight}}%</td><td class="num">{{score .Score}}</td><td><div class="bar"><span style="width: {{width .Score}}%"></span></div></td><td class="num">{{.Executed}} of {{len .Audits}}</td></tr>
+{{end}}</tbody>
+</table>
+
+<h2>Audits</h2>
+<table>
+<thead><tr><th>Audit</th><th>State</th><th class="num">Score</th><th class="num">Controls run</th><th>Note</th></tr></thead>
+<tbody>
+{{range .Run.Audits}}{{$e := executed .}}<tr><td><span class="mono">{{.ID}}</span> {{.Name}}{{if .Mandatory}}<span class="tag">mandatory</span>{{end}}</td><td><span class="state {{.State}}">{{.State}}</span></td><td class="num">{{score .Score}}</td><td class="num">{{index $e 0}}/{{index $e 1}}</td><td class="meta">{{.Reason}}</td></tr>
+{{end}}</tbody>
+</table>
+
+<h2>Findings</h2>
+<div class="toolbar" role="group" aria-label="Filter findings">
+  <button type="button" data-sev="all" aria-pressed="true">All</button>
+  {{range .Severities}}<button type="button" data-sev="{{.}}" aria-pressed="false">{{.}} ({{index $.Counts .}})</button>{{end}}
+  <input type="search" id="q" placeholder="Filter by text, file or rule" aria-label="Filter findings by text">
+</div>
+<div id="findings">
+{{range .Run.Findings}}<details class="finding" data-sev="{{.Severity}}" data-text="{{lower .Title}} {{lower .Location.Path}} {{lower .RuleID}} {{lower .ID}}">
+  <summary><span class="sev {{.Severity}}">{{.Severity}}</span><span>{{.Title}}{{if eq .Kind "heuristic"}}<span class="tag">heuristic</span>{{end}}{{if eq .Kind "review"}}<span class="tag">review</span>{{end}}{{if isNew .}}<span class="tag">new</span>{{end}}{{if not (open .)}}<span class="tag">{{.Status}}</span>{{end}}</span><span class="loc">{{location .}}</span></summary>
+  <dl class="body">
+    <dt>Identifier</dt><dd class="mono">{{.ID}} · {{.RuleID}}</dd>
+    <dt>Audit and control</dt><dd>{{.AuditID}} · {{.ControlID}}</dd>
+    <dt>Detected by</dt><dd>{{tools .}} · confidence {{.Confidence}} · status {{.Status}}</dd>
+    {{if and .Description (ne .Description .Title)}}<dt>Detail</dt><dd>{{.Description}}</dd>{{end}}
+    {{if .Snippet}}<dt>Code</dt><dd><pre>{{.Snippet}}</pre></dd>{{end}}
+    {{if .Recommendation}}<dt>Recommendation</dt><dd>{{.Recommendation}}</dd>{{end}}
+    {{if .References}}<dt>References</dt><dd>{{range $i, $r := .References}}{{if $i}}; {{end}}{{$r.Standard}} {{$r.ID}}{{if $r.Version}} ({{$r.Version}}){{end}}{{end}}</dd>{{end}}
+    {{if .StatusReason}}<dt>Status reason</dt><dd>{{.StatusReason}}</dd>{{end}}
+  </dl>
+</details>
+{{else}}<p class="meta">No finding in the audited scope.</p>
+{{end}}</div>
+
+<h2>Controls not executed</h2>
+{{if .NotExecuted}}<table>
+<thead><tr><th>Control</th><th>Method</th><th>State</th><th>Reason</th></tr></thead>
+<tbody>
+{{range .NotExecuted}}<tr><td><span class="mono">{{.Control.ID}}</span> {{.Control.Title}}</td><td>{{.Control.Method}}</td><td><span class="state {{.Control.State}}">{{.Control.State}}</span></td><td class="meta">{{.Control.Reason}}</td></tr>
+{{end}}</tbody>
+</table>{{else}}<p class="meta">Every applicable control of the selected audits was executed.</p>{{end}}
+
+<h2>Tools and evidence</h2>
+<table>
+<thead><tr><th>Tool</th><th>Version</th><th>Status</th><th class="num">Time</th><th class="num">Findings</th><th>Evidence (sha256)</th></tr></thead>
+<tbody>
+{{range .Run.Executions}}<tr><td>{{.Tool}}</td><td class="mono">{{.Version}}</td><td><span class="state {{if eq .Status "ok"}}PASS{{else if eq .Status "missing"}}NOT_EXECUTED{{else}}ERROR{{end}}">{{.Status}}</span>{{if and .Reason (ne .Status "ok")}} <span class="meta">{{.Reason}}</span>{{end}}</td><td class="num">{{seconds .DurationMS}}</td><td class="num">{{.Findings}}</td><td class="mono">{{with index $.Evidence .EvidenceID}}{{.Path}} {{short .SHA256}}{{end}}</td></tr>
+{{end}}</tbody>
+</table>
+
+<h2>Scope of this decision</h2>
+<div class="limits">{{range .Run.Gate.Limits}}<p>{{.}}</p>{{end}}</div>
+
+<footer>Generated by Release Guard {{.Run.GuardVersion}}. Findings marked heuristic or review need human confirmation. Raw tool output is stored, redacted, under <code>.release-guard/runs/{{.Run.RunID}}/evidence</code>.</footer>
+</main>
+<script>
+(function () {
+  var sev = "all", q = document.getElementById("q");
+  var buttons = document.querySelectorAll(".toolbar button");
+  function apply() {
+    var text = q.value.toLowerCase();
+    document.querySelectorAll("details.finding").forEach(function (d) {
+      var ok = (sev === "all" || d.dataset.sev === sev) && (!text || d.dataset.text.indexOf(text) >= 0);
+      d.hidden = !ok;
+    });
+  }
+  buttons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      sev = b.dataset.sev;
+      buttons.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+      apply();
+    });
+  });
+  q.addEventListener("input", apply);
+})();
+</script>
+</body>
+</html>
