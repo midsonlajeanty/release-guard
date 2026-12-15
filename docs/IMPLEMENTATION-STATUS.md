@@ -17,8 +17,8 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 |---|---|---|
 | Core engine (plan, worker pool, timeouts, cancellation, partial runs) | done | engine and CLI tests |
 | Project discovery | done | `discovery_test.go`, fixtures' expected discovery |
-| Audit registry (RG-01 to RG-20, 91 controls) | done | `catalog_test.go` |
-| Tool registry and adapters (31 external, 8 native, 1 active probe) | done | `external_test.go` and `unanalyzed_test.go` run the scanners for real; OSV-Scanner, its license mode and govulncheck through the networked benchmark |
+| Audit registry (RG-01 to RG-20, 93 controls) | done | `catalog_test.go` |
+| Tool registry and adapters (32 external, 8 native, 1 active probe) | done | `external_test.go` and `unanalyzed_test.go` run the scanners for real; OSV-Scanner, its license mode and govulncheck through the networked benchmark |
 | Files a scanner could not analyze: reported, control WARNING, gate condition | done | `unanalyzed_test.go` runs nineteen scanners on broken files; engine and policy tests |
 | Verified tool installation | done | `toolman_test.go`; manual install of actionlint, Hadolint, ShellCheck with checksum verification |
 | Policy engine and gate | done | `policy_test.go` |
@@ -62,7 +62,7 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 
 - Repository location and module path: `github.com/midsonlajeanty/release-guard`. The source repository is public and releases are published on GitHub since v0.2.0; no package registry or marketplace listing has been published.
 - JavaScript, PHP and Rust dependency vulnerabilities need a committed lockfile.
-- No adapters yet for Psalm, SpotBugs, ZAP, Schemathesis, Playwright, axe-core, Lighthouse, k6, Scorecard (see TOOL-REGISTRY.md, planned section).
+- No adapters yet for Psalm, ZAP, Schemathesis, Playwright, axe-core, Lighthouse, k6, Scorecard (see TOOL-REGISTRY.md, planned section).
 - RG-01, RG-12, RG-13, RG-15 rely on contextual reviews only.
 - Windows: child processes of a timed-out scanner may survive.
 - Trivy Sigstore signatures are not verified by `tools install`; ShellCheck checksums were computed by the maintainers because upstream publishes none.

@@ -27,7 +27,7 @@ Tools: C5 biome (JavaScript and TypeScript import cycles). Agent: C1, C2, C3 (ba
 
 ## RG-02 quality
 
-Tools: C1 ruff, C2 golangci-lint, C3 shellcheck, C4 semgrep, C6 biome, C7 lizard, C8 mago, C9 jscpd, C10 vulture, C14 yamllint, C15 mypy, C16 pmd, and only with `--allow-exec` C11 phpstan, C12 clippy, C13 knip and C17 eslint. Agent: C5.
+Tools: C1 ruff, C2 golangci-lint, C3 shellcheck, C4 semgrep, C6 biome, C7 lizard, C8 mago, C9 jscpd, C10 vulture, C14 yamllint, C15 mypy, C16 pmd, C18 spotbugs (compiled classes), and only with `--allow-exec` C11 phpstan, C12 clippy, C13 knip and C17 eslint. Agent: C5.
 
 - **RG-02.C5** complexity, duplication, naming: very long functions, deep
   nesting, copy-pasted logic, misleading names on critical paths. Evidence:
@@ -57,7 +57,7 @@ Tools: C1 osv-scanner, C4 zizmor, C6 govulncheck, C7 cargo-deny (only with `--al
 
 ## RG-05 security
 
-Tools: C1 gitleaks, C2 semgrep, C3 bandit. Native: C4. Agent: C5.
+Tools: C1 gitleaks, C2 semgrep, C3 bandit, C6 spotbugs (compiled Java classes). Native: C4. Agent: C5.
 
 - **RG-05.C5** injection, SSRF, deserialization, crypto: trace untrusted
   input (request params, headers, files, messages) to SQL, shell, template,

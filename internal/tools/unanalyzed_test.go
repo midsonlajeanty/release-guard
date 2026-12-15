@@ -562,6 +562,43 @@ func TestESLintUsesTheClosestProjectConfig(t *testing.T) {
 	}
 }
 
+func TestSpotBugsReadsTheLastBuild(t *testing.T) {
+	javac, err := exec.LookPath("javac")
+	if err != nil {
+		t.Skip("javac not installed")
+	}
+	const gradle, maven = "a/src/main/java/p/Flaws.java", "b/src/main/java/q/Clean.java"
+	root := writeProject(t, map[string]string{
+		"a/build.gradle": "plugins { id 'java' }\n", "b/pom.xml": "<project><groupId>g</groupId><artifactId>b</artifactId><version>1</version></project>",
+		gradle: "package p;\npublic class Flaws {\n  public boolean same(Integer a, Integer b) { return a == b; }\n  public void run(String n) throws Exception { new ProcessBuilder(\"sh\", \"-c\", n).start(); }\n}\n",
+		maven:  "package q;\npublic class Clean { public int one() { return 1; } }\n",
+	})
+	if out := runTool(t, "spotbugs", root, model.NetworkOff); out.Status != model.ExecNoInput {
+		t.Fatalf("without a build: status %s: %s", out.Status, out.Reason)
+	}
+	for classes, source := range map[string]string{"a/build/classes/java/main": gradle, "b/target/classes": maven} {
+		if msg, err := exec.Command(javac, "-g", "-d", filepath.Join(root, classes), filepath.Join(root, source)).CombinedOutput(); err != nil { //nolint:gosec // compiles the test's own sources
+			t.Fatalf("%v: %s", err, msg)
+		}
+	}
+	later := time.Now().Add(time.Hour)
+	if err := os.Chtimes(filepath.Join(root, maven), later, later); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "b/target/classes/Future.class"), []byte("\xca\xfe\xba\xbe\x00\x00\x00\x63\x00"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	out := runTool(t, "spotbugs", root, model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 2 || !found(out.Findings, expectation{"spotbugs.RC_REF_COMPARISON", gradle, 3}) || !found(out.Findings, expectation{"spotbugs.COMMAND_INJECTION", gradle, 4}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	for _, path := range []string{maven, "b/target/classes/Future.class"} {
+		if !slices.ContainsFunc(out.Unanalyzed, func(u model.FileIssue) bool { return u.Path == path }) {
+			t.Errorf("%s not reported: %+v", path, out.Unanalyzed)
+		}
+	}
+}
+
 func TestKnip(t *testing.T) {
 	root := writeProject(t, map[string]string{
 		"package.json": `{"name":"p","main":"index.js","dependencies":{"left-pad":"1.3.0"}}`, "node_modules/left-pad/package.json": `{"name":"left-pad","version":"1.3.0"}`,

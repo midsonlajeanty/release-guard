@@ -11,7 +11,7 @@ Status as of 2026-12-15. "Tested" means covered by an automated test that runs t
 | PHP (Composer) | composer.json, composer.lock, Laravel, Symfony | OSV-Scanner, **composer.lock required** | Semgrep bundled rules + registry, Mago, PHPStan (`--allow-exec`) | yes | `vendor/bin/pest` or `phpunit` | `php-laravel` | Partial: no dependency check without a lockfile |
 | Go (modules) | go.mod, go.sum, Gin, Echo, Fiber, Chi | OSV-Scanner, govulncheck (reachability) | Semgrep bundled rules, golangci-lint (gosec, errcheck, staticcheck) | yes | `go test ./...` | `go-gin` | Tested |
 | Rust (Cargo) | Cargo.toml, Cargo.lock, Axum, Actix, Rocket | OSV-Scanner, **Cargo.lock required** | Semgrep bundled rules + registry, Clippy and cargo-deny (`--allow-exec`) | yes | `cargo test` | `rust-axum` | Partial: Clippy and cargo-deny need a lockfile |
-| Java / Kotlin (Maven, Gradle) | pom.xml, build.gradle, Spring Boot, Quarkus | OSV-Scanner (pom.xml, Gradle lockfiles) | Semgrep bundled rules + registry, PMD (Java) | yes | `mvn -q test` or `./gradlew test` | `java-spring` | Partial: no SpotBugs adapter, no Kotlin linter |
+| Java / Kotlin (Maven, Gradle) | pom.xml, build.gradle, Spring Boot, Quarkus | OSV-Scanner (pom.xml, Gradle lockfiles) | Semgrep bundled rules + registry, PMD (Java), SpotBugs and Find Security Bugs (Java, compiled classes) | yes | `mvn -q test` or `./gradlew test` | `java-spring` | Partial: no Kotlin linter |
 | C# / .NET | *.csproj | OSV-Scanner (packages.lock.json) | Semgrep registry rules | yes | not detected | none | Experimental |
 | Ruby (Bundler) | Gemfile, Gemfile.lock, Rails | OSV-Scanner | Semgrep registry rules | yes | `bundle exec rake test` | none | Experimental |
 | Dart / Flutter | pubspec.yaml | OSV-Scanner (pubspec.lock) | Semgrep registry rules | partial | not detected | none | Experimental |
@@ -45,10 +45,10 @@ Notes:
 | Audit | Automated checks | Contextual review needed |
 |---|---|---|
 | RG-01 Architecture | Biome import cycles (JavaScript, TypeScript); planned: Import Linter, Deptrac, ArchUnit | yes |
-| RG-02 Code quality | Ruff, Biome, golangci-lint, ShellCheck, Mago, Semgrep, Lizard, jscpd, Vulture, yamllint, mypy, PMD; PHPStan, Clippy, Knip and ESLint with `--allow-exec` | naming |
+| RG-02 Code quality | Ruff, Biome, golangci-lint, ShellCheck, Mago, Semgrep, Lizard, jscpd, Vulture, yamllint, mypy, PMD, SpotBugs; PHPStan, Clippy, Knip and ESLint with `--allow-exec` | naming |
 | RG-03 AI-generated code integrity | native heuristics | wiring end to end |
 | RG-04 Supply chain | OSV-Scanner, govulncheck, lockfiles, zizmor; cargo-deny with `--allow-exec` | provenance, SBOM publication |
-| RG-05 Application security | Gitleaks, Semgrep, Bandit, configuration checks | injection context |
+| RG-05 Application security | Gitleaks, Semgrep, Bandit, Find Security Bugs, configuration checks | injection context |
 | RG-06 Authentication and authorization | Semgrep rules | permission matrix, sessions, tenancy |
 | RG-07 API | contract presence, vacuum, Semgrep | authorization, contract fuzzing |
 | RG-08 Penetration testing | passive HTTP probe on authorized targets | ZAP baseline (planned) |

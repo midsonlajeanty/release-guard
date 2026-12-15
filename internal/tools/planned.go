@@ -16,7 +16,6 @@ const (
 func Planned() []PlannedTool {
 	return []PlannedTool{
 		{"CodeQL", "SAST", "not planned", account, "CodeQL CLI terms restrict use on private code without GitHub Code Security; Semgrep covers the open-source path."},
-		{"SpotBugs + Find Security Bugs", "SAST (JVM)", "planned", external + ", compiled classes", "Needs a successful build; adapter to read SARIF output."},
 		{"Brakeman", "SAST (Rails)", "not planned", account, "Brakeman Public Use License: commercial use needs a paid license. Semgrep rules cover Ruby."},
 		{"gosec", "SAST (Go)", "covered", "-", "Run through golangci-lint (gosec linter enabled)."},
 		{"DevSkim", "SAST", "evaluated", external, "Overlaps with Semgrep rules; low priority."},

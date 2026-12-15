@@ -17,6 +17,7 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 - Vulture (Python dead code), and with `--allow-exec` PHPStan, Clippy and cargo-deny (crate sources and versions).
 - yamllint, markdownlint and lychee (local links), import cycles through Biome, and Knip with `--allow-exec`.
 - mypy (Python types), PMD (Java likely bugs) and, with `--allow-exec`, the project's own ESLint.
+- SpotBugs with Find Security Bugs (compiled Java classes).
 
 ## 0.5: depth where decisions need it
 
