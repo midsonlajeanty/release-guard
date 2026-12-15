@@ -86,6 +86,7 @@ func TestBrokenFilesAreReportedNotSilentlyClean(t *testing.T) {
 		"go.mod":                    "module example.com/x\n\ngo 1.25\n",
 		"main.go":                   "package main\n\nfunc main() { undefined() }\n",
 		"src/Bad.php":               "<?php\nfunction ( {\n",
+		"src/Bad.java":              "class Bad { void ( {\n",
 		"src/Ok.php":                "<?php\n\nfunction ok(): int\n{\n    return 1;\n}\n",
 		"api/openapi.yaml":          "openapi: 3.0.3\ninfo: {title: [\n",
 		"k8s/bad.yaml":              "apiVersion: v1\nkind: Pod\nspec: [\n",
@@ -101,7 +102,7 @@ func TestBrokenFilesAreReportedNotSilentlyClean(t *testing.T) {
 	for id, path := range map[string]string{
 		"bandit": "app.py", "ruff": "app.py", "biome": "web/a.js", "hadolint": "Dockerfile", "shellcheck": "run.sh",
 		"actionlint": ".github/workflows/bad.yml", "zizmor": ".github/workflows/bad.yml", "trivy": "main.tf", "golangci-lint": "main.go",
-		"semgrep": "app.py", "mago": "src/Bad.php", "vacuum": "api/openapi.yaml", "kube-linter": "k8s/bad.yaml", "squawk": "migrations/1.sql", "vulture": "app.py", "mypy": "app.py", "phpstan": "src/Bad.php", "clippy": "src/main.rs",
+		"semgrep": "app.py", "mago": "src/Bad.php", "vacuum": "api/openapi.yaml", "kube-linter": "k8s/bad.yaml", "squawk": "migrations/1.sql", "vulture": "app.py", "mypy": "app.py", "pmd": "src/Bad.java", "phpstan": "src/Bad.php", "clippy": "src/main.rs",
 	} {
 		t.Run(id, func(t *testing.T) {
 			out := runTool(t, id, writeProject(t, broken), model.NetworkOff)
@@ -508,6 +509,23 @@ func TestMypyIsolatesTheProject(t *testing.T) {
 	}
 	if _, err := os.Stat(marker); err == nil {
 		t.Fatal("a mypy plugin of the project ran")
+	}
+}
+
+func TestPMDReportsBugsNotStyle(t *testing.T) {
+	out := runTool(t, "pmd", writeProject(t, map[string]string{
+		"src/A.java": "import java.util.concurrent.*;\npublic class A {\n  int magic = 42;\n  boolean same(String a, String b) { return a == b; }\n  ExecutorService pool() { ExecutorService e = Executors.newCachedThreadPool(); e.submit(() -> 1); return null; }\n" +
+			"  int read() throws Exception { java.io.InputStream in = new java.io.FileInputStream(\"x\"); return in.read(); }\n}\n",
+		"src/K.java": "import javax.crypto.spec.SecretKeySpec;\nclass K { SecretKeySpec k() { return new SecretKeySpec(\"my-static-key\".getBytes(), \"AES\"); } }\n",
+	}), model.NetworkOff)
+	want := []expectation{{"pmd.UseEqualsToCompareStrings", "src/A.java", 4}, {"pmd.CloseResource", "src/A.java", 6}, {"pmd.HardCodedCryptoKey", "src/K.java", 2}}
+	if out.Status != model.ExecOK || len(out.Findings) != len(want) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	for _, w := range want {
+		if !found(out.Findings, w) {
+			t.Errorf("missing %+v in %+v", w, out.Findings)
+		}
 	}
 }
 

@@ -28,6 +28,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | OSV-Scanner (licenses) | external | tested | Apache-2.0 | passive | sends package names and versions to api.osv.dev and deps.dev when network=metadata; does not run offline | - | dependency-licenses |
 | OSV-Scanner | external | tested | Apache-2.0 | passive | sends package names and versions to api.osv.dev when network=metadata; offline mode needs a previously downloaded database | 2.7.1 (`tools install`) | dependency-vulnerabilities, sbom |
 | PHPStan | external | tested | MIT | executes-project-code | none | - | php-types |
+| PMD | external | tested | BSD-4-Clause AND Apache-2.0 | passive | none | - | java-lint |
 | Release Guard static markup accessibility | native | tested | Apache-2.0 | passive | none | - | img-alt, html-lang, positive-tabindex, click-handlers |
 | Release Guard configuration checks | native | tested | Apache-2.0 | passive | none | - | env-files, container-defaults |
 | Release Guard documentation checks | native | tested | Apache-2.0 | passive | none | - | readme, license, security-policy, changelog, env-vars, api-contract |
@@ -65,6 +66,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **mypy**: Reads a copy that holds only the Python files, so the project's mypy settings, which can load plugins, are ignored. Third-party packages are not resolved and functions without type annotations are not checked. "mypy:" comments are honored.
 - **OSV-Scanner (licenses)**: Flags copyleft and unknown licenses for review. Whether a license fits depends on how the project is distributed: not legal advice.
 - **PHPStan**: Requires --allow-exec: it loads the project's vendor/autoload.php, which runs code. Level 1 with Release Guard's own configuration, without magic methods and properties, which frameworks such as Laravel rely on, nor Blade templates; needs the Composer dependencies installed.
+- **PMD**: Runs 26 Java rules that point to likely bugs, chosen by Release Guard; style rules and the project's own rulesets are not used. Reads source code only, without the project's libraries. NOPMD comments and @SuppressWarnings are honored.
 - **Release Guard static markup accessibility**: Static template checks only; rendered-page tools (axe-core, Lighthouse) and manual checks cover the rest of WCAG.
 - **Release Guard passive HTTP probe**: GET, HEAD and OPTIONS only; request budget, rate limit and destination pinning enforced by the engine.
 - **Release Guard integrity heuristics**: Heuristic signals of incomplete or simulated implementations. Never asserts authorship.
@@ -101,7 +103,8 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Checkov | IaC | evaluated | external install | Overlaps with Trivy config scanning. |
 | kube-bench | Kubernetes | planned | external install | kube-bench inspects a live node: active, out of default scope. |
 | ESLint | Lint (JS/TS) | planned | Node.js | ESLint configs execute JavaScript: requires --allow-exec. Biome covers the safe path. |
-| Checkstyle / PMD / Detekt | Lint (JVM) | planned | external install | SARIF output available. |
+| Checkstyle | Lint (Java) | evaluated | external install | Style only; PMD covers likely bugs. |
+| Detekt | Lint (Kotlin) | evaluated | external install | Version 1.23.8 skips files with syntax errors without a warning, and without a build its likely-bug rules gave one finding in 623 files of okio and nowinandroid. |
 | Psalm / PHP_CodeSniffer | Lint (PHP) | planned | Composer dependencies | Psalm overlaps with PHPStan and can load project plugins: requires --allow-exec. |
 | Pylint / Pyright | Lint (Python) | evaluated | external install | Pylint overlaps with Ruff, Pyright with mypy. |
 | k6 / Locust / JMeter | Load testing | planned | external install | Active: only against authorized targets with explicit load profiles. |

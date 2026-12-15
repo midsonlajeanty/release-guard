@@ -63,6 +63,7 @@ audits:
       - {id: RG-02.C13, title: "JavaScript and TypeScript dead code and undeclared packages (Knip)", method: tool, tools: [knip], applies_when: ["lang:JavaScript", "lang:TypeScript"], exec_project: true}
       - {id: RG-02.C14, title: "YAML files parse and have no duplicate keys (yamllint)", method: tool, tools: [yamllint]}
       - {id: RG-02.C15, title: "Python types checked (mypy)", method: tool, tools: [mypy], applies_when: ["lang:Python"]}
+      - {id: RG-02.C16, title: "Java likely bugs detected (PMD)", method: tool, tools: [pmd], applies_when: ["lang:Java"]}
 
   - id: RG-03
     slug: ai-integrity

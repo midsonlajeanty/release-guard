@@ -59,7 +59,7 @@ release-guard tools list             # adapters, licenses, risk level, install h
 release-guard tools install gitleaks osv-scanner --yes
 ```
 
-`tools install` downloads pinned releases over HTTPS from the upstream GitHub release, verifies the SHA-256 recorded in Release Guard before extracting a single declared file, and installs into a user directory. It never runs install scripts and never uses `sudo`. Verified builds exist for Gitleaks, OSV-Scanner, actionlint, Trivy, Hadolint, ShellCheck, Biome, Squawk, Mago, vacuum, KubeLinter, jscpd, lychee and cargo-deny (no macOS Intel build). Semgrep, zizmor, Bandit, Lizard, Vulture, yamllint, mypy (pipx), markdownlint-cli2, Knip (npm), PHPStan (Composer), Clippy (rustup), Ruff, govulncheck and golangci-lint are installed with their own package managers; `release-guard doctor` prints the commands.
+`tools install` downloads pinned releases over HTTPS from the upstream GitHub release, verifies the SHA-256 recorded in Release Guard before extracting a single declared file, and installs into a user directory. It never runs install scripts and never uses `sudo`. Verified builds exist for Gitleaks, OSV-Scanner, actionlint, Trivy, Hadolint, ShellCheck, Biome, Squawk, Mago, vacuum, KubeLinter, jscpd, lychee and cargo-deny (no macOS Intel build). Semgrep, zizmor, Bandit, Lizard, Vulture, yamllint, mypy (pipx), markdownlint-cli2, Knip (npm), PMD (needs Java), PHPStan (Composer), Clippy (rustup), Ruff, govulncheck and golangci-lint are installed with their own package managers; `release-guard doctor` prints the commands.
 
 ## Permissions and safety
 
@@ -111,7 +111,7 @@ With network access, RG-19.C3 reads the license of each production dependency fr
 
 ## Measured detection
 
-`go test ./internal/benchmark -run TestFixtures -v` audits six synthetic projects with planted flaws (Python, TypeScript, PHP, Go, Rust, Java). On 2026-12-15 with all scanners installed: 99/99 planted flaws detected offline (network-dependent expectations excluded), 107/107 with network metadata, and 0 of 28 clean probes flagged. These fixtures measure regressions, not real-world precision.
+`go test ./internal/benchmark -run TestFixtures -v` audits six synthetic projects with planted flaws (Python, TypeScript, PHP, Go, Rust, Java). On 2026-12-15 with all scanners installed: 101/101 planted flaws detected offline (network-dependent expectations excluded), 109/109 with network metadata, and 0 of 29 clean probes flagged. These fixtures measure regressions, not real-world precision.
 
 ## Standards
 

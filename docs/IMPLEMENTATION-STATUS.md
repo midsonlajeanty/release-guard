@@ -8,7 +8,7 @@ Legend: **done** (implemented and covered by automated tests), **partial** (impl
 
 Discovery, audit selection, real scanners, evidence, normalization, report and gate work end to end. Verified by:
 - `internal/cli/cli_test.go`: `init`, `policy validate`, `audit` (JSON), SARIF, JUnit, HTML, `fix-plan`, `findings`, `record` (accepted and forged reviews), re-audit with attestation, `verify` after a fix, exit codes, MCP handshake.
-- `internal/benchmark`: six fixtures, every scanner installed. Offline: 99/99 planted flaws detected, 0/28 clean probes flagged. With network metadata: 107/107, 0/28 (2026-12-15).
+- `internal/benchmark`: six fixtures, every scanner installed. Offline: 101/101 planted flaws detected, 0/29 clean probes flagged. With network metadata: 109/109, 0/29 (2026-12-15).
 - Self-audit of this repository (`release-guard audit`, standard profile): READY WITH CONDITIONS, score 94, coverage 46%, confidence medium. Conditions: two heuristic signals to triage and RG-04.C1 not run because OSV-Scanner could not resolve api.osv.dev in that environment. Two risks are accepted in `release-guard.yaml` with justification, owner and expiry.
 
 ## Components
@@ -17,9 +17,9 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 |---|---|---|
 | Core engine (plan, worker pool, timeouts, cancellation, partial runs) | done | engine and CLI tests |
 | Project discovery | done | `discovery_test.go`, fixtures' expected discovery |
-| Audit registry (RG-01 to RG-20, 89 controls) | done | `catalog_test.go` |
-| Tool registry and adapters (29 external, 8 native, 1 active probe) | done | `external_test.go` and `unanalyzed_test.go` run the scanners for real; OSV-Scanner, its license mode and govulncheck through the networked benchmark |
-| Files a scanner could not analyze: reported, control WARNING, gate condition | done | `unanalyzed_test.go` runs eighteen scanners on broken files; engine and policy tests |
+| Audit registry (RG-01 to RG-20, 90 controls) | done | `catalog_test.go` |
+| Tool registry and adapters (30 external, 8 native, 1 active probe) | done | `external_test.go` and `unanalyzed_test.go` run the scanners for real; OSV-Scanner, its license mode and govulncheck through the networked benchmark |
+| Files a scanner could not analyze: reported, control WARNING, gate condition | done | `unanalyzed_test.go` runs nineteen scanners on broken files; engine and policy tests |
 | Verified tool installation | done | `toolman_test.go`; manual install of actionlint, Hadolint, ShellCheck with checksum verification |
 | Policy engine and gate | done | `policy_test.go` |
 | Evidence store with redaction and hashes | done | engine tests, redact tests |

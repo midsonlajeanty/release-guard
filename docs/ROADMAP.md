@@ -16,7 +16,7 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 - Squawk (PostgreSQL migrations), Mago (PHP), vacuum (OpenAPI), KubeLinter and jscpd (duplication) adapters.
 - Vulture (Python dead code), and with `--allow-exec` PHPStan, Clippy and cargo-deny (crate sources and versions).
 - yamllint, markdownlint and lychee (local links), import cycles through Biome, and Knip with `--allow-exec`.
-- mypy (Python types).
+- mypy (Python types) and PMD (Java likely bugs).
 
 ## 0.5: depth where decisions need it
 

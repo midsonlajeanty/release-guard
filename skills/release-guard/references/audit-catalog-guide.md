@@ -27,7 +27,7 @@ Tools: C5 biome (JavaScript and TypeScript import cycles). Agent: C1, C2, C3 (ba
 
 ## RG-02 quality
 
-Tools: C1 ruff, C2 golangci-lint, C3 shellcheck, C4 semgrep, C6 biome, C7 lizard, C8 mago, C9 jscpd, C10 vulture, C14 yamllint, C15 mypy, and only with `--allow-exec` C11 phpstan, C12 clippy and C13 knip. Agent: C5.
+Tools: C1 ruff, C2 golangci-lint, C3 shellcheck, C4 semgrep, C6 biome, C7 lizard, C8 mago, C9 jscpd, C10 vulture, C14 yamllint, C15 mypy, C16 pmd, and only with `--allow-exec` C11 phpstan, C12 clippy and C13 knip. Agent: C5.
 
 - **RG-02.C5** complexity, duplication, naming: very long functions, deep
   nesting, copy-pasted logic, misleading names on critical paths. Evidence:
