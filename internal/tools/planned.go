@@ -36,7 +36,6 @@ func Planned() []PlannedTool {
 		{"cargo-audit", "Dependencies (Rust)", "evaluated", external, "Duplicate of OSV-Scanner, which reads the same RustSec advisories."},
 		{"Cosign", "Provenance", "planned", external, "Verify signatures of release artifacts and images."},
 		{"SonarQube", "Quality", "evaluated", "server", "Requires a running server; out of scope for the local-first core."},
-		{"ESLint", "Lint (JS/TS)", "planned", "Node.js", "ESLint configs execute JavaScript: requires --allow-exec. Biome covers the safe path."},
 		{"Pylint / Pyright", "Lint (Python)", "evaluated", external, "Pylint overlaps with Ruff, Pyright with mypy."},
 		{"Psalm / PHP_CodeSniffer", "Lint (PHP)", "planned", "Composer dependencies", "Psalm overlaps with PHPStan and can load project plugins: requires --allow-exec."},
 		{"Checkstyle", "Lint (Java)", "evaluated", external, "Style only; PMD covers likely bugs."},

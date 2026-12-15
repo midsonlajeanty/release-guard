@@ -291,8 +291,8 @@ func TestToolsThatRunProjectCodeNeedPermission(t *testing.T) {
 			t.Errorf("%s: status %s err %v", ad.Definition().ID, out.Status, err)
 		}
 	}
-	if refused != 4 {
-		t.Errorf("%d tools marked as running project code, want 4", refused)
+	if refused != 5 {
+		t.Errorf("%d tools marked as running project code, want 5", refused)
 	}
 	if _, err := os.Stat(marker); err == nil {
 		t.Fatal("project code ran without permission")
@@ -526,6 +526,39 @@ func TestPMDReportsBugsNotStyle(t *testing.T) {
 		if !found(out.Findings, w) {
 			t.Errorf("missing %+v in %+v", w, out.Findings)
 		}
+	}
+}
+
+func TestESLintUsesTheClosestProjectConfig(t *testing.T) {
+	binary, err := exec.LookPath("eslint")
+	if err != nil {
+		t.Skip("eslint not installed")
+	}
+	script, err := filepath.EvalSymlinks(binary)
+	if err != nil || filepath.Base(script) != "eslint.js" {
+		t.Skipf("no eslint.js behind %s", binary)
+	}
+	root := writeProject(t, map[string]string{
+		"package.json": `{"name":"root","workspaces":["a","b"]}`, "eslint.config.mjs": `export default [{rules: {"no-debugger": "error", "no-var": "error"}}];`,
+		"index.js": "debugger;\n", "broken.js": "function ( {\n",
+		"a/package.json": `{"name":"a"}`, "a/eslint.config.mjs": `export default [{rules: {"no-debugger": "warn"}}];`, "a/index.js": "var x = 1;\ndebugger;\n",
+		"b/package.json": `{"name":"b"}`, "node_modules/keep": "",
+	})
+	if err := os.Symlink(filepath.Dir(filepath.Dir(script)), filepath.Join(root, "node_modules", "eslint")); err != nil {
+		t.Skip(err)
+	}
+	out := runTool(t, "eslint", root, model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 2 || !found(out.Findings, expectation{"eslint.no-debugger", "index.js", 1}) || !found(out.Findings, expectation{"eslint.no-debugger", "a/index.js", 2}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	if len(out.Unanalyzed) != 1 || out.Unanalyzed[0].Path != "broken.js" {
+		t.Errorf("unanalyzed %+v", out.Unanalyzed)
+	}
+	if err := os.WriteFile(filepath.Join(root, "b", "eslint.config.mjs"), []byte("throw new Error('boom');\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if out := runTool(t, "eslint", root, model.NetworkOff); out.Status != model.ExecFailed || !strings.Contains(out.Reason, "boom") {
+		t.Errorf("broken configuration: status %s: %s", out.Status, out.Reason)
 	}
 }
 

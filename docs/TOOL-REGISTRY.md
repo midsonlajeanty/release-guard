@@ -13,6 +13,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Biome | external | tested | MIT OR Apache-2.0 | passive | none | 2.6.11 (`tools install`) | javascript-lint, typescript-lint |
 | cargo-deny | external | tested | MIT OR Apache-2.0 | executes-project-code | downloads the crates of Cargo.lock when network=metadata | 0.22.3 (`tools install`) | dependency-sources, dependency-bans |
 | Clippy | external | tested | MIT OR Apache-2.0 | executes-project-code | downloads the crates of Cargo.lock when network=metadata | - | rust-lint |
+| ESLint (project version) | external | tested | MIT | executes-project-code | none | - | javascript-lint, typescript-lint |
 | Gitleaks | external | tested | MIT | passive | none | 8.30.1 (`tools install`) | secrets |
 | golangci-lint | external | tested | GPL-3.0 (invoked as a separate program, never linked or redistributed) | loads-project-config | none (GOTOOLCHAIN=local, GOFLAGS=-mod=readonly, GOPROXY=off when offline) | - | go-lint, go-sast |
 | govulncheck | external | tested | BSD-3-Clause | passive | requests entries for the module paths in use from vuln.go.dev, and missing modules from the Go proxy, when network=metadata; does not run offline | - | dependency-vulnerabilities, reachability |
@@ -53,6 +54,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **Biome**: Runs with Release Guard's own configuration: the project's biome.json cannot disable rules. Style and complexity rules are off.
 - **cargo-deny**: Requires --allow-exec: it calls cargo, and a .cargo/config.toml can name a program for cargo to run. Checks sources, wildcard versions and duplicates; vulnerabilities and licenses stay with OSV-Scanner.
 - **Clippy**: Requires --allow-exec: it compiles the project, which runs build scripts and procedural macros. Needs a committed Cargo.lock; builds outside the project.
+- **ESLint (project version)**: Requires --allow-exec: it runs the ESLint found in the project's node_modules with the project's configuration and plugins, which are programs. The project's settings decide what is reported. The version shown is the version of Node.js.
 - **Gitleaks**: Runs with --redact: secret values never reach Release Guard evidence.
 - **golangci-lint**: Runs with --no-config and a fixed linter set: a repository .golangci.yml could otherwise load plugins.
 - **govulncheck**: Reports a vulnerability only when the code reaches the vulnerable function. Standard library results depend on the local Go version.
@@ -102,7 +104,6 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Playwright | E2E, UI, a11y | planned | Node.js and browsers | Screenshots and axe-core runs for RG-12 and RG-14. |
 | Checkov | IaC | evaluated | external install | Overlaps with Trivy config scanning. |
 | kube-bench | Kubernetes | planned | external install | kube-bench inspects a live node: active, out of default scope. |
-| ESLint | Lint (JS/TS) | planned | Node.js | ESLint configs execute JavaScript: requires --allow-exec. Biome covers the safe path. |
 | Checkstyle | Lint (Java) | evaluated | external install | Style only; PMD covers likely bugs. |
 | Detekt | Lint (Kotlin) | evaluated | external install | Version 1.23.8 skips files with syntax errors without a warning, and without a build its likely-bug rules gave one finding in 623 files of okio and nowinandroid. |
 | Psalm / PHP_CodeSniffer | Lint (PHP) | planned | Composer dependencies | Psalm overlaps with PHPStan and can load project plugins: requires --allow-exec. |

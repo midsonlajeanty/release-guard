@@ -65,6 +65,7 @@ Static quality signals per language - lint defects, complexity, error handling, 
 | RG-02.C14 YAML files parse and have no duplicate keys (yamllint) | tool | yamllint | - | - |
 | RG-02.C15 Python types checked (mypy) | tool | mypy | lang:Python | - |
 | RG-02.C16 Java likely bugs detected (PMD) | tool | pmd | lang:Java | - |
+| RG-02.C17 Project's own ESLint rules pass (ESLint) | tool | eslint | lang:JavaScript, lang:TypeScript | executes project code |
 
 ## RG-03 AI-Generated Code Integrity Audit (`ai-integrity`)
 
