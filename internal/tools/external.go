@@ -1077,7 +1077,7 @@ func (golangciAdapter) Definition() Definition {
 		ID: "golangci-lint", Name: "golangci-lint", Kind: "external", Binary: "golangci-lint", Homepage: "https://golangci-lint.run",
 		License: "GPL-3.0 (invoked as a separate program, never linked or redistributed)", Capabilities: []string{"go-lint", "go-sast"}, Platforms: allPlatforms,
 		Install: []string{"brew install golangci-lint", "see https://golangci-lint.run/welcome/install/"},
-		Network: "none (GOTOOLCHAIN=local, GOFLAGS=-mod=mod with GOPROXY=off when offline)", Risk: RiskLoadsProject,
+		Network: "none (GOTOOLCHAIN=local, GOFLAGS=-mod=readonly, GOPROXY=off when offline)", Risk: RiskLoadsProject,
 		Timeout: 15 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"version"},
 		Notes: "Runs with --no-config and a fixed linter set: a repository .golangci.yml could otherwise load plugins.",
 	}
@@ -1157,8 +1157,9 @@ func (golangciAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	return combined, nil
 }
 
+// goEnv keeps Go tools from editing go.mod, switching toolchains or running cgo directives of the audited code.
 func goEnv(rc RunContext) map[string]string {
-	env := map[string]string{"GOTOOLCHAIN": "local", "GOFLAGS": "-mod=mod", "CGO_ENABLED": "0"}
+	env := map[string]string{"GOTOOLCHAIN": "local", "GOFLAGS": "-mod=readonly", "CGO_ENABLED": "0"}
 	if rc.Offline() {
 		env["GOPROXY"] = "off"
 	}
