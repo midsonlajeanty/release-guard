@@ -60,6 +60,7 @@ audits:
       - {id: RG-02.C10, title: "Python dead code detected (Vulture)", method: tool, tools: [vulture], applies_when: ["lang:Python"]}
       - {id: RG-02.C11, title: "PHP types and symbols checked (PHPStan)", method: tool, tools: [phpstan], applies_when: ["lang:PHP"], exec_project: true}
       - {id: RG-02.C12, title: "Rust lint (Clippy)", method: tool, tools: [clippy], applies_when: ["lang:Rust"], exec_project: true}
+      - {id: RG-02.C13, title: "JavaScript and TypeScript dead code and undeclared packages (Knip)", method: tool, tools: [knip], applies_when: ["lang:JavaScript", "lang:TypeScript"], exec_project: true}
       - {id: RG-02.C14, title: "YAML files parse and have no duplicate keys (yamllint)", method: tool, tools: [yamllint]}
 
   - id: RG-03
