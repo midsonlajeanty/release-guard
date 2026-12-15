@@ -1,0 +1,31 @@
+project: python-api
+description: Flask API with injection, unsafe deserialization, secrets, insecure CI and container defaults.
+discovery:
+  languages: [Python, Shell]
+  frameworks: [Flask]
+  traits: [backend, api, containers, github-actions, tests]
+expect:
+  - {rule: rg.python.sql-string-format, path: app.py, line: 20}
+  - {rule: rg.python.subprocess-shell, path: app.py, line: 27}
+  - {rule: rg.python.yaml-unsafe-load, path: app.py, line: 32}
+  - {rule: rg.python.requests-no-timeout, path: app.py, line: 37}
+  - {rule: rg.python.flask-debug, path: app.py, line: 57}
+  - {rule: gitleaks.generic-api-key, path: app.py, line: 9}
+  - {rule: rg.config.env-file-secrets, path: .env}
+  - {rule: rg.integrity.auth-always-true, path: app.py, line: 40}
+  - {rule: rg.integrity.not-implemented, path: app.py, line: 46}
+  - {rule: rg.integrity.swallowed-exception, path: app.py, line: 52}
+  - {rule: rg.integrity.trivial-assertion, path: tests/test_app.py, line: 2}
+  - {rule: rg.integrity.empty-test, path: tests/test_app.py, line: 5}
+  - {rule: rg.config.docker-root, path: Dockerfile}
+  - {rule: rg.config.docker-unpinned-base, path: Dockerfile, line: 1}
+  - {rule: rg.config.pipe-to-shell, path: Dockerfile, line: 3}
+  - {rule: "shellcheck.*", path: scripts/deploy.sh}
+  - {rule: "zizmor.*", path: .github/workflows/ci.yml}
+  - {rule: actionlint.untrusted-input, path: .github/workflows/ci.yml, line: 14}
+  - {rule: rg.docs.missing-license}
+  - {rule: rg.docs.missing-security-policy}
+  - {rule: rg.observability.no-health-check}
+  - {rule: "osv.*", path: requirements.txt, network: true}
+forbid:
+  - {rule: "rg.integrity.*", path: README.md}

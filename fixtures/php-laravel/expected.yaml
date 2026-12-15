@@ -1,0 +1,24 @@
+project: php-laravel
+description: Laravel application with raw SQL concatenation, shell execution, object injection, weak password hashing and a committed .env.
+discovery:
+  languages: [PHP]
+  frameworks: [Laravel, PHPUnit]
+  traits: [backend, api, database, tests, web-ui]
+expect:
+  - {rule: rg.integrity.placeholder, path: app/Http/Controllers/UserController.php, line: 10}
+  - {rule: rg.php.sql-concat, path: app/Http/Controllers/UserController.php, line: 14}
+  - {rule: rg.php.command-exec, path: app/Http/Controllers/UserController.php, line: 23}
+  - {rule: rg.php.unserialize, path: app/Http/Controllers/UserController.php, line: 28}
+  - {rule: rg.php.md5-password, path: app/Http/Controllers/UserController.php, line: 34}
+  - {rule: rg.integrity.swallowed-exception, path: app/Http/Controllers/UserController.php, line: 43}
+  - {rule: rg.integrity.not-implemented, path: app/Http/Controllers/UserController.php, line: 45}
+  - {rule: rg.integrity.trivial-assertion, path: tests/Feature/ExampleTest.php, line: 11}
+  - {rule: rg.config.env-file-secrets, path: .env, line: 2}
+  - {rule: gitleaks.generic-api-key, path: .env}
+  - {rule: rg.supply.missing-lockfile, path: composer.json}
+  - {rule: rg.docs.missing-license}
+forbid:
+  - {rule: rg.config.env-file-secrets, path: .env.example}
+  - {rule: "gitleaks.*", path: .env.example}
+  - {rule: rg.php.sql-concat, path: app/Http/Controllers/AccountController.php}
+  - {rule: "rg.integrity.*", path: README.md}

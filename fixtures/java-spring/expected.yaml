@@ -1,0 +1,25 @@
+project: java-spring
+description: Spring Boot API on vulnerable Jackson and Log4j releases with SQL and command injection, native deserialization, disabled CSRF and an injectable CI workflow.
+discovery:
+  languages: [Java]
+  frameworks: [Spring Boot, Spring Security, JUnit]
+  traits: [backend, api, auth, ci, github-actions, tests]
+expect:
+  - {rule: rg.java.sql-concat, path: src/main/java/com/example/demo/UserController.java, line: 25}
+  - {rule: rg.java.runtime-exec, path: src/main/java/com/example/demo/UserController.java, line: 31}
+  - {rule: rg.java.object-input-stream, path: src/main/java/com/example/demo/UserController.java, line: 36}
+  - {rule: rg.java.spring-csrf-disabled, path: src/main/java/com/example/demo/UserController.java, line: 40}
+  - {rule: rg.integrity.swallowed-exception, path: src/main/java/com/example/demo/UserController.java, line: 46}
+  - {rule: rg.integrity.not-implemented, path: src/main/java/com/example/demo/UserController.java, line: 50}
+  - {rule: rg.integrity.trivial-assertion, path: src/test/java/com/example/demo/UserControllerTest.java, line: 10}
+  - {rule: rg.supply.missing-lockfile, path: pom.xml}
+  - {rule: zizmor.dangerous-triggers, path: .github/workflows/build.yml, line: 3}
+  - {rule: zizmor.unpinned-uses, path: .github/workflows/build.yml, line: 8}
+  - {rule: zizmor.template-injection, path: .github/workflows/build.yml, line: 9}
+  - {rule: actionlint.untrusted-input, path: .github/workflows/build.yml, line: 9}
+  - {rule: rg.docs.missing-license}
+  - {rule: "osv.*", path: pom.xml, network: true}
+forbid:
+  - {rule: rg.java.sql-concat, path: src/main/java/com/example/demo/AccountRepository.java}
+  - {rule: "rg.integrity.*", path: src/main/java/com/example/demo/AccountRepository.java}
+  - {rule: "rg.integrity.*", path: README.md}

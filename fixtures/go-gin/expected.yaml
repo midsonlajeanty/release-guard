@@ -1,0 +1,25 @@
+project: go-gin
+description: Gin service on a vulnerable Gin release with SQL and shell injection, disabled TLS verification, swallowed errors and assertion-free tests. go.sum is committed.
+discovery:
+  languages: [Go]
+  frameworks: [Gin]
+  traits: [backend, api, tests]
+expect:
+  - {rule: rg.integrity.auth-always-true, path: main.go, line: 16}
+  - {rule: rg.go.sql-sprintf, path: main.go, line: 21}
+  - {rule: rg.integrity.swallowed-exception, path: main.go, line: 22}
+  - {rule: rg.go.exec-shell, path: main.go, line: 30}
+  - {rule: rg.go.http-default-client, path: main.go, line: 35}
+  - {rule: rg.go.tls-insecure, path: main.go, line: 46}
+  - {rule: rg.integrity.not-implemented, path: main.go, line: 50}
+  - {rule: rg.integrity.no-assertions, path: main_test.go}
+  - {rule: golangci.gosec, path: main.go, line: 46, network: true}
+  - {rule: golangci.errcheck, path: main.go, network: true}
+  - {rule: rg.observability.no-health-check}
+  - {rule: rg.docs.missing-license}
+  - {rule: "osv.*", path: go.mod, network: true}
+forbid:
+  - {rule: rg.supply.missing-lockfile, path: go.mod}
+  - {rule: rg.go.sql-sprintf, path: accounts.go}
+  - {rule: "rg.integrity.*", path: accounts.go}
+  - {rule: "rg.integrity.*", path: README.md}

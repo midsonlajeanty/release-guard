@@ -1,0 +1,21 @@
+project: rust-axum
+description: Axum service with format! SQL, shell command injection, disabled certificate validation, unfinished handlers and no Cargo.lock.
+discovery:
+  languages: [Rust]
+  frameworks: [Axum, SQLx]
+  traits: [backend, api, database, tests]
+expect:
+  - {rule: rg.rust.sql-format, path: src/main.rs, line: 14}
+  - {rule: rg.rust.command-shell, path: src/main.rs, line: 21}
+  - {rule: rg.rust.tls-danger, path: src/main.rs, line: 26}
+  - {rule: rg.integrity.not-implemented, path: src/main.rs, line: 33}
+  - {rule: rg.integrity.not-implemented, path: src/main.rs, line: 37}
+  - {rule: rg.integrity.trivial-assertion, path: tests/api.rs, line: 3}
+  - {rule: rg.supply.missing-lockfile, path: Cargo.toml}
+  - {rule: rg.observability.no-health-check}
+  - {rule: rg.docs.missing-license}
+  - {rule: "rust.lang.security.reqwest-accept-invalid.*", path: src/main.rs, line: 26, network: true}
+forbid:
+  - {rule: rg.rust.sql-format, path: src/accounts.rs}
+  - {rule: "rg.integrity.*", path: src/accounts.rs}
+  - {rule: "rg.integrity.*", path: README.md}

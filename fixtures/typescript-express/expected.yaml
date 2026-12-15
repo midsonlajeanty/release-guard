@@ -1,0 +1,26 @@
+project: typescript-express
+description: Express and TypeScript API with injection, unverified JWT, stub authorization, missing lockfile, inaccessible markup and container defaults.
+discovery:
+  languages: [TypeScript, HTML]
+  frameworks: [Express, JWT, Jest]
+  traits: [backend, api, auth, database, containers, tests, web-ui]
+expect:
+  - {rule: rg.js.cors-any-origin, path: src/server.ts, line: 10}
+  - {rule: rg.js.sql-template-concat, path: src/server.ts, line: 14}
+  - {rule: rg.js.child-process-exec, path: src/server.ts, line: 19}
+  - {rule: rg.js.eval, path: src/server.ts, line: 23}
+  - {rule: rg.js.jwt-none-or-no-verify, path: src/server.ts, line: 27}
+  - {rule: rg.integrity.auth-always-true, path: src/server.ts, line: 31}
+  - {rule: rg.integrity.swallowed-exception, path: src/server.ts, line: 40}
+  - {rule: rg.integrity.trivial-assertion, path: src/server.test.ts, line: 3}
+  - {rule: rg.a11y.html-lang, path: public/index.html, line: 2}
+  - {rule: rg.a11y.img-alt, path: public/index.html, line: 8}
+  - {rule: rg.supply.missing-lockfile, path: package.json}
+  - {rule: rg.config.env-file-secrets, path: .env, line: 1}
+  - {rule: gitleaks.generic-api-key, path: .env}
+  - {rule: rg.config.docker-unpinned-base, path: Dockerfile, line: 1}
+  - {rule: rg.config.docker-root, path: Dockerfile}
+forbid:
+  - {rule: rg.js.sql-template-concat, path: src/accounts.ts}
+  - {rule: "rg.integrity.*", path: src/accounts.ts}
+  - {rule: "rg.integrity.*", path: README.md}
