@@ -1,0 +1,33 @@
+{
+  "name": "release-guard",
+  "displayName": "Release Guard",
+  "version": "0.1.0",
+  "description": "Evidence-driven release readiness audits: real scanners, normalized findings, scores and a release gate, driven by agents through the release-guard CLI.",
+  "author": {
+    "name": "Release Guard contributors"
+  },
+  "license": "Apache-2.0",
+  "logo": "assets/icon.png",
+  "keywords": [
+    "security",
+    "audit",
+    "release",
+    "quality",
+    "sast",
+    "sbom",
+    "devsecops"
+  ],
+  "category": "developer-tools",
+  "tags": [
+    "security",
+    "quality",
+    "release",
+    "audit"
+  ],
+  "skills": "./skills/",
+  "agents": "./agents/",
+  "rules": "./.cursor/rules/",
+  "mcpServers": "./mcp.json",
+  "homepage": "https://github.com/midsonlajeanty/release-guard",
+  "repository": "https://github.com/midsonlajeanty/release-guard"
+}

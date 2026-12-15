@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "release-guard": {
+      "type": "stdio",
+      "command": "release-guard",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}

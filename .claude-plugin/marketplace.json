@@ -1,0 +1,16 @@
+{
+  "name": "release-guard",
+  "owner": {
+    "name": "Release Guard contributors"
+  },
+  "metadata": {
+    "description": "Release Guard: evidence-driven release readiness audits for coding agents."
+  },
+  "plugins": [
+    {
+      "name": "release-guard",
+      "source": "./",
+      "description": "Release readiness audits backed by real scanners, with a release gate."
+    }
+  ]
+}

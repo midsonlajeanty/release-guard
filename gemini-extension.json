@@ -1,0 +1,14 @@
+{
+  "name": "release-guard",
+  "version": "0.1.0",
+  "description": "Release readiness audits backed by real scanners, with a release gate.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "release-guard": {
+      "command": "release-guard",
+      "args": [
+        "mcp"
+      ]
+    }
+  }
+}
