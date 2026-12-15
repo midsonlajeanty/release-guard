@@ -38,7 +38,7 @@ func Planned() []PlannedTool {
 		{"govulncheck", "Dependencies (Go)", "planned", external, "Adds call-graph reachability, which OSV-Scanner lacks."},
 		{"Cosign", "Provenance", "planned", external, "Verify signatures of release artifacts and images."},
 		{"SonarQube", "Quality", "evaluated", "server", "Requires a running server; out of scope for the local-first core."},
-		{"ESLint / Biome", "Lint (JS/TS)", "planned", "Node.js", "ESLint configs execute JavaScript: requires --allow-exec. Biome is safe to run."},
+		{"ESLint", "Lint (JS/TS)", "planned", "Node.js", "ESLint configs execute JavaScript: requires --allow-exec. Biome covers the safe path."},
 		{"Pylint / MyPy / Pyright", "Lint (Python)", "planned", external, "Type checking needs installed dependencies."},
 		{"PHPStan / Psalm / PHP_CodeSniffer", "Lint (PHP)", "planned", "Composer dependencies", "PHPStan loads project bootstrap files: requires --allow-exec."},
 		{"Checkstyle / PMD / Detekt", "Lint (JVM)", "planned", external, "SARIF output available."},

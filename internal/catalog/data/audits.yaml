@@ -52,6 +52,7 @@ audits:
       - {id: RG-02.C3, title: "Shell script analysis (ShellCheck)", method: tool, tools: [shellcheck], applies_when: [shell]}
       - {id: RG-02.C4, title: "Multi-language code smells (Semgrep)", method: tool, tools: [semgrep], applies_when: [source]}
       - {id: RG-02.C5, title: "Complexity, duplication and naming reviewed", method: agent, applies_when: [source]}
+      - {id: RG-02.C6, title: "JavaScript and TypeScript lint (Biome)", method: tool, tools: [biome], applies_when: ["lang:JavaScript", "lang:TypeScript"]}
 
   - id: RG-03
     slug: ai-integrity

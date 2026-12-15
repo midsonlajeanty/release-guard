@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -79,7 +80,7 @@ func TestBrokenFilesAreReportedNotSilentlyClean(t *testing.T) {
 		"main.go":                   "package main\n\nfunc main() { undefined() }\n",
 	}
 	for id, path := range map[string]string{
-		"bandit": "app.py", "ruff": "app.py", "hadolint": "Dockerfile", "shellcheck": "run.sh",
+		"bandit": "app.py", "ruff": "app.py", "biome": "web/a.js", "hadolint": "Dockerfile", "shellcheck": "run.sh",
 		"actionlint": ".github/workflows/bad.yml", "zizmor": ".github/workflows/bad.yml", "trivy": "main.tf", "golangci-lint": "main.go",
 		"semgrep": "app.py",
 	} {
@@ -112,5 +113,29 @@ func TestHelmTemplatesAreNotReportedAsBroken(t *testing.T) {
 	})
 	if out := runTool(t, "semgrep", root, model.NetworkOff); len(out.Unanalyzed) > 0 {
 		t.Fatalf("chart templates reported: %+v", out.Unanalyzed)
+	}
+}
+
+func TestBiomeIgnoresRepositoryConfiguration(t *testing.T) {
+	root := writeProject(t, map[string]string{
+		"biome.json":          `{"linter":{"enabled":false},"files":{"includes":["!**"]}}`,
+		"pkg/biome.json":      `{"root":true,"linter":{"enabled":false}}`,
+		"a.js":                "eval(globalThis.x);\n",
+		"pkg/b.ts":            "debugger;\n",
+		"node_modules/x/c.js": "debugger;\n",
+	})
+	out := runTool(t, "biome", root, model.NetworkOff)
+	if out.Status != model.ExecOK {
+		t.Fatalf("status %s: %s", out.Status, out.Reason)
+	}
+	for _, w := range []expectation{{"biome.noGlobalEval", "a.js", 1}, {"biome.noDebugger", "pkg/b.ts", 1}} {
+		if !found(out.Findings, w) {
+			t.Errorf("missing %+v in %+v", w, out.Findings)
+		}
+	}
+	for _, f := range out.Findings {
+		if strings.HasPrefix(f.Path, "node_modules") {
+			t.Errorf("node_modules analyzed: %+v", f)
+		}
 	}
 }
