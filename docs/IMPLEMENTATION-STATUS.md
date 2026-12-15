@@ -52,13 +52,13 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 |---|---|
 | `ci.yml` (lint, cross-platform build and short tests, integration with real scanners, benchmark, self-audit) | written, actionlint and zizmor clean, not yet run on GitHub |
 | `security.yml` (Semgrep CE, Gitleaks, OSV-Scanner, zizmor) | written, not yet run on GitHub |
-| `release-please.yml`, reusable `release.yml`, GoReleaser with checksums and SBOM | written, not yet run |
+| `release-please.yml`, reusable `release.yml`, GoReleaser with checksums and SBOM | run for v0.2.0; archives, checksums and `go install` verified on Linux amd64 |
 | Dependabot, lefthook hooks | written |
 | Composite GitHub Action, GitLab and Jenkins templates | written; the action is not yet exercised in a workflow |
 
 ## Open items and known gaps
 
-- Repository location and module path: `github.com/midsonlajeanty/release-guard`. The source repository is public; no release, package or marketplace listing has been published.
+- Repository location and module path: `github.com/midsonlajeanty/release-guard`. The source repository is public and releases are published on GitHub since v0.2.0; no package registry or marketplace listing has been published.
 - JavaScript, PHP and Rust dependency vulnerabilities need a committed lockfile.
 - No adapters yet for ESLint, PHPStan, Psalm, Clippy, SpotBugs, ZAP, Schemathesis, Playwright, axe-core, Lighthouse, k6, Scorecard, govulncheck, cargo-deny (see TOOL-REGISTRY.md, planned section).
 - RG-01, RG-12, RG-13, RG-15 rely on contextual reviews only.
