@@ -79,13 +79,32 @@ func TestExceptions(t *testing.T) {
 	fs := append(merged, other)
 	applied := applyExceptions(fs, []model.RiskAcceptance{
 		{ID: "E1", RuleID: "bandit.B608", Owner: "o", Justification: "j", Expires: "2026-12-31"},
+		{ID: "E3", RuleID: "rg.python.sql-string-format", Path: "app.py", Owner: "o", Justification: "j", Expires: "2026-12-31"},
 		{ID: "E2", Path: "tests/**", Owner: "o", Justification: "j", Expires: "2026-01-01"},
 	}, now)
-	if len(applied) != 1 || fs[0].Status != model.StatusAcceptedRisk {
+	if len(applied) != 2 || fs[0].Status != model.StatusAcceptedRisk {
 		t.Fatalf("exceptions for every merged rule must accept the finding: %+v", fs[0])
 	}
 	if fs[1].Status != model.StatusOpen {
 		t.Fatal("expired exception must not apply")
+	}
+}
+
+func TestAcceptingOneRuleKeepsTheOtherRulesOfAMergedFindingOpen(t *testing.T) {
+	fs := dedupe([]model.Finding{
+		finding("semgrep", "sql-injection", "app.py", 20, model.SeverityCritical, "RG-05.C2", "89"),
+		finding("bandit", "bandit.B101", "app.py", 20, model.SeverityLow, "RG-05.C3", "703"),
+	})
+	if len(fs) != 1 {
+		t.Fatalf("want one merged finding, got %d", len(fs))
+	}
+	accept := model.RiskAcceptance{ID: "E", RuleID: "bandit.B101", Owner: "o", Justification: "j", Expires: "2099-01-01"}
+	if applied := applyExceptions(fs, []model.RiskAcceptance{accept}, time.Now()); len(applied) != 0 || !fs[0].Status.IsOpen() {
+		t.Fatalf("accepting an assert hid a critical injection: %+v", fs[0])
+	}
+	accept.RuleID, accept.Fingerprint = "", fs[0].ID
+	if applied := applyExceptions(fs, []model.RiskAcceptance{accept}, time.Now()); len(applied) != 1 || fs[0].Status != model.StatusAcceptedRisk {
+		t.Fatal("an exception naming the merged finding must accept it")
 	}
 }
 

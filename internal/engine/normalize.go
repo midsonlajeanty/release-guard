@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"crypto/sha256"
 	"encoding/hex"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -106,8 +107,8 @@ func toFinding(p *Plan, r toolResult, raw tools.RawFinding, control string, rela
 		}
 	}
 	fp := hash(fpInput)
-	kind := raw.Kind
 	title := redact.String(raw.Title)
+	kind := raw.Kind
 	if kind == "" {
 		kind = model.KindDetected
 	}
@@ -407,50 +408,56 @@ func appendUnique(list []string, values ...string) []string {
 	return list
 }
 
+// applyExceptions accepts a merged finding only when every rule behind it is accepted.
 func applyExceptions(findings []model.Finding, exceptions []model.RiskAcceptance, now time.Time) []model.RiskAcceptance {
+	used := make([]bool, len(exceptions))
+	for i := range findings {
+		f := &findings[i]
+		if !f.Status.IsOpen() {
+			continue
+		}
+		remaining := map[string]bool{f.RuleID: true}
+		for _, o := range f.Occurrences {
+			remaining[o.RuleID] = true
+		}
+		rules := maps.Clone(remaining)
+		var matched []int
+		for n, e := range exceptions {
+			if expired(e, now) || (e.Path != "" && !discovery.Match(e.Path, f.Location.Path)) || (e.RuleID != "" && !rules[e.RuleID]) {
+				continue
+			}
+			if e.Fingerprint != "" {
+				if !strings.HasPrefix(f.Fingerprint, e.Fingerprint) && f.ID != e.Fingerprint {
+					continue
+				}
+				clear(remaining)
+			}
+			delete(remaining, e.RuleID)
+			matched = append(matched, n)
+		}
+		if len(remaining) > 0 {
+			continue
+		}
+		var reasons []string
+		for _, n := range matched {
+			e := exceptions[n]
+			used[n] = true
+			reasons = append(reasons, e.ID+": "+e.Justification+" (owner "+e.Owner+")")
+		}
+		f.Status, f.StatusReason = model.StatusAcceptedRisk, strings.Join(reasons, "; ")
+	}
 	var applied []model.RiskAcceptance
-	for _, e := range exceptions {
-		if e.Expires != "" {
-			if exp, err := time.Parse("2006-01-02", e.Expires); err == nil && now.After(exp.Add(24*time.Hour)) {
-				continue
-			}
-		}
-		used := false
-		for i := range findings {
-			f := &findings[i]
-			if !f.Status.IsOpen() {
-				continue
-			}
-			if e.Fingerprint != "" && !strings.HasPrefix(f.Fingerprint, e.Fingerprint) && f.ID != e.Fingerprint {
-				continue
-			}
-			if e.RuleID != "" && !hasRule(*f, e.RuleID) {
-				continue
-			}
-			if e.Path != "" && !discovery.Match(e.Path, f.Location.Path) {
-				continue
-			}
-			f.Status = model.StatusAcceptedRisk
-			f.StatusReason = e.ID + ": " + e.Justification + " (owner " + e.Owner + ")"
-			used = true
-		}
-		if used {
+	for n, e := range exceptions {
+		if used[n] {
 			applied = append(applied, e)
 		}
 	}
 	return applied
 }
 
-func hasRule(f model.Finding, rule string) bool {
-	if f.RuleID == rule {
-		return true
-	}
-	for _, o := range f.Occurrences {
-		if o.RuleID == rule {
-			return true
-		}
-	}
-	return false
+func expired(e model.RiskAcceptance, now time.Time) bool {
+	exp, err := time.Parse("2006-01-02", e.Expires)
+	return err == nil && now.After(exp.Add(24*time.Hour))
 }
 
 func markNew(findings []model.Finding, base *model.AuditRun) {
