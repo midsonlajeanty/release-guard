@@ -98,6 +98,17 @@ var releases = []Release{
 			"windows/arm64": {gh + "biomejs/biome/releases/download/%40biomejs%2Fbiome%402.6.11/biome-win32-arm64.exe", "ff540c335813319ad8e1b6f060b29aada0868199ba3f2d4ccc8a0f348289a186", "raw", ""},
 		},
 	},
+	{
+		Tool: "squawk", Version: "2.75.0", License: "Apache-2.0",
+		ChecksumSource: "SHA-256 digests GitHub computed for the upstream release assets, read on 2026-12-15",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "sbdchd/squawk/releases/download/v2.75.0/squawk-linux-x64", "def514307e277cb4cd3a9de2c5c7b8eb1b600d02466afe45266b55737a2d6cc0", "raw", ""},
+			"linux/arm64":   {gh + "sbdchd/squawk/releases/download/v2.75.0/squawk-linux-arm64", "75deab7c0b2982f6806fdde1ba03d7505d06d5c906e34793d985177351d48b77", "raw", ""},
+			"darwin/amd64":  {gh + "sbdchd/squawk/releases/download/v2.75.0/squawk-darwin-x64", "d688d4940b29f08a138ffe5a133e781593d790c2b5f8f301865ddbcc4c90fc2f", "raw", ""},
+			"darwin/arm64":  {gh + "sbdchd/squawk/releases/download/v2.75.0/squawk-darwin-arm64", "7bf59e81ba20e523cf31bfad4cb2664fec300456bf9014b35cba6d49e5d5c5aa", "raw", ""},
+			"windows/amd64": {gh + "sbdchd/squawk/releases/download/v2.75.0/squawk-windows-x64.exe", "5fcc08221ea16a1cca8747c7b2f806898150f07588e680682f829711d85ea249", "raw", ""},
+		},
+	},
 }
 
 func Releases() []Release { return releases }

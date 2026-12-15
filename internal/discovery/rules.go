@@ -128,6 +128,8 @@ var frameworkRules = map[string][]frameworkRule{
 		{"github.com/go-chi/chi", "Chi", []string{"backend"}, []string{"backend", "api"}},
 		{"google.golang.org/grpc", "gRPC", []string{"backend"}, []string{"backend", "api"}},
 		{"gorm.io/gorm", "GORM", nil, []string{"database"}},
+		{"github.com/jackc/pgx", "PostgreSQL client", nil, []string{"database"}},
+		{"github.com/lib/pq", "PostgreSQL client", nil, []string{"database"}},
 		{"github.com/jackc/pgx", "pgx", nil, []string{"database"}},
 		{"database/sql", "database/sql", nil, []string{"database"}},
 		{"github.com/golang-jwt/jwt", "JWT", nil, []string{"auth"}},
