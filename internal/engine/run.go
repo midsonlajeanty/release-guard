@@ -14,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/midsonlajeanty/release-guard/internal/discovery"
 	"github.com/midsonlajeanty/release-guard/internal/model"
 	"github.com/midsonlajeanty/release-guard/internal/policy"
 	"github.com/midsonlajeanty/release-guard/internal/redact"
@@ -183,6 +184,7 @@ func (p *Plan) runOne(ctx context.Context, t PlannedTool, tmp, runDir string, ru
 	out, err := safeRun(ctx, t.adapter, rc)
 	exec := model.ToolExecution{Tool: t.ID, Version: t.Version, Status: out.Status, Reason: out.Reason, ExitCode: out.ExitCode,
 		DurationMS: time.Since(start).Milliseconds(), Findings: len(out.Findings), AuditIDs: auditIDs(t.Controls)}
+	exec.Unanalyzed = p.unanalyzed(out.Unanalyzed)
 	if err != nil {
 		exec.Status, exec.Reason = model.ExecFailed, err.Error()
 		out.Findings = nil
@@ -200,6 +202,22 @@ func (p *Plan) runOne(ctx context.Context, t PlannedTool, tmp, runDir string, ru
 	}
 	p.emit(Event{Kind: "done", Tool: t.ID, Message: fmt.Sprintf("%s (%d findings, %s)", res.exec.Status, len(out.Findings), time.Since(start).Round(time.Millisecond))})
 	return res
+}
+
+func (p *Plan) unanalyzed(issues []model.FileIssue) []model.FileIssue {
+	seen := map[string]bool{}
+	var out []model.FileIssue
+	for _, i := range issues {
+		i.Path = filepath.ToSlash(i.Path)
+		if seen[i.Path] || discovery.Excluded(i.Path, p.Config.Exclude) || discovery.InIgnoredDir(i.Path) {
+			continue
+		}
+		seen[i.Path] = true
+		i.Reason = truncate(redact.String(i.Reason), 200)
+		out = append(out, i)
+	}
+	sort.Slice(out, func(a, b int) bool { return out[a].Path < out[b].Path })
+	return out
 }
 
 func safeRun(ctx context.Context, a tools.Adapter, rc tools.RunContext) (out tools.Output, err error) {

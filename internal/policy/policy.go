@@ -219,6 +219,13 @@ func Evaluate(run *model.AuditRun, eff Effective, now time.Time) model.GateResul
 	if len(otherErrors) > 0 {
 		add("tool_errors", model.DecisionReadyConditions, fmt.Sprintf("%d control(s) could not run because a tool failed: %s; see the tool executions", len(otherErrors), strings.Join(first(otherErrors, 15), ", ")), nil)
 	}
+	if files := run.UnanalyzedFiles(); len(files) > 0 {
+		names := make([]string, len(files))
+		for i, f := range files {
+			names[i] = f.Path + " (" + strings.Join(f.Tools, ", ") + ")"
+		}
+		add("unanalyzed_files", model.DecisionReadyConditions, fmt.Sprintf("%d file(s) could not be fully analyzed, so a clean result there proves nothing: %s", len(files), strings.Join(first(names, 10), ", ")), nil)
+	}
 	if len(errored) > 0 {
 		add("mandatory_controls", eff.MissingMandatory, fmt.Sprintf("%d mandatory control(s) failed to execute: %s", len(errored), strings.Join(first(errored, 15), ", ")), nil)
 	}

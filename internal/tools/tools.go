@@ -83,6 +83,8 @@ type Output struct {
 	Status   model.ExecStatus
 	Reason   string
 	Attest   map[string]model.State
+
+	Unanalyzed []model.FileIssue
 }
 
 type RunContext struct {
@@ -205,6 +207,10 @@ func run(ctx context.Context, rc RunContext, dir string, env map[string]string, 
 		out.Reason = firstLine(string(res.Stderr))
 	}
 	return out, nil
+}
+
+func (o *Output) unanalyzed(rel string, line int, reason string) {
+	o.Unanalyzed = append(o.Unanalyzed, model.FileIssue{Path: rel, Line: line, Reason: reason})
 }
 
 func OSVCacheDir() string {

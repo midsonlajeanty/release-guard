@@ -1,6 +1,9 @@
 package model
 
-import "time"
+import (
+	"sort"
+	"time"
+)
 
 const SchemaVersion = "1.0"
 
@@ -208,6 +211,34 @@ type ToolExecution struct {
 	EvidenceID string     `json:"evidence_id,omitempty"`
 	AuditIDs   []string   `json:"audit_ids,omitempty"`
 	Retried    bool       `json:"retried,omitempty"`
+
+	Unanalyzed []FileIssue `json:"unanalyzed,omitempty"`
+}
+
+// FileIssue is a file a tool received but could not fully analyze: the absence of findings in it proves nothing.
+type FileIssue struct {
+	Path   string   `json:"path"`
+	Line   int      `json:"line,omitempty"`
+	Reason string   `json:"reason"`
+	Tools  []string `json:"tools,omitempty"`
+}
+
+func (r *AuditRun) UnanalyzedFiles() []FileIssue {
+	index := map[string]int{}
+	var out []FileIssue
+	for _, e := range r.Executions {
+		for _, i := range e.Unanalyzed {
+			n, ok := index[i.Path]
+			if !ok {
+				n = len(out)
+				index[i.Path] = n
+				out = append(out, FileIssue{Path: i.Path, Line: i.Line, Reason: i.Reason})
+			}
+			out[n].Tools = append(out[n].Tools, e.Tool)
+		}
+	}
+	sort.Slice(out, func(a, b int) bool { return out[a].Path < out[b].Path })
+	return out
 }
 
 type ControlResult struct {

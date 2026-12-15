@@ -57,6 +57,17 @@ func Terminal(w io.Writer, run *model.AuditRun, color bool) error {
 		}
 		fmt.Fprintf(w, "  %-18s %-10s %-9s %4d findings %8s%s\n", e.Tool, e.Version, e.Status, e.Findings, (time.Duration(e.DurationMS) * time.Millisecond).Round(10*time.Millisecond), reason)
 	}
+	if files := run.UnanalyzedFiles(); len(files) > 0 {
+		fmt.Fprintln(w)
+		fmt.Fprintln(w, p.wrap("1", "Files not fully analyzed"))
+		for i, f := range files {
+			if i == 10 {
+				fmt.Fprintf(w, "  ... %d more in the report\n", len(files)-i)
+				break
+			}
+			fmt.Fprintf(w, "  %s  %s [%s]\n", position(f), truncate(f.Reason, 70), strings.Join(f.Tools, ", "))
+		}
+	}
 	open := 0
 	for _, f := range run.Findings {
 		if f.Status.IsOpen() {
@@ -92,6 +103,13 @@ func Terminal(w io.Writer, run *model.AuditRun, color bool) error {
 	}
 	fmt.Fprintf(w, "\n%s\n", p.wrap("2", run.Gate.Limits[len(run.Gate.Limits)-1]))
 	return nil
+}
+
+func position(f model.FileIssue) string {
+	if f.Line > 0 {
+		return fmt.Sprintf("%s:%d", f.Path, f.Line)
+	}
+	return f.Path
 }
 
 func truncate(s string, n int) string {
@@ -217,6 +235,13 @@ func Markdown(w io.Writer, run *model.AuditRun) error {
 			status += ": " + e.Reason
 		}
 		pf("| %s | %s | %s | %.1fs | %d | %s |\n", e.Tool, orNone(e.Version), cell(status), float64(e.DurationMS)/1000, e.Findings, ev)
+	}
+
+	if files := run.UnanalyzedFiles(); len(files) > 0 {
+		pf("\n## Files not fully analyzed\n\nThe absence of findings in these files proves nothing. Fix or exclude them, then run the audit again.\n\n| File | Reason | Tools |\n|---|---|---|\n")
+		for _, f := range files {
+			pf("| `%s` | %s | %s |\n", cell(position(f)), cell(f.Reason), strings.Join(f.Tools, ", "))
+		}
 	}
 
 	pf("\n## Findings\n\n")

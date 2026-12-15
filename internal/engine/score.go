@@ -3,6 +3,7 @@ package engine
 import (
 	"fmt"
 	"math"
+	"strings"
 
 	"github.com/midsonlajeanty/release-guard/internal/catalog"
 	"github.com/midsonlajeanty/release-guard/internal/model"
@@ -67,11 +68,15 @@ func auditResults(p *Plan, results []toolResult, findings []model.Finding, attes
 
 func toolControlState(pc PlannedControl, status map[string]model.ToolExecution) (model.State, string) {
 	ok, failed := 0, []string{}
+	var partial []string
 	for _, t := range pc.Tools {
 		e := status[t]
 		switch e.Status {
 		case model.ExecOK:
 			ok++
+			if n := len(e.Unanalyzed); n > 0 {
+				partial = append(partial, fmt.Sprintf("%s could not fully analyze %d file(s), first: %s", t, n, e.Unanalyzed[0].Path))
+			}
 		case model.ExecSkipped:
 			return model.StateSkipped, e.Reason
 		case model.ExecMissing, model.ExecNoInput:
@@ -79,6 +84,9 @@ func toolControlState(pc PlannedControl, status map[string]model.ToolExecution) 
 		default:
 			failed = append(failed, fmt.Sprintf("%s %s: %s", t, e.Status, e.Reason))
 		}
+	}
+	if ok > 0 && len(partial)+len(failed) > 0 {
+		return model.StateWarning, strings.Join(append(partial, failed...), "; ")
 	}
 	if ok > 0 {
 		return model.StatePass, ""
@@ -247,7 +255,7 @@ func computeScore(audits []model.AuditResult, execs []model.ToolExecution, findi
 	}
 	errors := 0
 	for _, e := range execs {
-		if e.Status == model.ExecFailed || e.Status == model.ExecTimeout {
+		if e.Status == model.ExecFailed || e.Status == model.ExecTimeout || len(e.Unanalyzed) > 0 {
 			errors++
 		}
 	}
