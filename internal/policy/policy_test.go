@@ -1,0 +1,168 @@
+package policy
+
+import (
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/midsonlajeanty/release-guard/internal/config"
+	"github.com/midsonlajeanty/release-guard/internal/model"
+)
+
+func ptr(f float64) *float64 { return &f }
+
+func baseRun() *model.AuditRun {
+	return &model.AuditRun{
+		Root: "/p", Revision: model.Revision{Commit: "abc"}, FinishedAt: time.Now(),
+		Score: model.Score{Overall: ptr(90), Coverage: 0.9},
+		Audits: []model.AuditResult{{ID: "RG-05", Slug: "security", Mandatory: true, Selected: true, State: model.StatePass,
+			Controls: []model.ControlResult{{ID: "RG-05.C1", Method: "tool", Required: true, State: model.StatePass}}}},
+		Executions: []model.ToolExecution{{Tool: "gitleaks", Version: "8", Status: model.ExecOK}},
+	}
+}
+
+func eval(t *testing.T, run *model.AuditRun, profile string, cfg *config.Config) model.GateResult {
+	t.Helper()
+	if cfg == nil {
+		cfg = config.Default()
+	}
+	eff, err := Resolve(profile, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return Evaluate(run, eff, time.Now())
+}
+
+func TestReadyWhenEverythingPasses(t *testing.T) {
+	g := eval(t, baseRun(), "standard", nil)
+	if g.Decision != model.DecisionReady {
+		t.Fatalf("got %s: %+v", g.Decision, g.Reasons)
+	}
+	if len(g.Limits) == 0 || !strings.Contains(strings.Join(g.Limits, " "), "not a guarantee") {
+		t.Fatal("READY must state its limits")
+	}
+}
+
+func TestCriticalCannotBeCompensatedByScore(t *testing.T) {
+	run := baseRun()
+	run.Score.Overall = ptr(99)
+	run.Findings = []model.Finding{{ID: "F1", Severity: model.SeverityCritical, Kind: model.KindDetected, Status: model.StatusOpen}}
+	if g := eval(t, run, "standard", nil); g.Decision != model.DecisionBlocked {
+		t.Fatalf("got %s", g.Decision)
+	}
+}
+
+func TestMissingMandatoryControlIsNeverAPass(t *testing.T) {
+	run := baseRun()
+	run.Audits[0].Controls[0].State = model.StateNotExecuted
+	if g := eval(t, run, "standard", nil); g.Decision != model.DecisionInconclusive {
+		t.Fatalf("standard: got %s", g.Decision)
+	}
+	if g := eval(t, run, "production", nil); g.Decision != model.DecisionBlocked {
+		t.Fatalf("production: got %s", g.Decision)
+	}
+}
+
+func TestToolErrorOnMandatoryControl(t *testing.T) {
+	run := baseRun()
+	run.Audits[0].Controls[0].State = model.StateError
+	if g := eval(t, run, "standard", nil); g.Decision != model.DecisionInconclusive {
+		t.Fatalf("got %s", g.Decision)
+	}
+}
+
+func TestHeuristicsAndAcceptedRisksGiveConditions(t *testing.T) {
+	run := baseRun()
+	run.Findings = []model.Finding{
+		{ID: "H", Severity: model.SeverityLow, Kind: model.KindHeuristic, Status: model.StatusNeedsReview},
+		{ID: "A", Severity: model.SeverityHigh, Kind: model.KindDetected, Status: model.StatusAcceptedRisk},
+	}
+	g := eval(t, run, "standard", nil)
+	if g.Decision != model.DecisionReadyConditions || len(g.Conditions) != 2 {
+		t.Fatalf("got %s %v", g.Decision, g.Conditions)
+	}
+}
+
+func TestHeuristicHighDoesNotBlockAlone(t *testing.T) {
+	run := baseRun()
+	run.Findings = []model.Finding{{ID: "H", Severity: model.SeverityCritical, Kind: model.KindHeuristic, Status: model.StatusNeedsReview}}
+	if g := eval(t, run, "standard", nil); g.Decision == model.DecisionBlocked {
+		t.Fatal("a heuristic signal must not block on its own")
+	}
+}
+
+func TestRepositoryRelaxationIsVisible(t *testing.T) {
+	cfg, err := config.Parse([]byte("version: 1\nthresholds:\n  max_open: {critical: 5}\n  min_score: 10\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	run := baseRun()
+	run.Findings = []model.Finding{{ID: "F1", Severity: model.SeverityCritical, Kind: model.KindDetected, Status: model.StatusOpen}}
+	g := eval(t, run, "standard", cfg)
+	if g.Decision != model.DecisionReadyConditions {
+		t.Fatalf("got %s", g.Decision)
+	}
+	found := false
+	for _, r := range g.Reasons {
+		if r.Rule == "policy_relaxation" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("relaxation must be reported")
+	}
+}
+
+func TestLowCoverageIsInconclusive(t *testing.T) {
+	run := baseRun()
+	run.Score.Coverage = 0.1
+	if g := eval(t, run, "production", nil); g.Decision != model.DecisionBlocked && g.Decision != model.DecisionInconclusive {
+		t.Fatalf("got %s", g.Decision)
+	}
+	if g := eval(t, run, "standard", nil); g.Decision != model.DecisionInconclusive {
+		t.Fatalf("got %s", g.Decision)
+	}
+}
+
+func TestPartialRunIsInconclusive(t *testing.T) {
+	run := baseRun()
+	run.Partial = true
+	if g := eval(t, run, "quick", nil); g.Decision != model.DecisionInconclusive {
+		t.Fatalf("got %s", g.Decision)
+	}
+}
+
+func TestUnknownProfile(t *testing.T) {
+	if _, err := Resolve("yolo", config.Default()); err == nil {
+		t.Fatal("expected error")
+	}
+}
+
+func TestProfilesAreIndependentCopies(t *testing.T) {
+	a, _ := Get("standard")
+	a.BlockOpen[model.SeverityLow] = 0
+	b, _ := Get("standard")
+	if _, ok := b.BlockOpen[model.SeverityLow]; ok {
+		t.Fatal("profiles must not share maps")
+	}
+}
+
+func TestExplicitSelectionIsNotAReleaseDecision(t *testing.T) {
+	run := baseRun()
+	run.Selection = []string{"security"}
+	run.Audits = append(run.Audits, model.AuditResult{ID: "RG-04", Slug: "dependencies", State: model.StateSkipped})
+	g := eval(t, run, "standard", nil)
+	if g.Decision != model.DecisionReadyConditions {
+		t.Fatalf("got %s", g.Decision)
+	}
+}
+
+func TestNonMandatoryToolErrorIsVisible(t *testing.T) {
+	run := baseRun()
+	run.Audits = append(run.Audits, model.AuditResult{ID: "RG-04", Slug: "dependencies", Selected: true, State: model.StateInconclusive,
+		Controls: []model.ControlResult{{ID: "RG-04.C1", Method: "tool", State: model.StateError}}})
+	g := eval(t, run, "standard", nil)
+	if g.Decision == model.DecisionReady {
+		t.Fatal("a failed tool must not leave the decision READY")
+	}
+}
