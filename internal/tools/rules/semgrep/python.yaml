@@ -59,7 +59,7 @@ rules:
           - pattern: hashlib.md5($X)
           - pattern: hashlib.sha1($X)
           - pattern: hashlib.sha256($X)
-      - metavariable-regex: {metavariable: $X, regex: (?i).*pass.*}
+      - metavariable-regex: {metavariable: $X, regex: "(?i).*pass.*"}
   - id: rg.python.jwt-no-verify
     languages: [python]
     severity: ERROR

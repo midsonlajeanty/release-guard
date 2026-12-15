@@ -33,6 +33,7 @@ Structure, modularity, coupling, layering and architectural debt, judged against
 | RG-01.C2 Layer boundaries and separation of concerns reviewed | agent | - | - | - |
 | RG-01.C3 Single points of failure in distributed design identified | agent | - | backend | - |
 | RG-01.C4 Architecture documentation consistent with code | agent | - | - | - |
+| RG-01.C5 JavaScript and TypeScript import cycles detected (Biome) | tool | biome | lang:JavaScript, lang:TypeScript | - |
 
 ## RG-02 Code Quality Audit (`quality`)
 
@@ -57,6 +58,11 @@ Static quality signals per language - lint defects, complexity, error handling, 
 | RG-02.C7 Function complexity measured (Lizard) | tool | lizard | source | - |
 | RG-02.C8 PHP lint (Mago) | tool | mago | lang:PHP | - |
 | RG-02.C9 Duplicated code measured (jscpd) | tool | jscpd | source | - |
+| RG-02.C10 Python dead code detected (Vulture) | tool | vulture | lang:Python | - |
+| RG-02.C11 PHP types and symbols checked (PHPStan) | tool | phpstan | lang:PHP | executes project code |
+| RG-02.C12 Rust lint (Clippy) | tool | clippy | lang:Rust | executes project code |
+| RG-02.C13 JavaScript and TypeScript dead code and undeclared packages (Knip) | tool | knip | lang:JavaScript, lang:TypeScript | executes project code |
+| RG-02.C14 YAML files parse and have no duplicate keys (yamllint) | tool | yamllint | - | - |
 
 ## RG-03 AI-Generated Code Integrity Audit (`ai-integrity`)
 
@@ -98,6 +104,7 @@ Known vulnerabilities in direct and transitive dependencies, lockfile hygiene, p
 | RG-04.C4 CI action references pinned and workflow supply chain (zizmor) | tool | zizmor | github-actions | - |
 | RG-04.C5 Licenses, provenance and abandoned packages reviewed | agent | - | dependencies | - |
 | RG-04.C6 Vulnerable Go functions reached by the code (govulncheck) | tool | govulncheck | lang:Go | - |
+| RG-04.C7 Rust crate sources and versions restricted (cargo-deny) | tool | cargo-deny | lang:Rust | executes project code |
 
 ## RG-05 Application Security Audit (`security`)
 
@@ -400,3 +407,5 @@ README, installation, configuration, deployment, changelog, versioning, security
 | RG-20.C1 Core repository documents present | native | rg-docs | - | required |
 | RG-20.C2 Environment variables documented | native | rg-docs | - | - |
 | RG-20.C3 Operational runbooks and incident procedures reviewed | agent | - | - | - |
+| RG-20.C4 Markdown renders as intended (markdownlint) | tool | markdownlint | - | - |
+| RG-20.C5 Links between documents resolve (lychee) | tool | lychee | - | - |

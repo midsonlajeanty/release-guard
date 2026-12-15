@@ -12,7 +12,7 @@ Check that a newcomer could install, configure, operate and report a vulnerabili
 
 ## Controls owned
 
-RG-20.C3 (operational runbooks and incident procedures). RG-20.C1 and C2 are native: never attest them.
+RG-20.C3 (operational runbooks and incident procedures). RG-20.C1, C2, C4 and C5 are native or tool: never attest them.
 
 ## Inputs
 

@@ -42,4 +42,4 @@ rules:
       - pattern-either:
           - pattern: md5($X)
           - pattern: sha1($X)
-      - metavariable-regex: {metavariable: $X, regex: (?i).*pass.*}
+      - metavariable-regex: {metavariable: $X, regex: "(?i).*pass.*"}

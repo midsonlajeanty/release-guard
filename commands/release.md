@@ -1,6 +1,6 @@
 ---
 description: Run the Release Guard production go/no-go gate and write release notes with the decision limits
-argument-hint: "[--allow-exec only if you consent to running the test suite]"
+argument-hint: "[--allow-exec only if you consent to running project code]"
 allowed-tools: Bash(release-guard:*), Bash(rgd:*), Read, Grep, Glob, Write
 ---
 

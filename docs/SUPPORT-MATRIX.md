@@ -6,11 +6,11 @@ Status as of 2026-12-15. "Tested" means covered by an automated test that runs t
 
 | Ecosystem | Discovery | Dependency vulnerabilities | Static analysis | Integrity heuristics | Test execution (`--allow-exec`) | Fixture | Status |
 |---|---|---|---|---|---|---|---|
-| Python (pip, Poetry, Pipenv, uv) | manifests, lockfiles, Flask, Django, FastAPI | OSV-Scanner (lockfile or pinned requirements) | Semgrep bundled rules + registry, Bandit, Ruff | yes | `pytest -q` | `python-api` | Tested |
-| JavaScript / TypeScript (npm, pnpm, yarn, bun) | package.json, lockfiles, React, Next.js, Vue, Express, NestJS and others | OSV-Scanner, **lockfile required** | Semgrep bundled rules + registry, Biome | yes | `npm test` or the detected manager | `typescript-express` | Partial: no dependency check without a lockfile |
-| PHP (Composer) | composer.json, composer.lock, Laravel, Symfony | OSV-Scanner, **composer.lock required** | Semgrep bundled rules + registry, Mago | yes | `vendor/bin/pest` or `phpunit` | `php-laravel` | Partial: no PHPStan or Psalm adapter |
+| Python (pip, Poetry, Pipenv, uv) | manifests, lockfiles, Flask, Django, FastAPI | OSV-Scanner (lockfile or pinned requirements) | Semgrep bundled rules + registry, Bandit, Ruff, Vulture | yes | `pytest -q` | `python-api` | Tested |
+| JavaScript / TypeScript (npm, pnpm, yarn, bun) | package.json, lockfiles, React, Next.js, Vue, Express, NestJS and others | OSV-Scanner, **lockfile required** | Semgrep bundled rules + registry, Biome, Knip (`--allow-exec`) | yes | `npm test` or the detected manager | `typescript-express` | Partial: no dependency check without a lockfile |
+| PHP (Composer) | composer.json, composer.lock, Laravel, Symfony | OSV-Scanner, **composer.lock required** | Semgrep bundled rules + registry, Mago, PHPStan (`--allow-exec`) | yes | `vendor/bin/pest` or `phpunit` | `php-laravel` | Partial: no dependency check without a lockfile |
 | Go (modules) | go.mod, go.sum, Gin, Echo, Fiber, Chi | OSV-Scanner, govulncheck (reachability) | Semgrep bundled rules, golangci-lint (gosec, errcheck, staticcheck) | yes | `go test ./...` | `go-gin` | Tested |
-| Rust (Cargo) | Cargo.toml, Cargo.lock, Axum, Actix, Rocket | OSV-Scanner, **Cargo.lock required** | Semgrep bundled rules + registry | yes | `cargo test` | `rust-axum` | Partial: no Clippy adapter |
+| Rust (Cargo) | Cargo.toml, Cargo.lock, Axum, Actix, Rocket | OSV-Scanner, **Cargo.lock required** | Semgrep bundled rules + registry, Clippy and cargo-deny (`--allow-exec`) | yes | `cargo test` | `rust-axum` | Partial: Clippy and cargo-deny need a lockfile |
 | Java / Kotlin (Maven, Gradle) | pom.xml, build.gradle, Spring Boot, Quarkus | OSV-Scanner (pom.xml, Gradle lockfiles) | Semgrep bundled rules + registry | yes | `mvn -q test` or `./gradlew test` | `java-spring` | Partial: no SpotBugs or PMD adapter |
 | C# / .NET | *.csproj | OSV-Scanner (packages.lock.json) | Semgrep registry rules | yes | not detected | none | Experimental |
 | Ruby (Bundler) | Gemfile, Gemfile.lock, Rails | OSV-Scanner | Semgrep registry rules | yes | `bundle exec rake test` | none | Experimental |
@@ -44,10 +44,10 @@ Notes:
 
 | Audit | Automated checks | Contextual review needed |
 |---|---|---|
-| RG-01 Architecture | none yet (planned: dependency-cruiser, Import Linter, Deptrac, ArchUnit) | yes |
-| RG-02 Code quality | Ruff, Biome, golangci-lint, ShellCheck, Mago, Semgrep, Lizard, jscpd | naming |
+| RG-01 Architecture | Biome import cycles (JavaScript, TypeScript); planned: Import Linter, Deptrac, ArchUnit | yes |
+| RG-02 Code quality | Ruff, Biome, golangci-lint, ShellCheck, Mago, Semgrep, Lizard, jscpd, Vulture, yamllint; PHPStan, Clippy and Knip with `--allow-exec` | naming |
 | RG-03 AI-generated code integrity | native heuristics | wiring end to end |
-| RG-04 Supply chain | OSV-Scanner, govulncheck, lockfiles, zizmor | provenance, SBOM publication |
+| RG-04 Supply chain | OSV-Scanner, govulncheck, lockfiles, zizmor; cargo-deny with `--allow-exec` | provenance, SBOM publication |
 | RG-05 Application security | Gitleaks, Semgrep, Bandit, configuration checks | injection context |
 | RG-06 Authentication and authorization | Semgrep rules | permission matrix, sessions, tenancy |
 | RG-07 API | contract presence, vacuum, Semgrep | authorization, contract fuzzing |
@@ -63,7 +63,7 @@ Notes:
 | RG-17 Reliability | Semgrep timeout rules | backups, retries |
 | RG-18 Observability | native signals | alerting |
 | RG-19 Compliance | license presence, dependency licenses | personal data |
-| RG-20 Documentation | native documentation checks | runbooks |
+| RG-20 Documentation | native documentation checks, markdownlint, lychee | runbooks |
 
 The full list of controls and their methods is in [AUDIT-CATALOG.md](AUDIT-CATALOG.md).
 

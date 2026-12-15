@@ -28,7 +28,13 @@ expect:
   - {rule: vacuum.operation-operationId-unique, path: openapi.yaml}
   - {rule: vacuum.resolving-references, path: openapi.yaml}
   - {rule: jscpd.duplicate, path: src/export-invoices.ts}
+  - {rule: biome.noImportCycles, path: src/invoice.ts}
+  - {rule: markdownlint.no-missing-space-atx, path: docs/setup.md, line: 3}
+  - {rule: lychee.broken-link, path: docs/setup.md, line: 5}
+  - {rule: yamllint.key-duplicates, path: settings.yml, line: 4}
 forbid:
+  - {rule: "lychee.*", path: README.md}
+  - {rule: "yamllint.*", path: openapi.yaml}
   - {rule: "squawk.*", path: migrations/001_create_accounts.sql}
   - {rule: "jscpd.*", path: src/pricing.ts}
   - {rule: lizard.complexity, path: src/server.ts}

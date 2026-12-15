@@ -35,6 +35,7 @@ audits:
       - {id: RG-01.C2, title: "Layer boundaries and separation of concerns reviewed", method: agent}
       - {id: RG-01.C3, title: "Single points of failure in distributed design identified", method: agent, applies_when: [backend]}
       - {id: RG-01.C4, title: "Architecture documentation consistent with code", method: agent}
+      - {id: RG-01.C5, title: "JavaScript and TypeScript import cycles detected (Biome)", method: tool, tools: [biome], applies_when: ["lang:JavaScript", "lang:TypeScript"]}
 
   - id: RG-02
     slug: quality
@@ -56,6 +57,11 @@ audits:
       - {id: RG-02.C7, title: "Function complexity measured (Lizard)", method: tool, tools: [lizard], applies_when: [source]}
       - {id: RG-02.C8, title: "PHP lint (Mago)", method: tool, tools: [mago], applies_when: ["lang:PHP"]}
       - {id: RG-02.C9, title: "Duplicated code measured (jscpd)", method: tool, tools: [jscpd], applies_when: [source]}
+      - {id: RG-02.C10, title: "Python dead code detected (Vulture)", method: tool, tools: [vulture], applies_when: ["lang:Python"]}
+      - {id: RG-02.C11, title: "PHP types and symbols checked (PHPStan)", method: tool, tools: [phpstan], applies_when: ["lang:PHP"], exec_project: true}
+      - {id: RG-02.C12, title: "Rust lint (Clippy)", method: tool, tools: [clippy], applies_when: ["lang:Rust"], exec_project: true}
+      - {id: RG-02.C13, title: "JavaScript and TypeScript dead code and undeclared packages (Knip)", method: tool, tools: [knip], applies_when: ["lang:JavaScript", "lang:TypeScript"], exec_project: true}
+      - {id: RG-02.C14, title: "YAML files parse and have no duplicate keys (yamllint)", method: tool, tools: [yamllint]}
 
   - id: RG-03
     slug: ai-integrity
@@ -91,6 +97,7 @@ audits:
       - {id: RG-04.C4, title: "CI action references pinned and workflow supply chain (zizmor)", method: tool, tools: [zizmor], applies_when: [github-actions]}
       - {id: RG-04.C5, title: "Licenses, provenance and abandoned packages reviewed", method: agent, applies_when: [dependencies]}
       - {id: RG-04.C6, title: "Vulnerable Go functions reached by the code (govulncheck)", method: tool, tools: [govulncheck], applies_when: ["lang:Go"]}
+      - {id: RG-04.C7, title: "Rust crate sources and versions restricted (cargo-deny)", method: tool, tools: [cargo-deny], applies_when: ["lang:Rust"], exec_project: true}
 
   - id: RG-05
     slug: security
@@ -348,3 +355,5 @@ audits:
       - {id: RG-20.C1, title: "Core repository documents present", method: native, tools: [rg-docs], required: true}
       - {id: RG-20.C2, title: "Environment variables documented", method: native, tools: [rg-docs]}
       - {id: RG-20.C3, title: "Operational runbooks and incident procedures reviewed", method: agent}
+      - {id: RG-20.C4, title: "Markdown renders as intended (markdownlint)", method: tool, tools: [markdownlint]}
+      - {id: RG-20.C5, title: "Links between documents resolve (lychee)", method: tool, tools: [lychee]}

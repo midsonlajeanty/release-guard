@@ -288,6 +288,7 @@ var ErrNoRun = errors.New("no audit run found; run `release-guard audit` first")
 var suppressionNames = []string{
 	".gitleaks.toml", ".gitleaksignore", ".semgrepignore", ".trivyignore", ".trivyignore.yaml",
 	".hadolint.yaml", ".hadolint.yml", "zizmor.yml", ".github/zizmor.yml", "osv-scanner.toml", ".shellcheckrc", ".bandit",
+	"knip.json", "knip.jsonc", ".knip.json", ".knip.jsonc", "knip.ts", "knip.js", "knip.config.ts", "knip.config.js",
 }
 
 func suppressionFiles(root string) []string {

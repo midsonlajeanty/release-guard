@@ -34,7 +34,7 @@ func activeControls(p *Plan) map[string]bool {
 	return active
 }
 
-var lowersInTests = map[string]bool{"semgrep": true, "golangci-lint": true, "bandit": true, "ruff": true, "biome": true, "lizard": true, "mago": true}
+var lowersInTests = map[string]bool{"semgrep": true, "golangci-lint": true, "bandit": true, "ruff": true, "biome": true, "lizard": true, "mago": true, "phpstan": true, "clippy": true, "yamllint": true, "markdownlint": true, "lychee": true}
 
 func normalize(p *Plan, results []toolResult) []model.Finding {
 	active := activeControls(p)
