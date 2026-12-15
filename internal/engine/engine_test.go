@@ -220,3 +220,13 @@ func TestUnanalyzedFilesPreventAPass(t *testing.T) {
 		t.Fatalf("got %s %q", state, reason)
 	}
 }
+
+func TestDedupeKeepsDistinctProblemsOfOneTool(t *testing.T) {
+	out := dedupe([]model.Finding{
+		finding("trivy", "trivy.KSV-0014", "k8s/d.yaml", 15, model.SeverityHigh, "RG-16.C4"),
+		finding("trivy", "trivy.KSV-0017", "k8s/d.yaml", 15, model.SeverityHigh, "RG-16.C4"),
+	})
+	if len(out) != 2 {
+		t.Fatalf("got %d findings, want read-only root and privileged kept apart", len(out))
+	}
+}

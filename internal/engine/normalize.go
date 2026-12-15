@@ -289,7 +289,7 @@ func mergeable(a, b model.Finding) bool {
 		return true
 	}
 	ca, cb := mergeClass[a.ControlID], mergeClass[b.ControlID]
-	return ca != "" && ca == cb && a.Kind == b.Kind
+	return a.Tool != b.Tool && ca != "" && ca == cb && a.Kind == b.Kind
 }
 
 func dedupe(in []model.Finding) []model.Finding {
