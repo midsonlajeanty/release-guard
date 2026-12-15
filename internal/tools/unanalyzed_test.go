@@ -441,6 +441,19 @@ func TestNestedPHPPackageIsAnalyzedOnce(t *testing.T) {
 	}
 }
 
+func TestPHPStanAcceptsMagicAndReportsTraitsOnce(t *testing.T) {
+	out := runTool(t, "phpstan", writeProject(t, map[string]string{
+		"composer.json": `{"name":"a/b"}`, "vendor/autoload.php": "<?php\n",
+		"src/Model.php":       "<?php\nclass Model { public function __get($n) { return 1; } public static function __callStatic($n, $a) { return 1; } }\n",
+		"src/Uses.php":        "<?php\nclass User extends Model { use Broken; public function f() { return User::where('a') . $this->name; } }\nclass Post extends Model { use Broken; }\n",
+		"src/Broken.php":      "<?php\ntrait Broken { public function g(): int { return nope(); } }\n",
+		"views/ads.blade.php": "<?php echo $banner; ?>\n",
+	}), model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 1 || !found(out.Findings, expectation{"phpstan.function.notFound", "src/Broken.php", 2}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+}
+
 func TestFailedCycleSearchKeepsLintFindings(t *testing.T) {
 	if os.Geteuid() <= 0 {
 		t.Skip("file permissions do not apply")
