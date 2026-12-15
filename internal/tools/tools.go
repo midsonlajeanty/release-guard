@@ -2,6 +2,7 @@ package tools
 
 import (
 	"context"
+	"debug/buildinfo"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -51,6 +52,8 @@ type Definition struct {
 	Notes        string        `json:"notes,omitempty"`
 	Binary       string        `json:"binary,omitempty"`
 	VersionArgs  []string      `json:"-"`
+
+	VersionFromBuildInfo bool `json:"-"`
 }
 
 type RawFinding struct {
@@ -83,6 +86,8 @@ type Output struct {
 	Status   model.ExecStatus
 	Reason   string
 	Attest   map[string]model.State
+
+	Unanalyzed []model.FileIssue
 }
 
 type RunContext struct {
@@ -166,6 +171,11 @@ func Resolve(ctx context.Context, def Definition, managedDirs ...string) Resolut
 			res.Managed = true
 		}
 	}
+	if def.VersionFromBuildInfo {
+		if info, err := buildinfo.ReadFile(p); err == nil {
+			res.Version = strings.TrimPrefix(info.Main.Version, "v")
+		}
+	}
 	if len(def.VersionArgs) > 0 {
 		out, err := execx.Run(ctx, execx.Command{Path: p, Args: def.VersionArgs, Timeout: 30 * time.Second, MaxOutput: 1 << 16})
 		if err == nil && !out.TimedOut {
@@ -205,6 +215,10 @@ func run(ctx context.Context, rc RunContext, dir string, env map[string]string, 
 		out.Reason = firstLine(string(res.Stderr))
 	}
 	return out, nil
+}
+
+func (o *Output) unanalyzed(rel string, line int, reason string) {
+	o.Unanalyzed = append(o.Unanalyzed, model.FileIssue{Path: rel, Line: line, Reason: reason})
 }
 
 func OSVCacheDir() string {

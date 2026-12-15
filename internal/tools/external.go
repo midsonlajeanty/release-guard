@@ -22,7 +22,7 @@ func External() []Adapter {
 	return []Adapter{
 		semgrepAdapter{}, gitleaksAdapter{}, osvAdapter{}, trivyAdapter{}, zizmorAdapter{},
 		actionlintAdapter{}, hadolintAdapter{}, shellcheckAdapter{}, ruffAdapter{}, banditAdapter{},
-		golangciAdapter{},
+		golangciAdapter{}, biomeAdapter{}, govulncheckAdapter{}, lizardAdapter{}, licenseAdapter{},
 	}
 }
 
@@ -205,12 +205,34 @@ func (semgrepAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 			} `json:"extra"`
 		} `json:"results"`
 		Errors []struct {
-			Level   string `json:"level"`
-			Message string `json:"message"`
+			Level string          `json:"level"`
+			Type  json.RawMessage `json:"type"`
+			Path  string          `json:"path"`
+			Spans []struct {
+				Start struct{ Line int } `json:"start"`
+			} `json:"spans"`
 		} `json:"errors"`
 	}
 	if err := json.Unmarshal(out.Raw, &doc); err != nil {
 		return failed(out, "unparseable semgrep output: "+err.Error())
+	}
+	for _, e := range doc.Errors {
+		reason := semgrepErrorType(e.Type)
+		if e.Path == "" {
+			if e.Level == "error" {
+				return failed(out, "semgrep reported an error: "+reason)
+			}
+			continue
+		}
+		rel := Rel(rc.Root, e.Path)
+		if helmTemplate(rc.Root, rel) {
+			continue
+		}
+		line := 0
+		if len(e.Spans) > 0 {
+			line = e.Spans[0].Start.Line
+		}
+		out.unanalyzed(rel, line, reason)
 	}
 	for _, r := range doc.Results {
 		cwes := normalizeCWEs(stringList(r.Extra.Metadata.CWE))
@@ -245,6 +267,31 @@ func (semgrepAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 		out.Findings = append(out.Findings, f)
 	}
 	return out, nil
+}
+
+func semgrepErrorType(raw json.RawMessage) string {
+	var name string
+	if json.Unmarshal(raw, &name) == nil && name != "" {
+		return strings.ToLower(name)
+	}
+	var tagged []json.RawMessage
+	if json.Unmarshal(raw, &tagged) == nil && len(tagged) > 0 && json.Unmarshal(tagged[0], &name) == nil {
+		if name == "PartialParsing" {
+			return "syntax error, partially analyzed"
+		}
+		return strings.ToLower(name)
+	}
+	return "analysis error"
+}
+
+// helmTemplate skips chart templates: they are not valid YAML before rendering, and Trivy renders them.
+func helmTemplate(root, rel string) bool {
+	i := strings.LastIndex("/"+rel, "/templates/")
+	if i < 0 {
+		return false
+	}
+	_, err := os.Stat(filepath.Join(root, filepath.FromSlash(("/" + rel)[:i]), "Chart.yaml"))
+	return err == nil
 }
 
 func stringList(raw json.RawMessage) []string {
@@ -370,17 +417,7 @@ func (osvAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	if rc.Offline() {
 		args = append(args, "--offline", "--offline-vulnerabilities")
 	}
-	for _, d := range sortedIgnored() {
-		args = append(args, "--x-exclude", d)
-	}
-	// osv-scanner matches exclusion globs against the path relative to the filesystem root.
-	base := strings.TrimPrefix(filepath.ToSlash(strings.TrimPrefix(rc.Root, filepath.VolumeName(rc.Root))), "/")
-	for _, e := range rc.Exclude {
-		if e = strings.Trim(strings.TrimPrefix(e, "./"), "/"); e != "" {
-			args = append(args, "--x-exclude", "g:"+path.Join(base, e))
-		}
-	}
-	args = append(args, rc.Root)
+	args = append(append(args, osvExcludes(rc)...), rc.Root)
 	var env map[string]string
 	if dir := OSVCacheDir(); dir != "" {
 		env = map[string]string{"OSV_SCANNER_LOCAL_DB_CACHE_DIRECTORY": dir}
@@ -389,17 +426,21 @@ func (osvAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	if err != nil || out.Status != model.ExecOK {
 		return out, err
 	}
+	osvUnreadable(rc.Root, &out)
 	if rc.Offline() && bytes.Contains(out.Stderr, []byte("no offline version of the OSV database")) {
 		out.Status = model.ExecNoInput
 		out.Reason = "offline mode without a cached vulnerability database: run 'release-guard tools update-db' once with network"
 		return out, nil
 	}
-	if out.ExitCode == 128 {
+	if out.ExitCode == osvNoPackages {
 		out.Status = model.ExecNoInput
 		out.Reason = "no supported lockfile found: commit a lockfile so dependencies can be checked"
 		return out, nil
 	}
 	if out.ExitCode > 1 {
+		if len(out.Unanalyzed) > 0 {
+			return failed(out, fmt.Sprintf("osv-scanner exited with %d: %s %s", out.ExitCode, out.Unanalyzed[0].Path, out.Unanalyzed[0].Reason))
+		}
 		return failed(out, fmt.Sprintf("osv-scanner exited with %d", out.ExitCode))
 	}
 	var doc struct {
@@ -499,6 +540,35 @@ func (osvAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	return out, nil
 }
 
+const osvNoPackages = 128
+
+func osvExcludes(rc RunContext) []string {
+	var args []string
+	for _, d := range sortedIgnored() {
+		args = append(args, "--x-exclude", d)
+	}
+	// osv-scanner matches exclusion globs against the path relative to the filesystem root.
+	base := strings.TrimPrefix(filepath.ToSlash(strings.TrimPrefix(rc.Root, filepath.VolumeName(rc.Root))), "/")
+	for _, e := range rc.Exclude {
+		if e = strings.Trim(strings.TrimPrefix(e, "./"), "/"); e != "" {
+			args = append(args, "--x-exclude", "g:"+path.Join(base, e))
+		}
+	}
+	return args
+}
+
+var osvExtractionError = regexp.MustCompile(`(?m)^Error during extraction: \(extracting as [^)]*\) (.+?): (.+)$`)
+
+func osvUnreadable(root string, out *Output) {
+	for _, m := range osvExtractionError.FindAllSubmatch(out.Stderr, -1) {
+		p := string(m[1])
+		if !filepath.IsAbs(p) {
+			p = filepath.VolumeName(root) + string(filepath.Separator) + p
+		}
+		out.unanalyzed(Rel(root, p), 0, "unreadable dependency file: "+string(m[2]))
+	}
+}
+
 func cvssSeverity(score string) (model.Severity, model.Confidence) {
 	v, err := strconv.ParseFloat(score, 64)
 	if err != nil {
@@ -538,7 +608,7 @@ func (trivyAdapter) Applicable(p model.ProjectProfile) (bool, string) {
 }
 
 func (trivyAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
-	args := []string{"config", "--format", "json", "--quiet", "--exit-code", "0"}
+	args := []string{"config", "--format", "json", "--exit-code", "0"}
 	for _, d := range sortedIgnored() {
 		args = append(args, "--skip-dirs", "**/"+d)
 	}
@@ -552,6 +622,9 @@ func (trivyAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	}
 	if out.ExitCode != 0 {
 		return failed(out, fmt.Sprintf("trivy exited with %d", out.ExitCode))
+	}
+	for _, m := range trivyParseError.FindAllSubmatch(out.Stderr, -1) {
+		out.unanalyzed(Rel(rc.Root, string(m[1])), 0, "syntax error")
 	}
 	var doc struct {
 		Results []struct {
@@ -585,6 +658,8 @@ func (trivyAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	return out, nil
 }
 
+var trivyParseError = regexp.MustCompile(`(?m)\tERROR\t.*(?:Failed to parse file|Error parsing file).*?file_path="([^"]+)"`)
+
 type zizmorAdapter struct{}
 
 func (zizmorAdapter) Definition() Definition {
@@ -609,6 +684,13 @@ func (zizmorAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	}
 	if out.ExitCode != 0 && (out.ExitCode < 10 || out.ExitCode > 14) {
 		return failed(out, fmt.Sprintf("zizmor exited with %d: %s", out.ExitCode, out.Reason))
+	}
+	if bytes.Contains(out.Stderr, []byte("failed to parse input")) {
+		for _, w := range groupFiles(rc.Profile, "github-workflow") {
+			if !bytes.Contains(out.Stderr, []byte("completed "+abs(rc.Root, []string{w})[0]+"\n")) {
+				out.unanalyzed(w, 0, "invalid workflow")
+			}
+		}
 	}
 	var doc []struct {
 		Ident          string `json:"ident"`
@@ -708,6 +790,9 @@ func (actionlintAdapter) Run(ctx context.Context, rc RunContext) (Output, error)
 		}
 	}
 	for _, a := range doc {
+		if strings.HasPrefix(a.Message, "could not parse as YAML") {
+			out.unanalyzed(Rel(rc.Root, a.Filepath), a.Line, "invalid YAML")
+		}
 		sev, rule := model.SeverityMedium, "actionlint."+a.Kind
 		switch {
 		case strings.Contains(a.Message, "potentially untrusted"):
@@ -760,6 +845,9 @@ func (hadolintAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 		sev := map[string]model.Severity{"error": model.SeverityMedium, "warning": model.SeverityLow}[h.Level]
 		if sev == "" {
 			sev = model.SeverityInfo
+		}
+		if h.Code == "DL1000" {
+			out.unanalyzed(Rel(rc.Root, h.File), h.Line, "syntax error")
 		}
 		if h.Code == "DL3002" {
 			sev = model.SeverityMedium
@@ -821,6 +909,9 @@ func (shellcheckAdapter) Run(ctx context.Context, rc RunContext) (Output, error)
 			return failed(out, "unparseable shellcheck output: "+err.Error())
 		}
 		for _, c := range doc.Comments {
+			if reason := shellcheckUnparsed[c.Code]; reason != "" {
+				combined.unanalyzed(Rel(rc.Root, c.File), c.Line, reason)
+			}
 			sev := map[string]model.Severity{"error": model.SeverityMedium, "warning": model.SeverityLow}[c.Level]
 			if sev == "" {
 				sev = model.SeverityInfo
@@ -836,6 +927,10 @@ func (shellcheckAdapter) Run(ctx context.Context, rc RunContext) (Output, error)
 	}
 	combined.Raw = bytes.Join(raws, []byte("\n"))
 	return combined, nil
+}
+
+var shellcheckUnparsed = map[int]string{
+	1071: "shell dialect not supported", 1072: "syntax error", 1073: "syntax error", 1088: "syntax error", 1089: "syntax error",
 }
 
 type ruffAdapter struct{}
@@ -881,7 +976,10 @@ func (ruffAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	for _, r := range doc {
 		sev := model.SeverityLow
 		switch {
-		case r.Code == "" || strings.HasPrefix(r.Code, "E9"):
+		case r.Code == "" || r.Code == "invalid-syntax":
+			sev = model.SeverityMedium
+			out.unanalyzed(Rel(rc.Root, r.Filename), r.Location.Row, "syntax error")
+		case strings.HasPrefix(r.Code, "E9"):
 			sev = model.SeverityHigh
 		case r.Code == "F821" || r.Code == "F811" || r.Code == "F823" || strings.HasPrefix(r.Code, "PLE"):
 			sev = model.SeverityMedium
@@ -945,9 +1043,16 @@ func (banditAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 				ID int `json:"id"`
 			} `json:"issue_cwe"`
 		} `json:"results"`
+		Errors []struct {
+			Filename string `json:"filename"`
+			Reason   string `json:"reason"`
+		} `json:"errors"`
 	}
 	if err := json.Unmarshal(out.Raw, &doc); err != nil {
 		return failed(out, "unparseable bandit output: "+err.Error())
+	}
+	for _, e := range doc.Errors {
+		out.unanalyzed(Rel(rc.Root, e.Filename), 0, e.Reason)
 	}
 	for _, b := range doc.Results {
 		var cwes []string
@@ -972,7 +1077,7 @@ func (golangciAdapter) Definition() Definition {
 		ID: "golangci-lint", Name: "golangci-lint", Kind: "external", Binary: "golangci-lint", Homepage: "https://golangci-lint.run",
 		License: "GPL-3.0 (invoked as a separate program, never linked or redistributed)", Capabilities: []string{"go-lint", "go-sast"}, Platforms: allPlatforms,
 		Install: []string{"brew install golangci-lint", "see https://golangci-lint.run/welcome/install/"},
-		Network: "none (GOTOOLCHAIN=local, GOFLAGS=-mod=mod with GOPROXY=off when offline)", Risk: RiskLoadsProject,
+		Network: "none (GOTOOLCHAIN=local, GOFLAGS=-mod=readonly, GOPROXY=off when offline)", Risk: RiskLoadsProject,
 		Timeout: 15 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"version"},
 		Notes: "Runs with --no-config and a fixed linter set: a repository .golangci.yml could otherwise load plugins.",
 	}
@@ -988,15 +1093,7 @@ func (golangciAdapter) Applicable(p model.ProjectProfile) (bool, string) {
 }
 
 func (golangciAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
-	env := map[string]string{"GOTOOLCHAIN": "local", "GOFLAGS": "-mod=mod", "CGO_ENABLED": "0"}
-	if rc.Offline() {
-		env["GOPROXY"] = "off"
-	}
-	for _, k := range []string{"GOPATH", "GOMODCACHE", "GOCACHE", "GOROOT"} {
-		if v, ok := os.LookupEnv(k); ok {
-			env[k] = v
-		}
-	}
+	env := goEnv(rc)
 	var combined Output
 	var raws [][]byte
 	for _, c := range rc.Profile.Components {
@@ -1030,6 +1127,10 @@ func (golangciAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 			return failed(out, "unparseable golangci-lint output: "+err.Error())
 		}
 		for _, i := range doc.Issues {
+			if i.FromLinter == "typecheck" {
+				combined.unanalyzed(Rel(rc.Root, filepath.Join(dir, i.Pos.Filename)), i.Pos.Line, "does not compile: "+firstLine(strings.TrimPrefix(i.Text, ": ")))
+				continue
+			}
 			rule := "golangci." + i.FromLinter
 			if m := gosecCode.FindString(i.Text); m != "" && i.FromLinter == "gosec" {
 				rule += "." + strings.TrimSuffix(m, ":")
@@ -1054,6 +1155,20 @@ func (golangciAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	}
 	combined.Raw = bytes.Join(raws, []byte("\n"))
 	return combined, nil
+}
+
+// goEnv keeps Go tools from editing go.mod, switching toolchains or running cgo directives of the audited code.
+func goEnv(rc RunContext) map[string]string {
+	env := map[string]string{"GOTOOLCHAIN": "local", "GOFLAGS": "-mod=readonly", "CGO_ENABLED": "0"}
+	if rc.Offline() {
+		env["GOPROXY"] = "off"
+	}
+	for _, k := range []string{"GOPATH", "GOMODCACHE", "GOCACHE", "GOROOT"} {
+		if v, ok := os.LookupEnv(k); ok {
+			env[k] = v
+		}
+	}
+	return env
 }
 
 var gosecRule = regexp.MustCompile(`^G(\d{3})`)

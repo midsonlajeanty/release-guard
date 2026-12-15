@@ -166,3 +166,20 @@ func TestNonMandatoryToolErrorIsVisible(t *testing.T) {
 		t.Fatal("a failed tool must not leave the decision READY")
 	}
 }
+
+func TestUnanalyzedFilesAreAConditionOfTheDecision(t *testing.T) {
+	run := baseRun()
+	run.Executions = append(run.Executions,
+		model.ToolExecution{Tool: "ruff", Status: model.ExecOK, Unanalyzed: []model.FileIssue{{Path: "a.py", Reason: "syntax error"}}},
+		model.ToolExecution{Tool: "bandit", Status: model.ExecOK, Unanalyzed: []model.FileIssue{{Path: "a.py", Reason: "syntax error"}}})
+	g := eval(t, run, "standard", nil)
+	if g.Decision != model.DecisionReadyConditions {
+		t.Fatalf("got %s", g.Decision)
+	}
+	for _, r := range g.Reasons {
+		if strings.Contains(r.Message, "1 file(s)") && strings.Contains(r.Message, "a.py (ruff, bandit)") {
+			return
+		}
+	}
+	t.Fatalf("no reason names the file: %+v", g.Reasons)
+}

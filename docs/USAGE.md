@@ -59,14 +59,14 @@ release-guard tools list             # adapters, licenses, risk level, install h
 release-guard tools install gitleaks osv-scanner --yes
 ```
 
-`tools install` downloads pinned releases over HTTPS from the upstream GitHub release, verifies the SHA-256 recorded in Release Guard before extracting a single declared file, and installs into a user directory. It never runs install scripts and never uses `sudo`. Verified builds exist for Gitleaks, OSV-Scanner, actionlint, Trivy, Hadolint and ShellCheck. Semgrep, zizmor, Bandit (pipx), Ruff and golangci-lint are installed with their own package managers; `release-guard doctor` prints the commands.
+`tools install` downloads pinned releases over HTTPS from the upstream GitHub release, verifies the SHA-256 recorded in Release Guard before extracting a single declared file, and installs into a user directory. It never runs install scripts and never uses `sudo`. Verified builds exist for Gitleaks, OSV-Scanner, actionlint, Trivy, Hadolint, ShellCheck and Biome. Semgrep, zizmor, Bandit, Lizard (pipx), Ruff, govulncheck and golangci-lint are installed with their own package managers; `release-guard doctor` prints the commands.
 
 ## Permissions and safety
 
 Release Guard treats the audited repository, its comments, its documentation and scanner output as untrusted data.
 
 - Permissions come only from the command line and from the operator's settings (`settings.yaml` in the user configuration directory, for example `~/.config/release-guard/` on Linux, or `$RELEASE_GUARD_HOME`). `release-guard.yaml` in a repository can restrict the engine (for example `network: off`) but cannot grant anything.
-- Network: by default scanners may download rules and vulnerability data and send package coordinates (never source code) to vulnerability databases. `--offline` forbids all network access; `release-guard tools update-db` caches vulnerability databases for offline use.
+- Network: by default scanners may download rules and vulnerability data and send package coordinates (never source code) to api.osv.dev, deps.dev (licenses) and vuln.go.dev; govulncheck may fetch missing modules from the Go proxy. `--offline` forbids all network access; `release-guard tools update-db` caches vulnerability databases for offline use.
 - Project code runs only with `--allow-exec` (test suite execution). Scanners that load project configuration are run with configuration loading disabled where the tool allows it, for example golangci-lint with `--no-config`.
 - Active testing (RG-08) needs `--target URL` and a confirmation. Targets must resolve to loopback or private addresses, or be listed by the operator in the settings file with a justification and an expiry. Link-local and cloud metadata ranges are always refused. The built-in probe sends at most 20 `GET`, `HEAD` or `OPTIONS` requests, pins the resolved addresses, follows redirects only on the same host, logs every request and never reads exposed files beyond a pattern check.
 - Evidence and reports are redacted (private keys, tokens, credentials in URLs, password assignments). Gitleaks runs with `--redact`.
@@ -99,9 +99,19 @@ The file is validated strictly (unknown keys are errors). Every exception needs 
 
 Each run is stored under `.release-guard/runs/<run-id>/` with `run.json` (versioned schema), the raw and redacted output of every tool under `evidence/` with SHA-256 hashes, and reports in Markdown, JSON and a self-contained HTML dashboard. SARIF 2.1.0 and JUnit are available for CI.
 
+## Files that could not be analyzed
+
+A scanner that cannot parse a file finds nothing in it. Release Guard lists these files in every report under "Files not fully analyzed". Controls that relied on the scanner are WARNING instead of PASS, and the decision is at best READY WITH CONDITIONS. Fix the file, or add it to `exclude` if it is broken on purpose.
+
+Two limits: Semgrep skips files that contain none of the patterns it looks for, so it does not report their syntax errors, and Lizard never reports syntax errors.
+
+## Dependency licenses
+
+With network access, RG-19.C3 reads the license of each production dependency from deps.dev. Strong copyleft licenses (GPL, AGPL, SSPL and similar) are raised one by one for review, weak copyleft and unidentified licenses are listed together. Development dependencies are ignored when the lockfile marks them. Record an accepted package under `exceptions`. This is not legal advice.
+
 ## Measured detection
 
-`go test ./internal/benchmark -run TestFixtures -v` audits six synthetic projects with planted flaws (Python, TypeScript, PHP, Go, Rust, Java). On 2026-12-14 with all scanners installed: 80/80 planted flaws detected offline (network-dependent expectations excluded), 86/86 with network metadata when the vulnerability API was reachable, and 0 of 18 clean probes flagged. These fixtures measure regressions, not real-world precision.
+`go test ./internal/benchmark -run TestFixtures -v` audits six synthetic projects with planted flaws (Python, TypeScript, PHP, Go, Rust, Java). On 2026-12-15 with all scanners installed: 82/82 planted flaws detected offline (network-dependent expectations excluded), 90/90 with network metadata, and 0 of 21 clean probes flagged. These fixtures measure regressions, not real-world precision.
 
 ## Standards
 

@@ -18,7 +18,9 @@ expect:
   - {rule: rg.observability.no-health-check}
   - {rule: rg.docs.missing-license}
   - {rule: "osv.*", path: go.mod, network: true}
+  - {rule: govulncheck.GO-2021-0052, path: main.go, network: true}
 forbid:
+  - {rule: "govulncheck.*", path: accounts.go}
   - {rule: rg.supply.missing-lockfile, path: go.mod}
   - {rule: rg.go.sql-sprintf, path: accounts.go}
   - {rule: "rg.integrity.*", path: accounts.go}

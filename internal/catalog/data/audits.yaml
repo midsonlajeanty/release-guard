@@ -52,6 +52,8 @@ audits:
       - {id: RG-02.C3, title: "Shell script analysis (ShellCheck)", method: tool, tools: [shellcheck], applies_when: [shell]}
       - {id: RG-02.C4, title: "Multi-language code smells (Semgrep)", method: tool, tools: [semgrep], applies_when: [source]}
       - {id: RG-02.C5, title: "Complexity, duplication and naming reviewed", method: agent, applies_when: [source]}
+      - {id: RG-02.C6, title: "JavaScript and TypeScript lint (Biome)", method: tool, tools: [biome], applies_when: ["lang:JavaScript", "lang:TypeScript"]}
+      - {id: RG-02.C7, title: "Function complexity measured (Lizard)", method: tool, tools: [lizard], applies_when: [source]}
 
   - id: RG-03
     slug: ai-integrity
@@ -86,6 +88,7 @@ audits:
       - {id: RG-04.C3, title: "SBOM generated for the release (release-guard sbom)", method: manual, applies_when: [dependencies]}
       - {id: RG-04.C4, title: "CI action references pinned and workflow supply chain (zizmor)", method: tool, tools: [zizmor], applies_when: [github-actions]}
       - {id: RG-04.C5, title: "Licenses, provenance and abandoned packages reviewed", method: agent, applies_when: [dependencies]}
+      - {id: RG-04.C6, title: "Vulnerable Go functions reached by the code (govulncheck)", method: tool, tools: [govulncheck], applies_when: ["lang:Go"]}
 
   - id: RG-05
     slug: security
@@ -324,7 +327,7 @@ audits:
     controls:
       - {id: RG-19.C1, title: "Project license declared", method: native, tools: [rg-docs]}
       - {id: RG-19.C2, title: "Personal data inventory, retention and consent reviewed", method: agent}
-      - {id: RG-19.C3, title: "Dependency licenses compatible with distribution", method: manual, applies_when: [dependencies]}
+      - {id: RG-19.C3, title: "Dependency licenses compatible with distribution", method: tool, tools: [osv-licenses], applies_when: [dependencies]}
 
   - id: RG-20
     slug: documentation

@@ -1,15 +1,15 @@
 # Support matrix
 
-Status as of 0.1.0 (2026-12-14). "Tested" means covered by an automated test that runs the real scanner on a fixture with planted flaws (`internal/tools/external_test.go`, `internal/benchmark`). "Partial" means some audits apply but known gaps exist. Nothing here claims complete coverage of a language.
+Status as of 2026-12-15. "Tested" means covered by an automated test that runs the real scanner on a fixture with planted flaws (`internal/tools/external_test.go`, `internal/benchmark`). "Partial" means some audits apply but known gaps exist. Nothing here claims complete coverage of a language.
 
 ## Languages and ecosystems
 
 | Ecosystem | Discovery | Dependency vulnerabilities | Static analysis | Integrity heuristics | Test execution (`--allow-exec`) | Fixture | Status |
 |---|---|---|---|---|---|---|---|
 | Python (pip, Poetry, Pipenv, uv) | manifests, lockfiles, Flask, Django, FastAPI | OSV-Scanner (lockfile or pinned requirements) | Semgrep bundled rules + registry, Bandit, Ruff | yes | `pytest -q` | `python-api` | Tested |
-| JavaScript / TypeScript (npm, pnpm, yarn, bun) | package.json, lockfiles, React, Next.js, Vue, Express, NestJS and others | OSV-Scanner, **lockfile required** | Semgrep bundled rules + registry | yes | `npm test` or the detected manager | `typescript-express` | Partial: no dependency check without a lockfile; no ESLint adapter |
+| JavaScript / TypeScript (npm, pnpm, yarn, bun) | package.json, lockfiles, React, Next.js, Vue, Express, NestJS and others | OSV-Scanner, **lockfile required** | Semgrep bundled rules + registry, Biome | yes | `npm test` or the detected manager | `typescript-express` | Partial: no dependency check without a lockfile |
 | PHP (Composer) | composer.json, composer.lock, Laravel, Symfony | OSV-Scanner, **composer.lock required** | Semgrep bundled rules + registry | yes | `vendor/bin/pest` or `phpunit` | `php-laravel` | Partial: no PHPStan or Psalm adapter |
-| Go (modules) | go.mod, go.sum, Gin, Echo, Fiber, Chi | OSV-Scanner | Semgrep bundled rules, golangci-lint (gosec, errcheck, staticcheck) | yes | `go test ./...` | `go-gin` | Tested |
+| Go (modules) | go.mod, go.sum, Gin, Echo, Fiber, Chi | OSV-Scanner, govulncheck (reachability) | Semgrep bundled rules, golangci-lint (gosec, errcheck, staticcheck) | yes | `go test ./...` | `go-gin` | Tested |
 | Rust (Cargo) | Cargo.toml, Cargo.lock, Axum, Actix, Rocket | OSV-Scanner, **Cargo.lock required** | Semgrep bundled rules + registry | yes | `cargo test` | `rust-axum` | Partial: no Clippy adapter |
 | Java / Kotlin (Maven, Gradle) | pom.xml, build.gradle, Spring Boot, Quarkus | OSV-Scanner (pom.xml, Gradle lockfiles) | Semgrep bundled rules + registry | yes | `mvn -q test` or `./gradlew test` | `java-spring` | Partial: no SpotBugs or PMD adapter |
 | C# / .NET | *.csproj | OSV-Scanner (packages.lock.json) | Semgrep registry rules | yes | not detected | none | Experimental |
@@ -21,6 +21,9 @@ Notes:
 - OSV-Scanner checks lockfiles, not manifests (Maven `pom.xml` is the exception). Without a lockfile, `RG-04.C1` is reported `NOT_EXECUTED` and `rg.supply.missing-lockfile` is raised; the dependency risk is not silently treated as clean.
 - Semgrep registry rules (`p/default` and language packs) need network metadata mode. Offline, only Release Guard's bundled rules run.
 - golangci-lint needs module sources; offline without a module cache it may report `ERROR`.
+
+- Lizard measures function complexity in every ecosystem above that it parses, including C, C++ and Swift.
+- govulncheck and dependency licenses need network metadata mode; offline their controls are `NOT_EXECUTED`.
 
 ## Infrastructure and CI
 
@@ -39,9 +42,9 @@ Notes:
 | Audit | Automated checks | Contextual review needed |
 |---|---|---|
 | RG-01 Architecture | none yet (planned: dependency-cruiser, Import Linter, Deptrac, ArchUnit) | yes |
-| RG-02 Code quality | Ruff, golangci-lint, ShellCheck, Semgrep | complexity |
+| RG-02 Code quality | Ruff, Biome, golangci-lint, ShellCheck, Semgrep, Lizard | duplication, naming |
 | RG-03 AI-generated code integrity | native heuristics | wiring end to end |
-| RG-04 Supply chain | OSV-Scanner, lockfiles, zizmor | licenses, SBOM publication |
+| RG-04 Supply chain | OSV-Scanner, govulncheck, lockfiles, zizmor | provenance, SBOM publication |
 | RG-05 Application security | Gitleaks, Semgrep, Bandit, configuration checks | injection context |
 | RG-06 Authentication and authorization | Semgrep rules | permission matrix, sessions, tenancy |
 | RG-07 API | contract presence, Semgrep | authorization, contract fuzzing |
@@ -56,7 +59,7 @@ Notes:
 | RG-16 Infrastructure | Hadolint, actionlint, zizmor, Trivy, configuration checks | deployment |
 | RG-17 Reliability | Semgrep timeout rules | backups, retries |
 | RG-18 Observability | native signals | alerting |
-| RG-19 Compliance | license presence | personal data, dependency licenses |
+| RG-19 Compliance | license presence, dependency licenses | personal data |
 | RG-20 Documentation | native documentation checks | runbooks |
 
 The full list of controls and their methods is in [AUDIT-CATALOG.md](AUDIT-CATALOG.md).

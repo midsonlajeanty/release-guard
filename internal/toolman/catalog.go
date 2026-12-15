@@ -86,6 +86,18 @@ var releases = []Release{
 			"darwin/arm64": {gh + "koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.darwin.aarch64.tar.gz", "339b930feb1ea764467013cc1f72d09cd6b869ebf1013296ba9055ab2ffbd26f", "tar.gz", "shellcheck-v0.11.0/shellcheck"},
 		},
 	},
+	{
+		Tool: "biome", Version: "2.6.11", License: "MIT OR Apache-2.0",
+		ChecksumSource: "SHA-256 digests GitHub computed for the upstream release assets, read on 2026-12-15; upstream publishes no checksum file",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "biomejs/biome/releases/download/%40biomejs%2Fbiome%402.6.11/biome-linux-x64", "c94c3ec02725db5bbeef2904990238f0321e8ba7c6a9f98b94f294719b0d3173", "raw", ""},
+			"linux/arm64":   {gh + "biomejs/biome/releases/download/%40biomejs%2Fbiome%402.6.11/biome-linux-arm64", "d79702c12ec362865d8865a0ab4932797bb337bf3ab71377180bd7a174a0057e", "raw", ""},
+			"darwin/amd64":  {gh + "biomejs/biome/releases/download/%40biomejs%2Fbiome%402.6.11/biome-darwin-x64", "5f0719892639cbc60736db80f904a17dfbe678ac8828400c2aa6f568cae2f8ed", "raw", ""},
+			"darwin/arm64":  {gh + "biomejs/biome/releases/download/%40biomejs%2Fbiome%402.6.11/biome-darwin-arm64", "d8242c51befc5685867cf6d103455e67a54a3de203f2287887806a95352f3f2b", "raw", ""},
+			"windows/amd64": {gh + "biomejs/biome/releases/download/%40biomejs%2Fbiome%402.6.11/biome-win32-x64.exe", "e9d5bfdb7fbcad553b1b3633b2001c6bba7d0c231c59618aaca8e749d3b7eb07", "raw", ""},
+			"windows/arm64": {gh + "biomejs/biome/releases/download/%40biomejs%2Fbiome%402.6.11/biome-win32-arm64.exe", "ff540c335813319ad8e1b6f060b29aada0868199ba3f2d4ccc8a0f348289a186", "raw", ""},
+		},
+	},
 }
 
 func Releases() []Release { return releases }

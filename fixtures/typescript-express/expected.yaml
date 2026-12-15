@@ -20,7 +20,11 @@ expect:
   - {rule: gitleaks.generic-api-key, path: .env}
   - {rule: rg.config.docker-unpinned-base, path: Dockerfile, line: 1}
   - {rule: rg.config.docker-root, path: Dockerfile}
+  - {rule: biome.noGlobalEval, path: src/server.ts, line: 23}
+  - {rule: lizard.complexity, path: src/pricing.ts, line: 1}
 forbid:
+  - {rule: lizard.complexity, path: src/server.ts}
+  - {rule: "biome.*", path: src/accounts.ts}
   - {rule: rg.js.sql-template-concat, path: src/accounts.ts}
   - {rule: "rg.integrity.*", path: src/accounts.ts}
   - {rule: "rg.integrity.*", path: README.md}

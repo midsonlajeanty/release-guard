@@ -207,3 +207,16 @@ func TestAuditWithToolErrorIsNotPass(t *testing.T) {
 		t.Fatalf("got %s %q", state, reason)
 	}
 }
+
+func TestUnanalyzedFilesPreventAPass(t *testing.T) {
+	pc := PlannedControl{Tools: []string{"semgrep"}}
+	exec := model.ToolExecution{Tool: "semgrep", Status: model.ExecOK}
+	if state, _ := toolControlState(pc, map[string]model.ToolExecution{"semgrep": exec}); state != model.StatePass {
+		t.Fatalf("complete analysis: %s", state)
+	}
+	exec.Unanalyzed = []model.FileIssue{{Path: "a.py", Reason: "syntax error"}}
+	state, reason := toolControlState(pc, map[string]model.ToolExecution{"semgrep": exec})
+	if state != model.StateWarning || !strings.Contains(reason, "a.py") {
+		t.Fatalf("got %s %q", state, reason)
+	}
+}
