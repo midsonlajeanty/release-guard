@@ -60,7 +60,7 @@ func runTool(t *testing.T, id, root string, network string) tools.Output {
 			t.Fatalf("not applicable: %s", why)
 		}
 		out, err := ad.Run(context.Background(), tools.RunContext{
-			Root: root, Profile: profile, Binary: res.Path, Version: res.Version,
+			Root: root, Profile: profile, Binary: res.Path, Version: res.Version, Exclude: []string{"generated/"},
 			Permissions: model.Permissions{Network: network, ExecProject: true}, Timeout: 3 * time.Minute, TempDir: t.TempDir(),
 		})
 		if err != nil {
@@ -366,7 +366,7 @@ func TestHygieneScannersIgnoreProjectScriptsAndSettings(t *testing.T) {
 		"markdownlint": {{"markdownlint.no-missing-space-atx", "docs/a.md", 5}},
 		"lychee":       {{"lychee.broken-link", "docs/a.md", 7}, {"lychee.broken-anchor", "docs/a.md", 7}},
 		"yamllint":     {{"yamllint.key-duplicates", "conf.yml", 2}, {"yamllint.syntax", "broken.yaml", 2}},
-		"biome":        {{"biome.noImportCycles", "src/a.ts", 0}},
+		"biome":        {{"biome.noImportCycles", "src/a.ts", 1}, {"biome.noImportCycles", "src/b.ts", 1}},
 	} {
 		t.Run(id, func(t *testing.T) {
 			out := runTool(t, id, root, model.NetworkOff)
@@ -385,7 +385,7 @@ func TestHygieneScannersIgnoreProjectScriptsAndSettings(t *testing.T) {
 				t.Errorf("web, root-relative or outside links judged: %+v", out.Findings)
 			}
 			for _, f := range out.Findings {
-				if f.RuleID == "biome.noImportCycles" && !strings.HasPrefix(f.Title, "2 import(s)") {
+				if f.RuleID == "biome.noImportCycles" && !strings.HasPrefix(f.Title, "1 import(s)") {
 					t.Errorf("type-only imports counted: %s: %s", f.Title, f.Description)
 				}
 			}
