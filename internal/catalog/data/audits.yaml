@@ -59,6 +59,7 @@ audits:
       - {id: RG-02.C10, title: "Python dead code detected (Vulture)", method: tool, tools: [vulture], applies_when: ["lang:Python"]}
       - {id: RG-02.C11, title: "PHP types and symbols checked (PHPStan)", method: tool, tools: [phpstan], applies_when: ["lang:PHP"], exec_project: true}
       - {id: RG-02.C12, title: "Rust lint (Clippy)", method: tool, tools: [clippy], applies_when: ["lang:Rust"], exec_project: true}
+      - {id: RG-02.C14, title: "YAML files parse and have no duplicate keys (yamllint)", method: tool, tools: [yamllint]}
 
   - id: RG-03
     slug: ai-integrity
@@ -352,3 +353,5 @@ audits:
       - {id: RG-20.C1, title: "Core repository documents present", method: native, tools: [rg-docs], required: true}
       - {id: RG-20.C2, title: "Environment variables documented", method: native, tools: [rg-docs]}
       - {id: RG-20.C3, title: "Operational runbooks and incident procedures reviewed", method: agent}
+      - {id: RG-20.C4, title: "Markdown renders as intended (markdownlint)", method: tool, tools: [markdownlint]}
+      - {id: RG-20.C5, title: "Links between documents resolve (lychee)", method: tool, tools: [lychee]}

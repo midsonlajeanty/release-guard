@@ -25,6 +25,7 @@ func External() []Adapter {
 		golangciAdapter{}, biomeAdapter{}, govulncheckAdapter{}, lizardAdapter{}, licenseAdapter{},
 		squawkAdapter{}, magoAdapter{}, vacuumAdapter{}, kubeLinterAdapter{}, jscpdAdapter{},
 		vultureAdapter{}, phpstanAdapter{}, clippyAdapter{}, cargoDenyAdapter{},
+		yamllintAdapter{}, markdownlintAdapter{}, lycheeAdapter{},
 	}
 }
 

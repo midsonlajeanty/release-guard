@@ -163,6 +163,17 @@ var releases = []Release{
 			"windows/amd64": {gh + "EmbarkStudios/cargo-deny/releases/download/0.22.3/cargo-deny-0.22.3-x86_64-pc-windows-msvc.tar.gz", "244ce1116e926a0c16dec32fffcaac92f6580c14768c8609c3be6861291d724c", "tar.gz", "cargo-deny-0.22.3-x86_64-pc-windows-msvc/cargo-deny.exe"},
 		},
 	},
+	{
+		Tool: "lychee", Version: "0.24.2", License: "MIT OR Apache-2.0",
+		ChecksumSource: "SHA-256 digests GitHub computed for the upstream release assets, read on 2026-12-15",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-musl.tar.gz", "73657a111819a30c47c08352896796f23d64e4eb2b3ed39b6d32149241566fc5", "tar.gz", "lychee-x86_64-unknown-linux-musl/lychee"},
+			"linux/arm64":   {gh + "lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-aarch64-unknown-linux-musl.tar.gz", "5d0b0e3aeab240f41920c633a6eaf97599be6eedda034b36e858ede7dba5e535", "tar.gz", "lychee-aarch64-unknown-linux-musl/lychee"},
+			"darwin/amd64":  {gh + "lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-apple-darwin.tar.gz", "887503a9cff667d322b8d0892b40bf49976eb9507af8483220a3706cdad55978", "tar.gz", "lychee-x86_64-apple-darwin/lychee"},
+			"darwin/arm64":  {gh + "lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-aarch64-apple-darwin.tar.gz", "c9d3740ea2d891854d37116c9fba840f37b6e7c89d330e7db84ac333631c4977", "tar.gz", "lychee-aarch64-apple-darwin/lychee"},
+			"windows/amd64": {gh + "lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-pc-windows-msvc.zip", "32975d1493ee1a975d6bb41e4fb56fe419cb442ded628bb772ba2e614acfacad", "zip", "lychee-x86_64-pc-windows-msvc/lychee.exe"},
+		},
+	},
 }
 
 func Releases() []Release { return releases }

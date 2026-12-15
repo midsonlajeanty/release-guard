@@ -36,6 +36,7 @@ const (
 	GroupHTML       = "html"
 	GroupEnv        = "env"
 	GroupMarkdown   = "markdown"
+	GroupYAML       = "yaml"
 	GroupGo         = "go"
 	GroupMigration  = "sql-migration"
 )
@@ -244,6 +245,9 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 				d.add("docs", doc)
 			}
 		}
+	}
+	if ext == ".yaml" || ext == ".yml" {
+		d.files[GroupYAML] = append(d.files[GroupYAML], rel)
 	}
 	if (ext == ".yaml" || ext == ".yml" || ext == ".json") && !strings.HasPrefix(rel, ".github/") {
 		d.probeStructured(abs, rel, ext)
