@@ -5,10 +5,15 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path"
 	"path/filepath"
+	"regexp"
+	"slices"
+	"sort"
 	"strings"
 	"time"
 
+	"github.com/midsonlajeanty/release-guard/internal/discovery"
 	"github.com/midsonlajeanty/release-guard/internal/model"
 )
 
@@ -118,6 +123,82 @@ func (biomeAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 			f.ControlID, f.Related = "RG-14.C1", []string{"RG-02.C6"}
 		}
 		out.Findings = append(out.Findings, f)
+	}
+	cycles, err := biomeCycles(ctx, rc)
+	if err != nil || cycles.Status != model.ExecOK {
+		return cycles, err
+	}
+	out.Raw = append(append(out.Raw, '\n'), cycles.Raw...)
+	out.Findings = append(out.Findings, cycles.Findings...)
+	return out, nil
+}
+
+var typeDeclaration = regexp.MustCompile(`\.d\.[cm]?ts$`)
+
+// Biome builds its import graph only when the configuration sits at the root of the analyzed tree.
+func biomeCycles(ctx context.Context, rc RunContext) (Output, error) {
+	dir := filepath.Join(rc.TempDir, "biome-cycles")
+	var files []string
+	for _, group := range []string{discovery.GroupSource, discovery.GroupTest} {
+		for _, f := range rc.Profile.FilesOf(group) {
+			if slices.Contains(biomeExtensions, strings.ToLower(path.Ext(f))) && !typeDeclaration.MatchString(f) && !isIgnoredPath(f) {
+				files = append(files, f)
+			}
+		}
+	}
+	for _, c := range rc.Profile.Components {
+		for _, name := range []string{"package.json", "tsconfig.json", "tsconfig.base.json", "jsconfig.json"} {
+			rel := path.Join(c.Path, name)
+			if fi, err := os.Lstat(filepath.Join(rc.Root, filepath.FromSlash(rel))); err == nil && fi.Mode().IsRegular() && !slices.Contains(files, rel) {
+				files = append(files, rel)
+			}
+		}
+	}
+	if err := mirror(rc.Root, dir, files); err != nil {
+		return Output{}, err
+	}
+	cfg, err := json.Marshal(map[string]any{
+		"root": true, "formatter": map[string]bool{"enabled": false}, "assist": map[string]bool{"enabled": false},
+		"linter": map[string]any{"rules": map[string]any{"preset": "none", "suspicious": map[string]string{"noImportCycles": "warn"}}},
+	})
+	if err != nil {
+		return Output{}, err
+	}
+	if err := os.WriteFile(filepath.Join(dir, "biome.json"), cfg, 0o600); err != nil {
+		return Output{}, err
+	}
+	out, err := run(ctx, rc, dir, nil, "lint", "--reporter=json", "--max-diagnostics=none", "--no-errors-on-unmatched", "--colors=off", ".")
+	if err != nil || out.Status != model.ExecOK {
+		return out, err
+	}
+	var doc struct {
+		Summary     *struct{} `json:"summary"`
+		Diagnostics []struct {
+			Category string `json:"category"`
+			Location struct {
+				Path  string             `json:"path"`
+				Start struct{ Line int } `json:"start"`
+			} `json:"location"`
+		} `json:"diagnostics"`
+	}
+	if err := json.Unmarshal(out.Raw, &doc); err != nil || doc.Summary == nil || out.ExitCode > 1 {
+		return failed(out, fmt.Sprintf("biome exited with %d while looking for import cycles: %s", out.ExitCode, out.Reason))
+	}
+	var imports []string
+	for _, d := range doc.Diagnostics {
+		if d.Category == "lint/suspicious/noImportCycles" {
+			imports = append(imports, fmt.Sprintf("%s:%d", filepath.ToSlash(d.Location.Path), d.Location.Start.Line))
+		}
+	}
+	if len(imports) > 0 {
+		sort.Strings(imports)
+		first, _, _ := strings.Cut(imports[0], ":")
+		out.Findings = append(out.Findings, RawFinding{
+			RuleID: "biome.noImportCycles", Title: fmt.Sprintf("%d import(s) are part of a cycle", len(imports)),
+			Description: "Modules that import each other can read values before they are defined. Imports: " + strings.Join(imports[:min(len(imports), maxListedNames)], "; ") + ".",
+			Severity:    model.SeverityLow, Confidence: model.ConfidenceHigh, Kind: model.KindDetected, Path: first, ControlID: "RG-01.C5", Related: []string{"RG-01.C1"},
+			Fingerprint: "biome:import-cycles", Recommendation: "Move the shared code to a module that imports neither side.",
+		})
 	}
 	return out, nil
 }
