@@ -13,7 +13,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/discovery"
 	"github.com/midsonlajeanty/release-guard/internal/model"
 )
 
@@ -143,11 +142,9 @@ var typeDeclaration = regexp.MustCompile(`\.d\.[cm]?ts$`)
 func biomeCycles(ctx context.Context, rc RunContext) (Output, error) {
 	dir := filepath.Join(rc.TempDir, "biome-cycles")
 	var files []string
-	for _, group := range []string{discovery.GroupSource, discovery.GroupTest} {
-		for _, f := range rc.Profile.FilesOf(group) {
-			if slices.Contains(biomeExtensions, strings.ToLower(path.Ext(f))) && !typeDeclaration.MatchString(f) && !isIgnoredPath(f) {
-				files = append(files, f)
-			}
+	for _, f := range sourceFiles(rc.Profile, biomeExtensions...) {
+		if !typeDeclaration.MatchString(f) {
+			files = append(files, f)
 		}
 	}
 	for _, c := range rc.Profile.Components {
