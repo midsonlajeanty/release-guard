@@ -1,0 +1,83 @@
+# Support matrix
+
+Status as of 0.1.0 (2026-12-14). "Tested" means covered by an automated test that runs the real scanner on a fixture with planted flaws (`internal/tools/external_test.go`, `internal/benchmark`). "Partial" means some audits apply but known gaps exist. Nothing here claims complete coverage of a language.
+
+## Languages and ecosystems
+
+| Ecosystem | Discovery | Dependency vulnerabilities | Static analysis | Integrity heuristics | Test execution (`--allow-exec`) | Fixture | Status |
+|---|---|---|---|---|---|---|---|
+| Python (pip, Poetry, Pipenv, uv) | manifests, lockfiles, Flask, Django, FastAPI | OSV-Scanner (lockfile or pinned requirements) | Semgrep bundled rules + registry, Bandit, Ruff | yes | `pytest -q` | `python-api` | Tested |
+| JavaScript / TypeScript (npm, pnpm, yarn, bun) | package.json, lockfiles, React, Next.js, Vue, Express, NestJS and others | OSV-Scanner, **lockfile required** | Semgrep bundled rules + registry | yes | `npm test` or the detected manager | `typescript-express` | Partial: no dependency check without a lockfile; no ESLint adapter |
+| PHP (Composer) | composer.json, composer.lock, Laravel, Symfony | OSV-Scanner, **composer.lock required** | Semgrep bundled rules + registry | yes | `vendor/bin/pest` or `phpunit` | `php-laravel` | Partial: no PHPStan or Psalm adapter |
+| Go (modules) | go.mod, go.sum, Gin, Echo, Fiber, Chi | OSV-Scanner | Semgrep bundled rules, golangci-lint (gosec, errcheck, staticcheck) | yes | `go test ./...` | `go-gin` | Tested |
+| Rust (Cargo) | Cargo.toml, Cargo.lock, Axum, Actix, Rocket | OSV-Scanner, **Cargo.lock required** | Semgrep bundled rules + registry | yes | `cargo test` | `rust-axum` | Partial: no Clippy adapter |
+| Java / Kotlin (Maven, Gradle) | pom.xml, build.gradle, Spring Boot, Quarkus | OSV-Scanner (pom.xml, Gradle lockfiles) | Semgrep bundled rules + registry | yes | `mvn -q test` or `./gradlew test` | `java-spring` | Partial: no SpotBugs or PMD adapter |
+| C# / .NET | *.csproj | OSV-Scanner (packages.lock.json) | Semgrep registry rules | yes | not detected | none | Experimental |
+| Ruby (Bundler) | Gemfile, Gemfile.lock, Rails | OSV-Scanner | Semgrep registry rules | yes | `bundle exec rake test` | none | Experimental |
+| Dart / Flutter | pubspec.yaml | OSV-Scanner (pubspec.lock) | Semgrep registry rules | partial | not detected | none | Experimental |
+| Swift, Objective-C, C, C++ | languages counted | not covered | Semgrep registry rules where available | partial | not detected | none | Not supported |
+
+Notes:
+- OSV-Scanner checks lockfiles, not manifests (Maven `pom.xml` is the exception). Without a lockfile, `RG-04.C1` is reported `NOT_EXECUTED` and `rg.supply.missing-lockfile` is raised; the dependency risk is not silently treated as clean.
+- Semgrep registry rules (`p/default` and language packs) need network metadata mode. Offline, only Release Guard's bundled rules run.
+- golangci-lint needs module sources; offline without a module cache it may report `ERROR`.
+
+## Infrastructure and CI
+
+| Area | Tools | Status |
+|---|---|---|
+| Dockerfile | Hadolint, Trivy config, native checks (unpinned base, root user, pipe to shell) | Tested |
+| GitHub Actions | actionlint, zizmor, Semgrep registry rules | Tested |
+| Kubernetes manifests, Helm | Trivy config | Implemented (discovery tested; no fixture with Kubernetes flaws yet) |
+| Terraform | Trivy config | Implemented (no fixture yet) |
+| Docker Compose | discovery only | Partial |
+| GitLab CI, Jenkins, CircleCI | discovery only; Release Guard templates provided for GitLab and Jenkins | Partial |
+| Shell scripts | ShellCheck | Tested |
+
+## Audits by automation level
+
+| Audit | Automated checks | Contextual review needed |
+|---|---|---|
+| RG-01 Architecture | none yet (planned: dependency-cruiser, Import Linter, Deptrac, ArchUnit) | yes |
+| RG-02 Code quality | Ruff, golangci-lint, ShellCheck, Semgrep | complexity |
+| RG-03 AI-generated code integrity | native heuristics | wiring end to end |
+| RG-04 Supply chain | OSV-Scanner, lockfiles, zizmor | licenses, SBOM publication |
+| RG-05 Application security | Gitleaks, Semgrep, Bandit, configuration checks | injection context |
+| RG-06 Authentication and authorization | Semgrep rules | permission matrix, sessions, tenancy |
+| RG-07 API | contract presence, Semgrep | authorization, contract fuzzing |
+| RG-08 Penetration testing | passive HTTP probe on authorized targets | ZAP baseline (planned) |
+| RG-09 Functional | test suite execution with `--allow-exec` | business rules |
+| RG-10 Tests | test inventory, assertion quality | coverage, mutation, mocks |
+| RG-11 Database | Semgrep SQL rules | migrations, constraints |
+| RG-12 UI design | none | yes |
+| RG-13 UX | none | yes |
+| RG-14 Accessibility | static markup checks | rendered checks (axe, Lighthouse planned) |
+| RG-15 Performance | none | hotspots, load tests |
+| RG-16 Infrastructure | Hadolint, actionlint, zizmor, Trivy, configuration checks | deployment |
+| RG-17 Reliability | Semgrep timeout rules | backups, retries |
+| RG-18 Observability | native signals | alerting |
+| RG-19 Compliance | license presence | personal data, dependency licenses |
+| RG-20 Documentation | native documentation checks | runbooks |
+
+The full list of controls and their methods is in [AUDIT-CATALOG.md](AUDIT-CATALOG.md).
+
+## Platforms
+
+| Platform | Build | Unit tests | Real-scanner tests |
+|---|---|---|---|
+| Linux amd64 | yes | yes | yes (developer machine, CI `integration` job) |
+| macOS | cross-compiled; CI matrix job | CI matrix job (`go test -short`) | not run |
+| Windows | cross-compiled; CI matrix job | CI matrix job (`go test -short`) | not run |
+
+On Unix each scanner runs in its own process group, killed as a whole on timeout or cancellation. On Windows only the scanner process itself is killed; child processes it spawned may outlive a timeout (Job Objects are planned).
+
+## Agent hosts
+
+| Host | Artifact | Verified |
+|---|---|---|
+| Claude Code | `.claude-plugin/`, `skills/`, `commands/*.md`, `agents/`, `.mcp.json` | `claude plugin validate . --strict` passes |
+| Codex | `plugin.json`, `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json`, `mcp.json`, `.mcp.json`, `skills/`, `AGENTS.md` | manifests modeled on openai/plugins examples and checked by `internal/manifests`; not installed in a Codex session (Codex is not installed on the development machine) |
+| Gemini CLI | `gemini-extension.json`, `GEMINI.md`, `commands/*.toml` | not installed in a Gemini session |
+| Cursor | `.cursor-plugin/plugin.json` (skills, agents, rules, `mcp.json`), `.cursor/rules/release-guard.mdc` | manifest modeled on cursor/plugins examples and checked by `internal/manifests`; not loaded in Cursor (not installed on the development machine) |
+| OpenCode | `.opencode/` | not loaded in OpenCode |
+| MCP clients | `release-guard mcp` | protocol handshake, tool listing and calls covered by tests |

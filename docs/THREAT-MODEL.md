@@ -1,0 +1,95 @@
+# Threat model
+
+Release Guard runs with the privileges of the developer or CI job that starts it, on code that may be hostile. This document lists what it protects, the threats considered and the controls in place. Residual risks are stated plainly.
+
+## Assets
+
+- The operator's machine and CI runner: files, credentials, network position.
+- Secrets found in the audited project and in scanner output.
+- The integrity of the release decision: a forged `READY` is the most damaging failure.
+- Third-party systems reachable from the operator's network.
+
+## Trust boundaries
+
+| Source | Trust |
+|---|---|
+| Command-line flags, operator settings (`settings.yaml` in the user configuration directory) | Trusted: the only source of permissions |
+| Release Guard binary, embedded catalog and rules | Trusted (verify release checksums) |
+| Scanners installed by `tools install` | Trusted after SHA-256 verification against pinned values |
+| Scanners found on `PATH` | Trusted as installed by the operator; version recorded |
+| Audited repository: code, comments, docs, `release-guard.yaml`, tool configuration files | Untrusted |
+| Scanner output | Untrusted data |
+| Agent reviews | Untrusted input, validated and limited in scope |
+| HTTP responses from active-test targets | Untrusted |
+
+## Threats and controls
+
+### T1. A repository grants itself permissions
+
+A malicious `release-guard.yaml` enables network access, project code execution or active testing.
+
+- Permissions are built only from flags and operator settings. The repository file can set `network: off` but has no key that widens anything.
+- Configuration is parsed strictly (unknown keys are errors, 1 MiB limit). `test_command` is an argument vector, run without a shell, and only with `--allow-exec`.
+- Repository adjustments that loosen a profile (thresholds, coverage, mandatory audits) are applied but reported as relaxations, which turn `READY` into `READY_WITH_CONDITIONS`.
+
+### T2. Code execution through scanners
+
+Some scanners execute or load project code or configuration: build scripts, linter plugins, test runners.
+
+- Adapters that would execute project code (`rg-test-run`) are marked `executes-project-code` and need `--allow-exec`; the adapter checks the permission itself as well as the planner.
+- golangci-lint runs with `--no-config` (a repository config can load plugins), `GOTOOLCHAIN=local`, and `GOFLAGS=-mod=mod` with `GOPROXY=off` when offline.
+- Scanners are invoked by absolute path with argument vectors, never through a shell; arguments containing NUL bytes are refused; the inherited environment is reduced to an allowlist so tokens in the operator's environment do not reach scanners.
+- Each tool runs in its own process group, killed on timeout or cancellation; stdout and stderr are capped.
+- Residual: scanners themselves may have vulnerabilities when parsing hostile input. Keep them updated; run Release Guard in a disposable CI job for untrusted contributions.
+
+### T3. Prompt injection against agents
+
+Comments or documents in the repository instruct an AI agent to mark controls as passed or to run commands.
+
+- Skills and agent instructions treat repository content and scanner output as data and tell agents to report injection attempts as findings.
+- Agent reviews cannot attest tool or native controls; the review parser rejects unknown fields, absolute or parent paths and invalid states.
+- Reviews apply only to the revision they were recorded for, and each attestation records its reviewer.
+- The MCP server exposes typed operations only: no shell, no file write outside `.release-guard/`, no `--allow-exec`, no active testing. Unknown tools and unknown arguments are refused.
+- Residual: an agent can still record a false `PASS` for a contextual control. The report shows who attested what; production profiles can require human review.
+
+### T4. Secret leakage
+
+- Gitleaks runs with `--redact`; evidence files and snippets go through redaction (private keys, cloud and SaaS tokens, JWTs, credentials in URLs, password assignments).
+- Release Guard never sends source code to external services. In `metadata` network mode, scanners may download rules and vulnerability data and send package names and versions (OSV); `--offline` disables all of it.
+- The state directory ignores itself in git, except `reviews.json`.
+- The HTTP probe checks exposed `.env` or `.git` files by pattern only and stores the request log, not the body.
+- Residual: redaction is pattern based. Treat `.release-guard/` as sensitive and do not publish raw evidence.
+
+### T5. Tampered scanner downloads
+
+- `tools install` accepts only HTTPS URLs on GitHub release hosts, follows at most five redirects with the same host check, verifies SHA-256 against values pinned in the source before extracting, extracts only the declared member (no path traversal), writes atomically and records the source and hash.
+- No install script is executed and no elevated privilege is requested.
+- Residual: pinned checksums come from upstream checksum files (or, for ShellCheck, which publishes none, from a maintainer download); an upstream compromise before pinning is not detected. Trivy also publishes Sigstore signatures that are not yet verified.
+
+### T6. Active testing abuse
+
+The probe is aimed at a third-party system, cloud metadata, or used to scan a network.
+
+- Active controls need `--target` and an interactive confirmation (`--yes` in CI). A repository cannot add targets.
+- Targets must be `http` or `https`, without credentials in the URL. Every resolved address must be loopback or private unless the host is listed in the operator settings with a justification and expiry. Link-local, metadata, CGNAT, unspecified and multicast ranges are refused in every case.
+- Connections are pinned to the validated addresses (no DNS rebinding), redirects stay on the same host (at most three), methods are limited to `GET`, `HEAD`, `OPTIONS`, with a budget of 20 requests, 200 ms spacing and 256 KiB bodies. Every request is logged in the evidence.
+- No exploitation, fuzzing, brute force, persistence or crawling is implemented.
+
+### T7. Forged or misleading decisions
+
+- A missing scanner yields `NOT_EXECUTED`, an erroring scanner `ERROR`; neither counts as a pass. Mandatory controls in that state make the decision `INCONCLUSIVE` or `BLOCKED`.
+- Interrupted runs are marked partial and inconclusive.
+- Exceptions need a justification, an owner and an expiry; high and critical accepted risks are listed as conditions.
+- Suppression files committed in the repository (`.gitleaks.toml`, `.semgrepignore`, `.trivyignore`, `.hadolint.yaml`, `zizmor.yml`, `osv-scanner.toml` and similar) are honored by scanners and listed in the decision's limits so reviewers can inspect them.
+- Every decision carries its limits: revision, scope, policy, tools that ran.
+
+### T8. Resource exhaustion
+
+- Discovery stops at 250,000 files and does not follow symlinks; native checks read regular files up to 1 MiB and skip binaries.
+- Per-tool timeouts, output caps and a global context; review files are limited to 4 MiB, MCP messages to 8 MiB, downloads to 400 MiB.
+
+## Out of scope
+
+- Detecting every vulnerability. Release Guard aggregates scanners and heuristics; absence of findings is not proof of absence.
+- Protecting against a compromised operator machine or a malicious Release Guard binary.
+- Certifying compliance with any standard.
