@@ -83,7 +83,7 @@ Tools: C1 semgrep. Agent: C2, C3, C4.
 
 ## RG-07 api
 
-Native: C1. Tools: C2 semgrep, C5 vacuum. Agent: C3. Manual: C4.
+Native: C1. Tools: C2 semgrep, C5 vacuum, C6 oasdiff. Agent: C3. Manual: C4.
 
 - **RG-07.C3** per endpoint: authentication, authorization, response fields
   (no internal ids, hashes, secrets), input validation, rate limiting on

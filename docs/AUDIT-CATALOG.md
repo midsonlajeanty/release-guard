@@ -171,6 +171,7 @@ API contracts, input validation, exposure, rate limiting, CORS, idempotency, web
 | RG-07.C3 Authorization, exposure and rate limiting reviewed per endpoint | agent | - | - | - |
 | RG-07.C4 Contract fuzzing against an authorized environment (Schemathesis) | manual | - | - | - |
 | RG-07.C5 OpenAPI document valid and consistent (vacuum) | tool | vacuum | - | - |
+| RG-07.C6 No breaking API change since the last release (oasdiff) | tool | oasdiff | - | - |
 
 ## RG-08 Authorized Penetration Testing (`pentest`)
 

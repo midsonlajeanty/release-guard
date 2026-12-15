@@ -26,6 +26,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Mago | external | tested | MIT OR Apache-2.0 | passive | none | 1.66.3 (`tools install`) | php-lint |
 | markdownlint | external | tested | MIT | passive | none | - | markdown-lint |
 | mypy | external | tested | MIT | passive | none | - | python-types |
+| oasdiff | external | tested | Apache-2.0 | passive | none (remote references are not followed) | 1.45.0 (`tools install`) | api-breaking-changes |
 | OSV-Scanner (licenses) | external | tested | Apache-2.0 | passive | sends package names and versions to api.osv.dev and deps.dev when network=metadata; does not run offline | - | dependency-licenses |
 | OSV-Scanner | external | tested | Apache-2.0 | passive | sends package names and versions to api.osv.dev when network=metadata; offline mode needs a previously downloaded database | 2.7.1 (`tools install`) | dependency-vulnerabilities, sbom |
 | PHPStan | external | tested | MIT | executes-project-code | none | - | php-types |
@@ -67,6 +68,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **Mago**: Lint only, with Release Guard's own configuration and external extensions disabled: the project's mago.toml is ignored. Style rules are not reported.
 - **markdownlint**: Reports only Markdown that renders wrong: broken headings, reversed or empty links, undefined references, uneven tables. Style rules are off. Reads a copy of the .md files, because it would run configuration scripts found in the project.
 - **mypy**: Reads a copy that holds only the Python files, so the project's mypy settings, which can load plugins, are ignored. Third-party packages are not resolved and functions without type annotations are not checked. "mypy:" comments are honored.
+- **oasdiff**: Compares each OpenAPI 3 document with the same path in the last release: the closest earlier git tag that holds a version number, pre-releases left out. Needs the tags and history of the repository. A document that was added, moved or deleted since that tag is not compared.
 - **OSV-Scanner (licenses)**: Flags copyleft and unknown licenses for review. Whether a license fits depends on how the project is distributed: not legal advice.
 - **PHPStan**: Requires --allow-exec: it loads the project's vendor/autoload.php, which runs code. Level 1 with Release Guard's own configuration, without magic methods and properties, which frameworks such as Laravel rely on, nor Blade templates; needs the Composer dependencies installed.
 - **PMD**: Runs 26 Java rules that point to likely bugs, chosen by Release Guard; style rules and the project's own rulesets are not used. Reads source code only, without the project's libraries. NOPMD comments and @SuppressWarnings are honored.
@@ -90,7 +92,6 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Tool | Area | Status | Requires | Notes |
 |---|---|---|---|---|
 | Schemathesis | API contract | planned | external install | Property-based API tests against an authorized environment. |
-| oasdiff | API contract | planned | Node.js or Go | OpenAPI linting and breaking-change detection for RG-07. |
 | Lighthouse / axe-core / Pa11y | Accessibility, performance | planned | Node.js and a browser | Rendered-page checks for RG-14 and RG-15. |
 | Import Linter / Deptrac / ArchUnit | Architecture | planned | per ecosystem | Rule-based boundary checks for RG-01 when the project declares rules. |
 | dependency-cruiser | Architecture | evaluated | external install | Skips TypeScript without a warning when the typescript package is not next to it. Biome finds import cycles. |

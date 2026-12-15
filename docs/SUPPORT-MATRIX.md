@@ -50,7 +50,7 @@ Notes:
 | RG-04 Supply chain | OSV-Scanner, govulncheck, lockfiles, zizmor; cargo-deny with `--allow-exec` | provenance, SBOM publication |
 | RG-05 Application security | Gitleaks, Semgrep, Bandit, Find Security Bugs, configuration checks | injection context |
 | RG-06 Authentication and authorization | Semgrep rules | permission matrix, sessions, tenancy |
-| RG-07 API | contract presence, vacuum, Semgrep | authorization, contract fuzzing |
+| RG-07 API | contract presence, vacuum, oasdiff (breaking changes since the last tag), Semgrep | authorization, contract fuzzing |
 | RG-08 Penetration testing | passive HTTP probe on authorized targets | ZAP baseline (planned) |
 | RG-09 Functional | test suite execution with `--allow-exec` | business rules |
 | RG-10 Tests | test inventory, assertion quality | coverage, mutation, mocks |
