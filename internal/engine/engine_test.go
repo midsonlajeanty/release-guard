@@ -1,0 +1,209 @@
+package engine
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/midsonlajeanty/release-guard/internal/model"
+)
+
+func finding(tool, rule, path string, line int, sev model.Severity, control string, cwe ...string) model.Finding {
+	fp := hash(tool, rule, path, string(rune(line)))
+	f := model.Finding{
+		ID: "RGF-" + fp[:12], Fingerprint: fp, RuleID: rule, Tool: tool, Severity: sev, ControlID: control,
+		Kind: model.KindDetected, Status: model.StatusOpen, Confidence: model.ConfidenceMedium,
+		Location: model.Location{Path: path, StartLine: line},
+	}
+	for _, c := range cwe {
+		f.References = append(f.References, model.Reference{Standard: "CWE", ID: c})
+	}
+	f.Occurrences = []model.Occurrence{{Tool: tool, RuleID: rule, Fingerprint: fp, Severity: sev, Location: f.Location}}
+	return f
+}
+
+func TestDedupeMergesSameLineSharedCWE(t *testing.T) {
+	in := []model.Finding{
+		finding("semgrep", "rg.python.sql-string-format", "app.py", 20, model.SeverityHigh, "RG-05.C2", "89"),
+		finding("bandit", "bandit.B608", "app.py", 20, model.SeverityMedium, "RG-05.C3", "89"),
+		finding("bandit", "bandit.B608", "app.py", 21, model.SeverityMedium, "RG-05.C3", "89"),
+		finding("ruff", "ruff.E501", "app.py", 20, model.SeverityLow, "RG-02.C1"),
+	}
+	out := dedupe(in)
+	if len(out) != 3 {
+		t.Fatalf("expected 3 findings, got %d", len(out))
+	}
+	m := out[0]
+	if len(m.Occurrences) != 2 || m.Severity != model.SeverityHigh || m.Confidence != model.ConfidenceHigh {
+		t.Fatalf("bad merge: %+v", m)
+	}
+	if !strings.Contains(strings.Join(m.RelatedControls, ","), "RG-05.C3") {
+		t.Fatal("merged finding must keep the other control as related")
+	}
+	again := dedupe(in)
+	if again[0].Fingerprint != m.Fingerprint {
+		t.Fatal("merged fingerprint must be stable")
+	}
+}
+
+func TestDedupeNeverMergesAcrossFiles(t *testing.T) {
+	out := dedupe([]model.Finding{
+		finding("semgrep", "r", "a.py", 1, model.SeverityHigh, "RG-05.C2", "89"),
+		finding("bandit", "r", "b.py", 1, model.SeverityHigh, "RG-05.C3", "89"),
+	})
+	if len(out) != 2 {
+		t.Fatal("findings in different files must stay separate")
+	}
+}
+
+func TestHeuristicUpgradedWhenConfirmedByTool(t *testing.T) {
+	h := finding("rg-integrity", "rg.integrity.x", "a.py", 3, model.SeverityHigh, "RG-05.C2", "287")
+	h.Kind, h.Status = model.KindHeuristic, model.StatusNeedsReview
+	d := finding("semgrep", "s", "a.py", 3, model.SeverityMedium, "RG-05.C2", "287")
+	out := dedupe([]model.Finding{h, d})
+	if len(out) != 1 || out[0].Kind != model.KindDetected || out[0].Status != model.StatusOpen {
+		t.Fatalf("expected detected merge, got %+v", out)
+	}
+}
+
+func TestExceptions(t *testing.T) {
+	now := time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC)
+	merged := dedupe([]model.Finding{
+		finding("semgrep", "rg.python.sql-string-format", "app.py", 20, model.SeverityHigh, "RG-05.C2", "89"),
+		finding("bandit", "bandit.B608", "app.py", 20, model.SeverityMedium, "RG-05.C3", "89"),
+	})
+	other := finding("gitleaks", "gitleaks.generic-api-key", "tests/fixtures/x.py", 1, model.SeverityHigh, "RG-05.C1")
+	fs := append(merged, other)
+	applied := applyExceptions(fs, []model.RiskAcceptance{
+		{ID: "E1", RuleID: "bandit.B608", Owner: "o", Justification: "j", Expires: "2026-12-31"},
+		{ID: "E2", Path: "tests/**", Owner: "o", Justification: "j", Expires: "2026-01-01"},
+	}, now)
+	if len(applied) != 1 || fs[0].Status != model.StatusAcceptedRisk {
+		t.Fatalf("rule exception must match a merged occurrence: %+v", fs[0])
+	}
+	if fs[1].Status != model.StatusOpen {
+		t.Fatal("expired exception must not apply")
+	}
+}
+
+func TestMarkNew(t *testing.T) {
+	a := finding("t", "r1", "a", 1, model.SeverityLow, "c")
+	b := finding("t", "r2", "a", 2, model.SeverityLow, "c")
+	fs := []model.Finding{a, b}
+	markNew(fs, &model.AuditRun{Findings: []model.Finding{a}})
+	if fs[0].New == nil || *fs[0].New || fs[1].New == nil || !*fs[1].New {
+		t.Fatal("baseline comparison failed")
+	}
+}
+
+func TestAuditScore(t *testing.T) {
+	if s := auditScore("RG-05", nil); s != 100 {
+		t.Fatalf("clean audit should score 100, got %v", s)
+	}
+	crit := finding("t", "r", "a", 1, model.SeverityCritical, "RG-05.C1")
+	crit.AuditID = "RG-05"
+	low := crit
+	low.Severity = model.SeverityLow
+	if auditScore("RG-05", []model.Finding{crit}) >= auditScore("RG-05", []model.Finding{low}) {
+		t.Fatal("critical must cost more than low")
+	}
+	many := make([]model.Finding, 200)
+	for i := range many {
+		many[i] = low
+	}
+	if s := auditScore("RG-05", many); s < 70 {
+		t.Fatalf("low findings are capped, got %v", s)
+	}
+}
+
+func TestReviewValidation(t *testing.T) {
+	bad := []string{
+		`{"reviewer":"","controls":[]}`,
+		`{"reviewer":"agent:x","controls":[{"id":"RG-05.C1","state":"PASS","summary":"no secrets"}]}`,
+		`{"reviewer":"agent:x","controls":[{"id":"RG-01.C1","state":"NOT_APPLICABLE","summary":"s"}]}`,
+		`{"reviewer":"agent:x","findings":[{"control_id":"RG-01.C1","title":"t","severity":"high","confidence":"high","path":"../etc/passwd"}]}`,
+		`{"reviewer":"agent:x","grant":"network"}`,
+	}
+	for _, doc := range bad {
+		if _, err := ParseReview([]byte(doc)); err == nil {
+			t.Errorf("expected rejection: %s", doc)
+		}
+	}
+	good := `{"reviewer":"agent:architecture-auditor","controls":[{"id":"RG-01.C1","state":"PASS","summary":"No cycles between packages"}],"findings":[{"control_id":"RG-01.C2","title":"Handler talks to the database directly","severity":"medium","confidence":"medium","path":"app.py","line":18}]}`
+	r, err := ParseReview([]byte(good))
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	if err := RecordReview(root, r, model.Revision{Commit: "abc"}); err != nil {
+		t.Fatal(err)
+	}
+	all, err := LoadReviews(root)
+	if err != nil || len(all.Items) != 1 || all.Items[0].Revision != "abc@" {
+		t.Fatalf("review not stored: %+v %v", all, err)
+	}
+}
+
+func TestStoreRoundTrip(t *testing.T) {
+	root := t.TempDir()
+	s := Store{Root: root}
+	run := &model.AuditRun{SchemaVersion: model.SchemaVersion, RunID: "20260101T000000Z-abc"}
+	if _, err := s.CreateRun(run.RunID); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Save(run); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.Load("latest")
+	if err != nil || got.RunID != run.RunID {
+		t.Fatalf("load latest: %v", err)
+	}
+	gi, err := os.ReadFile(filepath.Join(root, StateDir, ".gitignore"))
+	if err != nil || !strings.Contains(string(gi), "*") {
+		t.Fatal("state directory must ignore itself")
+	}
+	if _, err := s.Load("../../etc"); err == nil {
+		t.Fatal("expected error for missing run")
+	}
+}
+
+func TestTriageOnlySettlesHeuristics(t *testing.T) {
+	h := finding("rg-integrity", "rg.integrity.x", "a.py", 3, model.SeverityHigh, "RG-03.C4")
+	h.Kind, h.Status = model.KindHeuristic, model.StatusNeedsReview
+	d := finding("semgrep", "s", "b.py", 3, model.SeverityHigh, "RG-05.C2")
+	fs := []model.Finding{h, d}
+	rs := &Reviews{Items: []Review{{Reviewer: "agent:x", Revision: "abc@", Triage: []Triage{
+		{Finding: h.ID, Status: model.StatusFalsePositive, Reason: "test helper"},
+		{Finding: d.ID, Status: model.StatusFalsePositive, Reason: "trust me"},
+	}}}}
+	if n := rs.applyTriage(model.Revision{Commit: "abc"}, fs); n != 1 {
+		t.Fatalf("expected one triaged finding, got %d", n)
+	}
+	if fs[0].Status != model.StatusFalsePositive || fs[1].Status != model.StatusOpen {
+		t.Fatalf("detected findings must stay open: %s %s", fs[0].Status, fs[1].Status)
+	}
+	if _, err := ParseReview([]byte(`{"reviewer":"a","findings":[{"control_id":"RG-01.C1","title":"t","severity":"low","confidence":"banana"}]}`)); err == nil {
+		t.Fatal("invalid confidence must be rejected")
+	}
+}
+
+func TestTreeFingerprintChangesWithContent(t *testing.T) {
+	root := t.TempDir()
+	p := filepath.Join(root, "a.py")
+	os.WriteFile(p, []byte("x = 1\n"), 0o600)
+	before := treeFingerprint(root)
+	os.WriteFile(p, []byte("x = 22\n"), 0o600)
+	if treeFingerprint(root) == before {
+		t.Fatal("an edit must invalidate reviews of an unversioned tree")
+	}
+}
+
+func TestAuditWithToolErrorIsNotPass(t *testing.T) {
+	pa := PlannedAudit{Selected: true, Applicable: true}
+	state, reason := auditState(pa, []model.ControlResult{{State: model.StatePass}, {State: model.StateError}})
+	if state != model.StateInconclusive || reason == "" {
+		t.Fatalf("got %s %q", state, reason)
+	}
+}

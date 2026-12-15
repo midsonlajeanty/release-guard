@@ -1,0 +1,119 @@
+package engine
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"regexp"
+	"sort"
+	"strings"
+
+	"github.com/midsonlajeanty/release-guard/internal/model"
+)
+
+const StateDir = ".release-guard"
+
+var runIDPattern = regexp.MustCompile(`^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{6}$`)
+
+type Store struct {
+	Root string
+}
+
+func (s Store) dir(parts ...string) string {
+	return filepath.Join(append([]string{s.Root, StateDir}, parts...)...)
+}
+
+func (s Store) CreateRun(id string) (string, error) {
+	dir := s.dir("runs", id)
+	if err := os.MkdirAll(filepath.Join(dir, "evidence"), 0o700); err != nil {
+		return "", fmt.Errorf("create run directory: %w", err)
+	}
+	ignore := s.dir(".gitignore")
+	if _, err := os.Stat(ignore); errors.Is(err, fs.ErrNotExist) {
+		_ = os.WriteFile(ignore, []byte("*\n!.gitignore\n!reviews.json\n"), 0o600)
+	}
+	return dir, nil
+}
+
+func (s Store) RunDir(id string) string { return s.dir("runs", id) }
+
+func (s Store) Save(run *model.AuditRun) error {
+	data, err := json.MarshalIndent(run, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := writeFileAtomic(filepath.Join(s.RunDir(run.RunID), "run.json"), data); err != nil {
+		return err
+	}
+	return writeFileAtomic(s.dir("latest"), []byte(run.RunID+"\n"))
+}
+
+func (s Store) Load(ref string) (*model.AuditRun, error) {
+	path := ref
+	switch {
+	case ref == "" || ref == "latest":
+		id, err := os.ReadFile(s.dir("latest"))
+		if err != nil {
+			return nil, ErrNoRun
+		}
+		path = filepath.Join(s.RunDir(strings.TrimSpace(string(id))), "run.json")
+	case runIDPattern.MatchString(ref):
+		path = filepath.Join(s.RunDir(ref), "run.json")
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil, fmt.Errorf("%w (%s)", ErrNoRun, ref)
+		}
+		return nil, err
+	}
+	var run model.AuditRun
+	if err := json.Unmarshal(data, &run); err != nil {
+		return nil, fmt.Errorf("read %s: %w", path, err)
+	}
+	if run.SchemaVersion != model.SchemaVersion {
+		return nil, fmt.Errorf("%s uses schema %s, this release-guard reads %s", path, run.SchemaVersion, model.SchemaVersion)
+	}
+	return &run, nil
+}
+
+func (s Store) List() ([]string, error) {
+	entries, err := os.ReadDir(s.dir("runs"))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var ids []string
+	for _, e := range entries {
+		if e.IsDir() && runIDPattern.MatchString(e.Name()) {
+			ids = append(ids, e.Name())
+		}
+	}
+	sort.Strings(ids)
+	return ids, nil
+}
+
+func writeFileAtomic(path string, data []byte) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".tmp-*")
+	if err != nil {
+		return err
+	}
+	if _, err := tmp.Write(data); err != nil {
+		_ = tmp.Close()
+		_ = os.Remove(tmp.Name())
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		_ = os.Remove(tmp.Name())
+		return err
+	}
+	return os.Rename(tmp.Name(), path)
+}

@@ -1,0 +1,243 @@
+package engine
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/midsonlajeanty/release-guard/internal/catalog"
+	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/release-guard/internal/redact"
+)
+
+const maxReviewBytes = 4 << 20
+
+type ReviewControl struct {
+	ID       string      `json:"id"`
+	State    model.State `json:"state"`
+	Summary  string      `json:"summary"`
+	Evidence []string    `json:"evidence,omitempty"`
+}
+
+type ReviewFinding struct {
+	ControlID      string            `json:"control_id"`
+	Title          string            `json:"title"`
+	Description    string            `json:"description,omitempty"`
+	Severity       model.Severity    `json:"severity"`
+	Confidence     model.Confidence  `json:"confidence"`
+	Path           string            `json:"path,omitempty"`
+	Line           int               `json:"line,omitempty"`
+	Recommendation string            `json:"recommendation,omitempty"`
+	References     []model.Reference `json:"references,omitempty"`
+}
+
+type Triage struct {
+	Finding string              `json:"finding"`
+	Status  model.FindingStatus `json:"status"`
+	Reason  string              `json:"reason"`
+}
+
+type Review struct {
+	Reviewer   string          `json:"reviewer"`
+	Kind       string          `json:"kind,omitempty"`
+	Revision   string          `json:"revision,omitempty"`
+	RecordedAt time.Time       `json:"recorded_at,omitempty"`
+	Controls   []ReviewControl `json:"controls,omitempty"`
+	Findings   []ReviewFinding `json:"findings,omitempty"`
+	Triage     []Triage        `json:"triage,omitempty"`
+}
+
+type Reviews struct {
+	Items []Review `json:"reviews"`
+}
+
+type attestation struct {
+	state    model.State
+	reviewer string
+	summary  string
+}
+
+func reviewsPath(root string) string { return filepath.Join(root, StateDir, "reviews.json") }
+
+func LoadReviews(root string) (*Reviews, error) {
+	data, err := os.ReadFile(reviewsPath(root))
+	if errors.Is(err, fs.ErrNotExist) {
+		return &Reviews{}, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var r Reviews
+	if err := json.Unmarshal(data, &r); err != nil {
+		return nil, fmt.Errorf("%s: %w", reviewsPath(root), err)
+	}
+	return &r, nil
+}
+
+func ParseReview(data []byte) (Review, error) {
+	if len(data) > maxReviewBytes {
+		return Review{}, fmt.Errorf("review exceeds %d bytes", maxReviewBytes)
+	}
+	var r Review
+	dec := json.NewDecoder(strings.NewReader(string(data)))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&r); err != nil {
+		return Review{}, fmt.Errorf("invalid review JSON: %w", err)
+	}
+	return r, r.Validate()
+}
+
+func (r Review) Validate() error {
+	cat := catalog.MustLoad()
+	var errs []string
+	if strings.TrimSpace(r.Reviewer) == "" {
+		errs = append(errs, "reviewer is required (for example agent:application-security-auditor or human:jane)")
+	}
+	allowed := map[model.State]bool{model.StatePass: true, model.StateFail: true, model.StateWarning: true, model.StateInconclusive: true}
+	for _, c := range r.Controls {
+		_, ctl, ok := catalog.MustLoad().Control(c.ID)
+		switch {
+		case !ok:
+			errs = append(errs, "unknown control "+c.ID)
+		case ctl.Method != catalog.MethodAgent && ctl.Method != catalog.MethodManual:
+			errs = append(errs, c.ID+" is verified by tools; a review cannot attest it")
+		case !allowed[c.State]:
+			errs = append(errs, c.ID+": state must be PASS, FAIL, WARNING or INCONCLUSIVE")
+		case strings.TrimSpace(c.Summary) == "":
+			errs = append(errs, c.ID+": summary is required")
+		}
+	}
+	for i, f := range r.Findings {
+		where := fmt.Sprintf("findings[%d]", i)
+		if _, _, ok := cat.Control(f.ControlID); !ok {
+			errs = append(errs, where+": unknown control "+f.ControlID)
+		}
+		if _, ok := model.ParseSeverity(string(f.Severity)); !ok {
+			errs = append(errs, where+": invalid severity")
+		}
+		if f.Confidence != model.ConfidenceHigh && f.Confidence != model.ConfidenceMedium && f.Confidence != model.ConfidenceLow {
+			errs = append(errs, where+": confidence must be high, medium or low")
+		}
+		if strings.TrimSpace(f.Title) == "" {
+			errs = append(errs, where+": title is required")
+		}
+		if f.Path != "" && (filepath.IsAbs(f.Path) || strings.HasPrefix(filepath.Clean(f.Path), "..")) {
+			errs = append(errs, where+": path must be relative to the project root")
+		}
+	}
+	for i, t := range r.Triage {
+		where := fmt.Sprintf("triage[%d]", i)
+		if !strings.HasPrefix(t.Finding, "RGF-") && len(t.Finding) < 12 {
+			errs = append(errs, where+": finding must be a finding id (RGF-...) or a fingerprint")
+		}
+		if t.Status != model.StatusConfirmed && t.Status != model.StatusFalsePositive {
+			errs = append(errs, where+": status must be confirmed or false_positive")
+		}
+		if strings.TrimSpace(t.Reason) == "" {
+			errs = append(errs, where+": reason is required")
+		}
+	}
+	if len(errs) > 0 {
+		return errors.New("invalid review:\n  - " + strings.Join(errs, "\n  - "))
+	}
+	return nil
+}
+
+func RecordReview(root string, r Review, revision model.Revision) error {
+	if err := r.Validate(); err != nil {
+		return err
+	}
+	all, err := LoadReviews(root)
+	if err != nil {
+		return err
+	}
+	r.Revision = revision.Key()
+	r.RecordedAt = time.Now().UTC()
+	if r.Kind == "" {
+		r.Kind = "agent"
+		if strings.HasPrefix(r.Reviewer, "human:") {
+			r.Kind = "manual"
+		}
+	}
+	all.Items = append(all.Items, r)
+	data, err := json.MarshalIndent(all, "", "  ")
+	if err != nil {
+		return err
+	}
+	return writeFileAtomic(reviewsPath(root), data)
+}
+
+func (rs *Reviews) apply(p *Plan, attest map[string]attestation) []model.Finding {
+	active := activeControls(p)
+	var out []model.Finding
+	for _, r := range rs.Items {
+		if r.Revision != p.Revision.Key() {
+			continue
+		}
+		for _, c := range r.Controls {
+			if active[c.ID] {
+				attest[c.ID] = attestation{state: c.State, reviewer: r.Reviewer, summary: c.Summary}
+			}
+		}
+		source := model.SourceAgent
+		if r.Kind == "manual" {
+			source = model.SourceManual
+		}
+		for _, f := range r.Findings {
+			if !active[f.ControlID] {
+				continue
+			}
+			audit, _, _ := catalog.MustLoad().Control(f.ControlID)
+			fp := hash("review", f.ControlID, f.Path, f.Title)
+			path := filepath.ToSlash(filepath.Clean(f.Path))
+			if f.Path == "" {
+				path = ""
+			}
+			out = append(out, model.Finding{
+				ID: "RGF-" + fp[:12], Fingerprint: fp, RuleID: "review." + f.ControlID, Title: redact.String(f.Title),
+				Description: redact.String(f.Description), AuditID: audit.ID, ControlID: f.ControlID, Category: audit.Slug,
+				Severity: f.Severity, Confidence: f.Confidence, Kind: model.KindReview, Source: source, Tool: r.Reviewer,
+				Location: model.Location{Path: path, StartLine: f.Line}, References: f.References,
+				Recommendation: redact.String(f.Recommendation), Status: model.StatusNeedsReview,
+				ResolutionCriteria: "A follow-up review records the control as PASS for a new revision.",
+				ProjectRevision:    p.Revision.String(),
+				Occurrences:        []model.Occurrence{{Tool: r.Reviewer, RuleID: "review." + f.ControlID, Fingerprint: fp, Title: f.Title, Severity: f.Severity, Location: model.Location{Path: path, StartLine: f.Line}}},
+			})
+		}
+	}
+	return out
+}
+
+// applyTriage lets a review settle heuristic signals only; findings confirmed
+// by a scanner cannot be dismissed by an agent or a reviewer.
+func (rs *Reviews) applyTriage(rev model.Revision, findings []model.Finding) int {
+	applied := 0
+	for _, r := range rs.Items {
+		if r.Revision != rev.Key() {
+			continue
+		}
+		for _, t := range r.Triage {
+			for i := range findings {
+				f := &findings[i]
+				if f.Kind != model.KindHeuristic || !f.Status.IsOpen() {
+					continue
+				}
+				if f.ID != t.Finding && !strings.HasPrefix(f.Fingerprint, t.Finding) {
+					continue
+				}
+				f.Status = t.Status
+				f.StatusReason = redact.String(t.Reason) + " (" + r.Reviewer + ")"
+				if t.Status == model.StatusConfirmed {
+					f.Kind = model.KindReview
+				}
+				applied++
+			}
+		}
+	}
+	return applied
+}
