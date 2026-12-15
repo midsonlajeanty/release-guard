@@ -57,7 +57,7 @@ Release Guard is one Go binary. The engine is deterministic: the same revision, 
 7. **Normalization**: paths become relative and slash separated, excluded paths are dropped, findings are routed to a control (adapter hint, `rg_control` metadata in bundled rules, CWE mapping, then a per-tool default), snippets are read from disk and redacted, fingerprints computed.
 8. **Reviews** recorded for the same revision are applied: attestations on agent or manual controls and review findings.
 9. **Deduplication** merges findings on the same file when they share a topic, or the same line with a shared CWE, or the same line within the same merge class. Merged findings keep every original occurrence; nothing is dropped silently.
-10. **Exceptions** from configuration mark matching findings `accepted_risk` until their expiry date.
+10. **Exceptions** from configuration mark matching findings `accepted_risk` until their expiry date. A merged finding needs an exception for each of its rules, or one that names its fingerprint.
 11. **Baseline**: with `--baseline`, findings absent from the baseline run are marked new.
 12. **States**: control state from tool status and findings (`FAIL` for an open non-heuristic finding of medium or higher, `WARNING` for low or heuristic, `PASS` when the tool ran cleanly, `ERROR`, `NOT_EXECUTED`, `SKIPPED`). Audit state aggregates its controls and says when it is partial.
 13. **Scores**: per audit `100 * exp(-penalty / 80)` with penalties critical 40, high 20, medium 7, low 2 (heuristic and low confidence halve the penalty, minor penalties capped at 20). Domain score is the mean of its audits that executed at least one control; the overall score is the weighted mean of domains with a score. Coverage is executed controls over applicable controls of selected audits.
@@ -69,7 +69,7 @@ Release Guard is one Go binary. The engine is deterministic: the same revision, 
 Reasons are collected, then the strongest wins: `BLOCKED` > `INCONCLUSIVE` > `READY_WITH_CONDITIONS` > `READY`.
 
 - `BLOCKED`: open non-heuristic findings above the profile's blocking thresholds.
-- `INCONCLUSIVE` (or `BLOCKED` under profiles that treat missing mandatory evidence as blocking): mandatory controls not executed or in error, coverage below the profile minimum, no score at all, partial (interrupted) run.
+- `INCONCLUSIVE` (or `BLOCKED` under profiles that treat missing mandatory evidence as blocking): mandatory controls not executed or in error (with `gate --profile`, also mandatory audits the stored run left out), coverage below the profile minimum, no score at all, partial (interrupted) run.
 - `READY_WITH_CONDITIONS`: findings above the warning thresholds, score below the minimum, open heuristic signals, high or critical accepted risks, repository relaxations of the profile.
 - Every decision lists its limits: revision, scope, policy, tools that actually ran, suppression files honored, and that `READY` is not a guarantee.
 

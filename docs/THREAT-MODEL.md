@@ -30,7 +30,8 @@ A malicious `release-guard.yaml` enables network access, project code execution 
 
 - Permissions are built only from flags and operator settings. The repository file can set `network: off` but has no key that widens anything.
 - Configuration is parsed strictly (unknown keys are errors, 1 MiB limit). `test_command` is an argument vector, run without a shell, and only with `--allow-exec`.
-- Repository adjustments that loosen a profile (thresholds, coverage, mandatory audits) are applied but reported as relaxations, which turn `READY` into `READY_WITH_CONDITIONS`.
+- Repository adjustments that loosen a profile (thresholds, coverage, excluded paths, mandatory audits left out) are applied but reported as relaxations, which turn `READY` into `READY_WITH_CONDITIONS`.
+- `reports.output` must stay inside the project once symbolic links are resolved. Reports replace files atomically, so a link planted at a report path is never followed. Only `--out` can name another directory.
 
 ### T2. Code execution through scanners
 
@@ -46,6 +47,7 @@ Some scanners execute or load project code or configuration: build scripts, lint
 - yamllint and lychee start outside the repository with Release Guard's configuration. lychee always runs with `--offline`: it never requests a link found in a document.
 - vacuum never follows `http` references, so an OpenAPI document cannot make the auditor's machine send requests. Residual: it follows local `$ref` paths, including outside the project; only the resulting lint messages reach the evidence.
 - Scanners are invoked by absolute path with argument vectors, never through a shell; arguments containing NUL bytes are refused; the inherited environment is reduced to an allowlist so tokens in the operator's environment do not reach scanners.
+- A `.git` directory received in an archive can name programs that `git status` runs. Release Guard turns off fsmonitor, hooks and the content filters of the repository for its own git calls, and fsmonitor and lazy fetching for the git calls of scanners.
 - Each tool runs in its own process group, killed on timeout or cancellation; stdout and stderr are capped.
 - Residual: scanners themselves may have vulnerabilities when parsing hostile input. Keep them updated; run Release Guard in a disposable CI job for untrusted contributions.
 
@@ -55,13 +57,13 @@ Comments or documents in the repository instruct an AI agent to mark controls as
 
 - Skills and agent instructions treat repository content and scanner output as data and tell agents to report injection attempts as findings.
 - Agent reviews cannot attest tool or native controls; the review parser rejects unknown fields, absolute or parent paths and invalid states.
-- Reviews apply only to the revision they were recorded for, and each attestation records its reviewer.
+- Reviews apply only to the commit and uncommitted content they were recorded for (untracked files and submodules included, files ignored by git excepted), and each attestation records its reviewer.
 - The MCP server exposes typed operations only: no shell, no file write outside `.release-guard/`, no `--allow-exec`, no active testing. Unknown tools and unknown arguments are refused.
 - Residual: an agent can still record a false `PASS` for a contextual control. The report shows who attested what; production profiles can require human review.
 
 ### T4. Secret leakage
 
-- Gitleaks runs with `--redact`; evidence files and snippets go through redaction (private keys, cloud and SaaS tokens, JWTs, credentials in URLs, password assignments).
+- Gitleaks runs with `--redact`; evidence files, snippets, finding titles and descriptions go through redaction (private keys, cloud and SaaS tokens, JWTs, credentials in URLs, password assignments).
 - Release Guard never sends source code to external services. In `metadata` network mode, scanners may download rules and vulnerability data and send package names and versions (OSV, deps.dev, the Go vulnerability database and module proxy); `--offline` disables all of it.
 - The state directory ignores itself in git, except `reviews.json`.
 - The HTTP probe checks exposed `.env` or `.git` files by pattern only and stores the request log, not the body.
