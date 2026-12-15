@@ -1,0 +1,7 @@
+/bin/
+/dist/
+/release-guard-report/
+.release-guard/
+*.test
+coverage.out
+!/fixtures/*/.env
