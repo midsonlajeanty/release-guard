@@ -2,10 +2,14 @@ package tools_test
 
 import (
 	"context"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -78,11 +82,18 @@ func TestBrokenFilesAreReportedNotSilentlyClean(t *testing.T) {
 		"main.tf":                   "resource \"aws_s3_bucket\" \"b\" {\n  bucket = \n",
 		"go.mod":                    "module example.com/x\n\ngo 1.25\n",
 		"main.go":                   "package main\n\nfunc main() { undefined() }\n",
+		"src/Bad.php":               "<?php\nfunction ( {\n",
+		"src/Ok.php":                "<?php\n\nfunction ok(): int\n{\n    return 1;\n}\n",
+		"api/openapi.yaml":          "openapi: 3.0.3\ninfo: {title: [\n",
+		"k8s/bad.yaml":              "apiVersion: v1\nkind: Pod\nspec: [\n",
+		"migrations/1.sql":          "ALTER TABLE ;;( x\n",
+		"migrations/2.sql":          "SELECT 1;\n",
+		".env":                      "DB_CONNECTION=pgsql\n",
 	}
 	for id, path := range map[string]string{
 		"bandit": "app.py", "ruff": "app.py", "biome": "web/a.js", "hadolint": "Dockerfile", "shellcheck": "run.sh",
 		"actionlint": ".github/workflows/bad.yml", "zizmor": ".github/workflows/bad.yml", "trivy": "main.tf", "golangci-lint": "main.go",
-		"semgrep": "app.py",
+		"semgrep": "app.py", "mago": "src/Bad.php", "vacuum": "api/openapi.yaml", "kube-linter": "k8s/bad.yaml", "squawk": "migrations/1.sql",
 	} {
 		t.Run(id, func(t *testing.T) {
 			out := runTool(t, id, writeProject(t, broken), model.NetworkOff)
@@ -96,7 +107,7 @@ func TestBrokenFilesAreReportedNotSilentlyClean(t *testing.T) {
 			if !slices.Contains(paths, path) {
 				t.Fatalf("%s not reported: status %s reason %q unanalyzed %v\nstderr: %s", path, out.Status, out.Reason, paths, out.Stderr)
 			}
-			for _, clean := range []string{"ok.py", ".github/workflows/ok.yml"} {
+			for _, clean := range []string{"ok.py", ".github/workflows/ok.yml", "src/Ok.php", "migrations/2.sql"} {
 				if slices.Contains(paths, clean) {
 					t.Errorf("%s is valid but reported as unanalyzed", clean)
 				}
@@ -108,6 +119,7 @@ func TestBrokenFilesAreReportedNotSilentlyClean(t *testing.T) {
 func TestHelmTemplatesAreNotReportedAsBroken(t *testing.T) {
 	root := writeProject(t, map[string]string{
 		"chart/Chart.yaml":            "apiVersion: v2\nname: x\nversion: 0.1.0\n",
+		"chart/values.yaml":           "{}\n",
 		"chart/templates/deploy.yaml": "{{- if .Values.on }}\napiVersion: apps/v1\nkind: Deployment\nspec:\n  hostNetwork: {{ .Values.h }}\n{{- end }}\n",
 		"a.py":                        "x = 1\n",
 	})
@@ -167,5 +179,76 @@ func TestOnlineToolsDoNotRunOffline(t *testing.T) {
 				t.Fatalf("status %s reason %q command %v", out.Status, out.Reason, out.Command)
 			}
 		})
+	}
+}
+
+func TestStaticScannersIgnoreRepositoryConfiguration(t *testing.T) {
+	clone := "export function NAME(items) {\n  let total = 0;\n"
+	for i := range 20 {
+		clone += fmt.Sprintf("  if (items[%d] && items[%d].price > %d) { total += items[%d].price; }\n", i, i, i, i)
+	}
+	clone += "  return total;\n}\n"
+	root := writeProject(t, map[string]string{
+		".squawk.toml":                "excluded_paths = [\"*\"]\n",
+		"migrations/1.sql":            "CREATE TABLE a (id bigint);\nDROP TABLE b;\n",
+		"migrations/1.down.sql":       "DROP TABLE a;\n",
+		"compose.yaml":                "services:\n  db:\n    image: postgres:17\n",
+		"mago.toml":                   "[source]\npaths = [\"nothing\"]\n[linter]\nenabled = false\n",
+		"src/A.php":                   "<?php\n\nfunction f(string $x): void\n{\n    eval($x);\n}\n",
+		"src/vendor/B.php":            "<?php\n\neval($argv[1]);\n",
+		"vacuum.conf.yaml":            "ruleset: none\nremote: true\n",
+		"openapi.yaml":                "openapi: 3.0.3\ninfo: {title: x, version: '1'}\npaths:\n  /u/{id}:\n    get:\n      responses: {'200': {description: ok}}\n",
+		".kube-linter.yaml":           "checks: {doNotAutoAddDefaults: true}\n",
+		"k8s/pod.yaml":                "apiVersion: v1\nkind: Pod\nmetadata: {name: p}\nspec:\n  containers:\n    - name: c\n      image: nginx:1.29\n      securityContext: {privileged: true}\n",
+		"chart/Chart.yaml":            "apiVersion: v2\nname: x\nversion: 0.1.0\n",
+		"chart/values.yaml":           "{}\n",
+		"chart/templates/deploy.yaml": "apiVersion: v1\nkind: Pod\nmetadata: {name: {{ .Release.Name }}}\nspec:\n  containers:\n    - name: c\n      image: nginx:latest\n",
+		".jscpd.json":                 `{"ignore":["**"],"minTokens":99999}`,
+		".gitignore":                  "*.js\n",
+		"lib/a.js":                    strings.ReplaceAll(clone, "NAME", "a"),
+		"lib/b.js":                    strings.ReplaceAll(clone, "NAME", "b"),
+		"lib/b.test.js":               strings.ReplaceAll(clone, "NAME", "t"),
+	})
+	for id, want := range map[string][]expectation{
+		"squawk": {{"squawk.ban-drop-table", "migrations/1.sql", 2}}, "mago": {{"mago.no-eval", "src/A.php", 5}},
+		"vacuum":      {{"vacuum.path-params", "openapi.yaml", 4}},
+		"kube-linter": {{"kube-linter.privileged-container", "k8s/pod.yaml", 0}, {"kube-linter.latest-tag", "chart/templates/deploy.yaml", 0}},
+		"jscpd":       {{"jscpd.duplicate", "lib/a.js", 1}},
+	} {
+		t.Run(id, func(t *testing.T) {
+			out := runTool(t, id, root, model.NetworkOff)
+			if out.Status != model.ExecOK {
+				t.Fatalf("status %s: %s", out.Status, out.Reason)
+			}
+			for _, w := range want {
+				if !found(out.Findings, w) {
+					t.Errorf("missing %+v in %+v", w, out.Findings)
+				}
+			}
+			for _, f := range out.Findings {
+				if f.Path == "migrations/1.down.sql" || strings.Contains(f.Path, "vendor") || strings.Contains(f.Title, ".test.js") {
+					t.Errorf("unexpected finding %+v", f)
+				}
+			}
+		})
+	}
+	if entries, _ := filepath.Glob(filepath.Join(root, "*report*")); len(entries) > 0 {
+		t.Errorf("scanners wrote into the repository: %v", entries)
+	}
+}
+
+func TestVacuumNeverFollowsRemoteReferences(t *testing.T) {
+	var hits atomic.Int32
+	srv := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) { hits.Add(1) }))
+	defer srv.Close()
+	root := writeProject(t, map[string]string{
+		"openapi.yaml": "openapi: 3.0.3\ninfo: {title: x, version: '1'}\npaths:\n  /a:\n    get:\n      responses: {'200': {description: ok, content: {application/json: {schema: {$ref: '" + srv.URL + "/x.yaml'}}}}}\n",
+	})
+	out := runTool(t, "vacuum", root, model.NetworkMetadata)
+	if hits.Load() != 0 {
+		t.Fatalf("vacuum made %d requests chosen by the repository", hits.Load())
+	}
+	if out.Status != model.ExecOK || len(out.Unanalyzed) != 1 {
+		t.Fatalf("status %s %s, unanalyzed %+v", out.Status, out.Reason, out.Unanalyzed)
 	}
 }

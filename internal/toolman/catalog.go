@@ -98,6 +98,61 @@ var releases = []Release{
 			"windows/arm64": {gh + "biomejs/biome/releases/download/%40biomejs%2Fbiome%402.6.11/biome-win32-arm64.exe", "ff540c335813319ad8e1b6f060b29aada0868199ba3f2d4ccc8a0f348289a186", "raw", ""},
 		},
 	},
+	{
+		Tool: "squawk", Version: "2.75.0", License: "Apache-2.0",
+		ChecksumSource: "SHA-256 digests GitHub computed for the upstream release assets, read on 2026-12-15",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "sbdchd/squawk/releases/download/v2.75.0/squawk-linux-x64", "def514307e277cb4cd3a9de2c5c7b8eb1b600d02466afe45266b55737a2d6cc0", "raw", ""},
+			"linux/arm64":   {gh + "sbdchd/squawk/releases/download/v2.75.0/squawk-linux-arm64", "75deab7c0b2982f6806fdde1ba03d7505d06d5c906e34793d985177351d48b77", "raw", ""},
+			"darwin/amd64":  {gh + "sbdchd/squawk/releases/download/v2.75.0/squawk-darwin-x64", "d688d4940b29f08a138ffe5a133e781593d790c2b5f8f301865ddbcc4c90fc2f", "raw", ""},
+			"darwin/arm64":  {gh + "sbdchd/squawk/releases/download/v2.75.0/squawk-darwin-arm64", "7bf59e81ba20e523cf31bfad4cb2664fec300456bf9014b35cba6d49e5d5c5aa", "raw", ""},
+			"windows/amd64": {gh + "sbdchd/squawk/releases/download/v2.75.0/squawk-windows-x64.exe", "5fcc08221ea16a1cca8747c7b2f806898150f07588e680682f829711d85ea249", "raw", ""},
+		},
+	},
+	{
+		Tool: "mago", Version: "1.66.3", License: "MIT OR Apache-2.0",
+		ChecksumSource: "SHA-256 digests GitHub computed for the upstream release assets, read on 2026-12-15",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "carthage-software/mago/releases/download/1.66.3/mago-1.66.3-x86_64-unknown-linux-musl.tar.gz", "c70669d844e53373ced08bcfac72a029c630c7beaa9a851bb528c943adc75552", "tar.gz", "mago-1.66.3-x86_64-unknown-linux-musl/mago"},
+			"linux/arm64":   {gh + "carthage-software/mago/releases/download/1.66.3/mago-1.66.3-aarch64-unknown-linux-musl.tar.gz", "addd585ecb47770f9922485638484752b7fc783cf43d6688b3a781d41b0d13c1", "tar.gz", "mago-1.66.3-aarch64-unknown-linux-musl/mago"},
+			"darwin/amd64":  {gh + "carthage-software/mago/releases/download/1.66.3/mago-1.66.3-x86_64-apple-darwin.tar.gz", "59580a1267bcbcbeca6e5559d1f3ec93c7b762d39a148f9df9ea252e913c7b02", "tar.gz", "mago-1.66.3-x86_64-apple-darwin/mago"},
+			"darwin/arm64":  {gh + "carthage-software/mago/releases/download/1.66.3/mago-1.66.3-aarch64-apple-darwin.tar.gz", "df0f2a1c655227de7180c3b4d32d6d76552e39fe168976ca5c8d0b3e0dddb7ce", "tar.gz", "mago-1.66.3-aarch64-apple-darwin/mago"},
+			"windows/amd64": {gh + "carthage-software/mago/releases/download/1.66.3/mago-1.66.3-x86_64-pc-windows-msvc.zip", "1ed2f9ff0eb15a6bf9b35868a9d8a6d45b97c6093e45cafebf57066d3aaf0c02", "zip", "mago-1.66.3-x86_64-pc-windows-msvc/mago.exe"},
+		},
+	},
+	{
+		Tool: "vacuum", Version: "0.43.0", License: "MIT",
+		ChecksumSource: "SHA-256 digests GitHub computed for the upstream release assets, read on 2026-12-15",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "daveshanley/vacuum/releases/download/v0.43.0/vacuum_0.43.0_linux_x86_64.tar.gz", "dda7f381ad4429b0a788b888e646989554246c0116e93b7cf577b1ed1e8864c5", "tar.gz", "vacuum"},
+			"linux/arm64":   {gh + "daveshanley/vacuum/releases/download/v0.43.0/vacuum_0.43.0_linux_arm64.tar.gz", "28994fff7f72ddb9bc3db693ac02bd02bd10673d2d4bb5a1e11bf1a0a3c62feb", "tar.gz", "vacuum"},
+			"darwin/amd64":  {gh + "daveshanley/vacuum/releases/download/v0.43.0/vacuum_0.43.0_darwin_x86_64.tar.gz", "0bba67c8d4a213dbfd57c0355c3fe79eb0bf5eee059b781e9e515adc0c375851", "tar.gz", "vacuum"},
+			"darwin/arm64":  {gh + "daveshanley/vacuum/releases/download/v0.43.0/vacuum_0.43.0_darwin_arm64.tar.gz", "f98de69865bcf87fa0f04635ed1e086e0a7f15e81a3d5117a2343a3cb592c262", "tar.gz", "vacuum"},
+			"windows/amd64": {gh + "daveshanley/vacuum/releases/download/v0.43.0/vacuum_0.43.0_windows_x86_64.tar.gz", "75fc30b50ef3e0e2e2b6e888587cd322ea8aba3959e5e3387a1db613e2411b61", "tar.gz", "vacuum.exe"},
+		},
+	},
+	{
+		Tool: "kube-linter", Version: "0.8.3", License: "Apache-2.0",
+		ChecksumSource: "SHA-256 digests GitHub computed for the upstream release assets, read on 2026-12-15",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "stackrox/kube-linter/releases/download/v0.8.3/kube-linter-linux.tar.gz", "1a6d8419b11971372971fdbc22682b684ebfb7cf1c39591662d1b6ca736c41df", "tar.gz", "kube-linter"},
+			"linux/arm64":   {gh + "stackrox/kube-linter/releases/download/v0.8.3/kube-linter-linux_arm64.tar.gz", "802e1b09eabd08f6f0a060a6b8ab2bf7bc7e6bf4f673bb2692303704c84b3e22", "tar.gz", "kube-linter"},
+			"darwin/amd64":  {gh + "stackrox/kube-linter/releases/download/v0.8.3/kube-linter-darwin.tar.gz", "c62e8af3c9df2557c7a3922119ea1b35597794737d1ccad493f63a0d66e7b8fc", "tar.gz", "kube-linter"},
+			"darwin/arm64":  {gh + "stackrox/kube-linter/releases/download/v0.8.3/kube-linter-darwin_arm64.tar.gz", "6e3443a8ff8625a9fc31a38682c783988d7559018f7ff707a4f8c77c18c92f14", "tar.gz", "kube-linter"},
+			"windows/amd64": {gh + "stackrox/kube-linter/releases/download/v0.8.3/kube-linter-windows.tar.gz", "27132f8505d156e3877c6235970f567f47bedf11102f79fd6780d4ab536f6525", "tar.gz", "kube-linter.exe"},
+		},
+	},
+	{
+		Tool: "jscpd", Version: "5.4.3", License: "MIT",
+		ChecksumSource: "SHA-256 digests GitHub computed for the upstream release assets, read on 2026-12-15",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "kucherenko/jscpd/releases/download/v5.4.3/jscpd-linux-x64-gnu.tar.gz", "a19d719331b21a047a7537f982566dabcf6d6e5f51581c3b80d9c420979cc92c", "tar.gz", "jscpd"},
+			"linux/arm64":   {gh + "kucherenko/jscpd/releases/download/v5.4.3/jscpd-linux-arm64-gnu.tar.gz", "221a62a254ab4cc42f26e076943ca79ecd311ae41646a76a08e4b790ed8c5fbe", "tar.gz", "jscpd"},
+			"darwin/amd64":  {gh + "kucherenko/jscpd/releases/download/v5.4.3/jscpd-darwin-x64.tar.gz", "7e5b81a0b30f1d261bf9cd8d8e72be43f0ce55a54a9374f1111123bb29362362", "tar.gz", "jscpd"},
+			"darwin/arm64":  {gh + "kucherenko/jscpd/releases/download/v5.4.3/jscpd-darwin-arm64.tar.gz", "e119c4c5388118ad348a799c478589f7ad0fa707c0b7c819d6febc94f6f98522", "tar.gz", "jscpd"},
+			"windows/amd64": {gh + "kucherenko/jscpd/releases/download/v5.4.3/jscpd-windows-x64-msvc.tar.gz", "1e9416d179c54cbaf1f8854c764b2bc774a1a15850043160b7e58e63948ffb9d", "tar.gz", "jscpd.exe"},
+		},
+	},
 }
 
 func Releases() []Release { return releases }

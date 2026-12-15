@@ -22,7 +22,15 @@ expect:
   - {rule: rg.config.docker-root, path: Dockerfile}
   - {rule: biome.noGlobalEval, path: src/server.ts, line: 23}
   - {rule: lizard.complexity, path: src/pricing.ts, line: 1}
+  - {rule: squawk.ban-drop-column, path: migrations/002_drop_legacy.sql, line: 1}
+  - {rule: squawk.adding-required-field, path: migrations/002_drop_legacy.sql, line: 2}
+  - {rule: vacuum.path-params, path: openapi.yaml, line: 6}
+  - {rule: vacuum.operation-operationId-unique, path: openapi.yaml}
+  - {rule: vacuum.resolving-references, path: openapi.yaml}
+  - {rule: jscpd.duplicate, path: src/export-invoices.ts}
 forbid:
+  - {rule: "squawk.*", path: migrations/001_create_accounts.sql}
+  - {rule: "jscpd.*", path: src/pricing.ts}
   - {rule: lizard.complexity, path: src/server.ts}
   - {rule: "biome.*", path: src/accounts.ts}
   - {rule: rg.js.sql-template-concat, path: src/accounts.ts}

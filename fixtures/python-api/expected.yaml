@@ -28,5 +28,8 @@ expect:
   - {rule: rg.observability.no-health-check}
   - {rule: "osv.*", path: requirements.txt, network: true}
   - {rule: osv-license.copyleft, path: requirements.txt, line: 4, network: true}
+  - {rule: kube-linter.privileged-container, path: k8s/deployment.yaml}
+  - {rule: kube-linter.dangling-service, path: k8s/service.yaml}
+  - {rule: trivy.KSV-0017, path: k8s/deployment.yaml}
 forbid:
   - {rule: "rg.integrity.*", path: README.md}

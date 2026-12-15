@@ -8,7 +8,7 @@ Status as of 2026-12-15. "Tested" means covered by an automated test that runs t
 |---|---|---|---|---|---|---|---|
 | Python (pip, Poetry, Pipenv, uv) | manifests, lockfiles, Flask, Django, FastAPI | OSV-Scanner (lockfile or pinned requirements) | Semgrep bundled rules + registry, Bandit, Ruff | yes | `pytest -q` | `python-api` | Tested |
 | JavaScript / TypeScript (npm, pnpm, yarn, bun) | package.json, lockfiles, React, Next.js, Vue, Express, NestJS and others | OSV-Scanner, **lockfile required** | Semgrep bundled rules + registry, Biome | yes | `npm test` or the detected manager | `typescript-express` | Partial: no dependency check without a lockfile |
-| PHP (Composer) | composer.json, composer.lock, Laravel, Symfony | OSV-Scanner, **composer.lock required** | Semgrep bundled rules + registry | yes | `vendor/bin/pest` or `phpunit` | `php-laravel` | Partial: no PHPStan or Psalm adapter |
+| PHP (Composer) | composer.json, composer.lock, Laravel, Symfony | OSV-Scanner, **composer.lock required** | Semgrep bundled rules + registry, Mago | yes | `vendor/bin/pest` or `phpunit` | `php-laravel` | Partial: no PHPStan or Psalm adapter |
 | Go (modules) | go.mod, go.sum, Gin, Echo, Fiber, Chi | OSV-Scanner, govulncheck (reachability) | Semgrep bundled rules, golangci-lint (gosec, errcheck, staticcheck) | yes | `go test ./...` | `go-gin` | Tested |
 | Rust (Cargo) | Cargo.toml, Cargo.lock, Axum, Actix, Rocket | OSV-Scanner, **Cargo.lock required** | Semgrep bundled rules + registry | yes | `cargo test` | `rust-axum` | Partial: no Clippy adapter |
 | Java / Kotlin (Maven, Gradle) | pom.xml, build.gradle, Spring Boot, Quarkus | OSV-Scanner (pom.xml, Gradle lockfiles) | Semgrep bundled rules + registry | yes | `mvn -q test` or `./gradlew test` | `java-spring` | Partial: no SpotBugs or PMD adapter |
@@ -23,6 +23,7 @@ Notes:
 - golangci-lint needs module sources; offline without a module cache it may report `ERROR`.
 
 - Lizard measures function complexity in every ecosystem above that it parses, including C, C++ and Swift.
+- jscpd reports duplicated code in the languages it is configured for, tests excluded.
 - govulncheck and dependency licenses need network metadata mode; offline their controls are `NOT_EXECUTED`.
 
 ## Infrastructure and CI
@@ -31,7 +32,9 @@ Notes:
 |---|---|---|
 | Dockerfile | Hadolint, Trivy config, native checks (unpinned base, root user, pipe to shell) | Tested |
 | GitHub Actions | actionlint, zizmor, Semgrep registry rules | Tested |
-| Kubernetes manifests, Helm | Trivy config | Implemented (discovery tested; no fixture with Kubernetes flaws yet) |
+| Kubernetes manifests | Trivy config, KubeLinter | Tested |
+| Helm charts | Trivy config, KubeLinter | Tested with KubeLinter; charts need a `values.yaml` |
+| PostgreSQL migrations (`.sql`) | Squawk | Tested; needs PostgreSQL to be detected, and migrations written in application code are not read |
 | Terraform | Trivy config | Implemented (no fixture yet) |
 | Docker Compose | discovery only | Partial |
 | GitLab CI, Jenkins, CircleCI | discovery only; Release Guard templates provided for GitLab and Jenkins | Partial |
@@ -42,21 +45,21 @@ Notes:
 | Audit | Automated checks | Contextual review needed |
 |---|---|---|
 | RG-01 Architecture | none yet (planned: dependency-cruiser, Import Linter, Deptrac, ArchUnit) | yes |
-| RG-02 Code quality | Ruff, Biome, golangci-lint, ShellCheck, Semgrep, Lizard | duplication, naming |
+| RG-02 Code quality | Ruff, Biome, golangci-lint, ShellCheck, Mago, Semgrep, Lizard, jscpd | naming |
 | RG-03 AI-generated code integrity | native heuristics | wiring end to end |
 | RG-04 Supply chain | OSV-Scanner, govulncheck, lockfiles, zizmor | provenance, SBOM publication |
 | RG-05 Application security | Gitleaks, Semgrep, Bandit, configuration checks | injection context |
 | RG-06 Authentication and authorization | Semgrep rules | permission matrix, sessions, tenancy |
-| RG-07 API | contract presence, Semgrep | authorization, contract fuzzing |
+| RG-07 API | contract presence, vacuum, Semgrep | authorization, contract fuzzing |
 | RG-08 Penetration testing | passive HTTP probe on authorized targets | ZAP baseline (planned) |
 | RG-09 Functional | test suite execution with `--allow-exec` | business rules |
 | RG-10 Tests | test inventory, assertion quality | coverage, mutation, mocks |
-| RG-11 Database | Semgrep SQL rules | migrations, constraints |
+| RG-11 Database | Semgrep SQL rules, Squawk | constraints, migrations in application code |
 | RG-12 UI design | none | yes |
 | RG-13 UX | none | yes |
 | RG-14 Accessibility | static markup checks | rendered checks (axe, Lighthouse planned) |
 | RG-15 Performance | none | hotspots, load tests |
-| RG-16 Infrastructure | Hadolint, actionlint, zizmor, Trivy, configuration checks | deployment |
+| RG-16 Infrastructure | Hadolint, actionlint, zizmor, Trivy, KubeLinter, configuration checks | deployment |
 | RG-17 Reliability | Semgrep timeout rules | backups, retries |
 | RG-18 Observability | native signals | alerting |
 | RG-19 Compliance | license presence, dependency licenses | personal data |

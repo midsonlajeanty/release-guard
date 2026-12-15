@@ -39,6 +39,8 @@ Some scanners execute or load project code or configuration: build scripts, lint
 - Adapters that would execute project code (`rg-test-run`) are marked `executes-project-code` and need `--allow-exec`; the adapter checks the permission itself as well as the planner.
 - golangci-lint runs with `--no-config` (a repository config can load plugins), `GOTOOLCHAIN=local`, `GOFLAGS=-mod=readonly` so it cannot edit go.mod, and `GOPROXY=off` when offline. govulncheck uses the same environment.
 - Biome runs with Release Guard's own configuration, so a `biome.json` in the repository cannot load plugins or turn rules off. Lizard starts outside the repository because it reads `whitelizer.txt` from its working directory.
+- Squawk, Mago, vacuum, KubeLinter and jscpd also start outside the repository with Release Guard's own configuration. Mago runs with external extensions disabled, since a `mago.toml` can declare programs to load.
+- vacuum never follows `http` references, so an OpenAPI document cannot make the auditor's machine send requests. Residual: it follows local `$ref` paths, including outside the project; only the resulting lint messages reach the evidence.
 - Scanners are invoked by absolute path with argument vectors, never through a shell; arguments containing NUL bytes are refused; the inherited environment is reduced to an allowlist so tokens in the operator's environment do not reach scanners.
 - Each tool runs in its own process group, killed on timeout or cancellation; stdout and stderr are capped.
 - Residual: scanners themselves may have vulnerabilities when parsing hostile input. Keep them updated; run Release Guard in a disposable CI job for untrusted contributions.

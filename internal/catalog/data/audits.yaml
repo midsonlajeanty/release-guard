@@ -54,6 +54,8 @@ audits:
       - {id: RG-02.C5, title: "Complexity, duplication and naming reviewed", method: agent, applies_when: [source]}
       - {id: RG-02.C6, title: "JavaScript and TypeScript lint (Biome)", method: tool, tools: [biome], applies_when: ["lang:JavaScript", "lang:TypeScript"]}
       - {id: RG-02.C7, title: "Function complexity measured (Lizard)", method: tool, tools: [lizard], applies_when: [source]}
+      - {id: RG-02.C8, title: "PHP lint (Mago)", method: tool, tools: [mago], applies_when: ["lang:PHP"]}
+      - {id: RG-02.C9, title: "Duplicated code measured (jscpd)", method: tool, tools: [jscpd], applies_when: [source]}
 
   - id: RG-03
     slug: ai-integrity
@@ -140,6 +142,7 @@ audits:
       - {id: RG-07.C2, title: "API security issues detected statically", method: tool, tools: [semgrep]}
       - {id: RG-07.C3, title: "Authorization, exposure and rate limiting reviewed per endpoint", method: agent}
       - {id: RG-07.C4, title: "Contract fuzzing against an authorized environment (Schemathesis)", method: manual}
+      - {id: RG-07.C5, title: "OpenAPI document valid and consistent (vacuum)", method: tool, tools: [vacuum]}
 
   - id: RG-08
     slug: pentest
@@ -202,6 +205,7 @@ audits:
       - {id: RG-11.C1, title: "SQL injection and raw query patterns", method: tool, tools: [semgrep]}
       - {id: RG-11.C2, title: "Schema constraints, indexes and migrations reviewed", method: agent}
       - {id: RG-11.C3, title: "Transactions, locking and N+1 access reviewed", method: agent}
+      - {id: RG-11.C4, title: "PostgreSQL migrations free of unsafe operations (Squawk)", method: tool, tools: [squawk]}
 
   - id: RG-12
     slug: design
@@ -282,6 +286,7 @@ audits:
       - {id: RG-16.C4, title: "IaC misconfiguration scan (Trivy)", method: tool, tools: [trivy], applies_when: [iac, containers]}
       - {id: RG-16.C5, title: "Container runtime defaults", method: native, tools: [rg-config], applies_when: [containers]}
       - {id: RG-16.C6, title: "Deployment, rollback and branch protection reviewed", method: agent, applies_when: [ci]}
+      - {id: RG-16.C7, title: "Kubernetes manifests and Helm charts lint (KubeLinter)", method: tool, tools: [kube-linter], applies_when: [kubernetes]}
 
   - id: RG-17
     slug: reliability

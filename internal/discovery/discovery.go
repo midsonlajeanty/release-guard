@@ -37,6 +37,7 @@ const (
 	GroupEnv        = "env"
 	GroupMarkdown   = "markdown"
 	GroupGo         = "go"
+	GroupMigration  = "sql-migration"
 )
 
 type Options struct {
@@ -185,6 +186,9 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 		case "SQL":
 			d.add("databases", "sql")
 			d.traits["database"] = true
+			if isMigration(rel, name) {
+				d.files[GroupMigration] = append(d.files[GroupMigration], rel)
+			}
 		}
 	}
 	switch {
@@ -196,6 +200,7 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 		d.files[GroupCompose] = append(d.files[GroupCompose], rel)
 		d.add("infra", "docker-compose")
 		d.traits["containers"] = true
+		d.detectPostgres(abs)
 	case strings.HasPrefix(rel, ".github/workflows/") && (ext == ".yml" || ext == ".yaml"):
 		d.files[GroupWorkflow] = append(d.files[GroupWorkflow], rel)
 		d.add("ci", "github-actions")
@@ -220,8 +225,10 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 	case lowerName == "schema.prisma":
 		d.add("databases", "prisma")
 		d.traits["database"] = true
+		d.detectPostgres(abs)
 	case lowerName == ".env" || strings.HasPrefix(lowerName, ".env."):
 		d.files[GroupEnv] = append(d.files[GroupEnv], rel)
+		d.detectPostgres(abs)
 	case ext == ".graphql" || ext == ".gql":
 		d.add("apis", "graphql")
 		d.traits["api"] = true
@@ -242,6 +249,32 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 		d.probeStructured(abs, rel, ext)
 	}
 	d.detectManifest(abs, rel, name)
+}
+
+const postgresClient = "PostgreSQL client"
+
+var (
+	postgresHint    = regexp.MustCompile(`(?im)(image:\s*["']?[\w./-]*(postgres|postgis|timescaledb)|provider\s*=\s*"postgres|DB_CONNECTION\s*=\s*"?pgsql|postgres(ql)?(\+\w+)?://)`)
+	flywayMigration = regexp.MustCompile(`^[VU]\d[\w.]*__.+\.sql$`)
+)
+
+func (d *discoverer) detectPostgres(abs string) {
+	if postgresHint.Match(readSmall(abs)) {
+		d.traits["postgresql"] = true
+	}
+}
+
+func isMigration(rel, name string) bool {
+	if flywayMigration.MatchString(name) {
+		return true
+	}
+	for _, seg := range strings.Split(path.Dir(rel), "/") {
+		switch strings.ToLower(seg) {
+		case "migrations", "migration", "migrate":
+			return true
+		}
+	}
+	return false
 }
 
 func readHead(abs string, n int) []byte {
@@ -418,6 +451,9 @@ func (d *discoverer) detectManifest(abs, rel, name string) {
 			}
 			if t == "database" {
 				d.add("databases", r.framework)
+				if r.framework == postgresClient {
+					d.traits["postgresql"] = true
+				}
 			}
 			if t == "auth" || t == "payments" || t == "llm" || t == "file-upload" {
 				d.add("sensitive", t+":"+r.framework)
