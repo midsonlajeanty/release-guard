@@ -88,6 +88,7 @@ audits:
       - {id: RG-04.C3, title: "SBOM generated for the release (release-guard sbom)", method: manual, applies_when: [dependencies]}
       - {id: RG-04.C4, title: "CI action references pinned and workflow supply chain (zizmor)", method: tool, tools: [zizmor], applies_when: [github-actions]}
       - {id: RG-04.C5, title: "Licenses, provenance and abandoned packages reviewed", method: agent, applies_when: [dependencies]}
+      - {id: RG-04.C6, title: "Vulnerable Go functions reached by the code (govulncheck)", method: tool, tools: [govulncheck], applies_when: ["lang:Go"]}
 
   - id: RG-05
     slug: security

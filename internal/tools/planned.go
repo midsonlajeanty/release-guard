@@ -35,7 +35,6 @@ func Planned() []PlannedTool {
 		{"npm audit", "Dependencies (JS)", "evaluated", "npm", "Sends the dependency tree to the npm registry; duplicate of OSV-Scanner."},
 		{"Composer audit", "Dependencies (PHP)", "evaluated", "Composer", "Duplicate of OSV-Scanner."},
 		{"cargo-audit / cargo-deny", "Dependencies (Rust)", "planned", external, "cargo-deny adds license and source policy checks."},
-		{"govulncheck", "Dependencies (Go)", "planned", external, "Adds call-graph reachability, which OSV-Scanner lacks."},
 		{"Cosign", "Provenance", "planned", external, "Verify signatures of release artifacts and images."},
 		{"SonarQube", "Quality", "evaluated", "server", "Requires a running server; out of scope for the local-first core."},
 		{"ESLint", "Lint (JS/TS)", "planned", "Node.js", "ESLint configs execute JavaScript: requires --allow-exec. Biome covers the safe path."},

@@ -2,6 +2,7 @@ package tools
 
 import (
 	"context"
+	"debug/buildinfo"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -51,6 +52,8 @@ type Definition struct {
 	Notes        string        `json:"notes,omitempty"`
 	Binary       string        `json:"binary,omitempty"`
 	VersionArgs  []string      `json:"-"`
+
+	VersionFromBuildInfo bool `json:"-"`
 }
 
 type RawFinding struct {
@@ -166,6 +169,11 @@ func Resolve(ctx context.Context, def Definition, managedDirs ...string) Resolut
 	for _, d := range managedDirs {
 		if strings.HasPrefix(p, d) {
 			res.Managed = true
+		}
+	}
+	if def.VersionFromBuildInfo {
+		if info, err := buildinfo.ReadFile(p); err == nil {
+			res.Version = strings.TrimPrefix(info.Main.Version, "v")
 		}
 	}
 	if len(def.VersionArgs) > 0 {
