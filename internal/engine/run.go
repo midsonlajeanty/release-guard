@@ -192,6 +192,7 @@ func (p *Plan) runOne(ctx context.Context, t PlannedTool, tmp, runDir string, ru
 	if exec.Status == "" {
 		exec.Status = model.ExecOK
 	}
+	exec.Reason = redact.String(exec.Reason)
 	res := toolResult{tool: t, out: out, exec: exec}
 	if len(out.Raw) > 0 || len(out.Stderr) > 0 {
 		ev, err := writeEvidence(runDir, run, t, out)

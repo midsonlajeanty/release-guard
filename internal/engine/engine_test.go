@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/release-guard/internal/tools"
 )
 
 func finding(tool, rule, path string, line int, sev model.Severity, control string, cwe ...string) model.Finding {
@@ -81,10 +82,18 @@ func TestExceptions(t *testing.T) {
 		{ID: "E2", Path: "tests/**", Owner: "o", Justification: "j", Expires: "2026-01-01"},
 	}, now)
 	if len(applied) != 1 || fs[0].Status != model.StatusAcceptedRisk {
-		t.Fatalf("rule exception must match a merged occurrence: %+v", fs[0])
+		t.Fatalf("exceptions for every merged rule must accept the finding: %+v", fs[0])
 	}
 	if fs[1].Status != model.StatusOpen {
 		t.Fatal("expired exception must not apply")
+	}
+}
+
+func TestFindingTextIsRedacted(t *testing.T) {
+	raw := tools.RawFinding{RuleID: "bandit.B105", Title: "Possible hardcoded password: 'hunter2secret'", Description: "Possible hardcoded password: 'hunter2secret'", Severity: model.SeverityLow}
+	f := toFinding(&Plan{}, toolResult{}, raw, "RG-05.C3", nil, newLineCache(t.TempDir()))
+	if text := f.Title + f.Description + f.Occurrences[0].Title; strings.Contains(text, "hunter2secret") {
+		t.Fatalf("secret kept: %s", text)
 	}
 }
 

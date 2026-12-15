@@ -107,6 +107,7 @@ func toFinding(p *Plan, r toolResult, raw tools.RawFinding, control string, rela
 	}
 	fp := hash(fpInput)
 	kind := raw.Kind
+	title := redact.String(raw.Title)
 	if kind == "" {
 		kind = model.KindDetected
 	}
@@ -133,7 +134,7 @@ func toFinding(p *Plan, r toolResult, raw tools.RawFinding, control string, rela
 		evidence = append(evidence, r.exec.EvidenceID)
 	}
 	f := model.Finding{
-		ID: "RGF-" + fp[:12], Fingerprint: fp, RuleID: raw.RuleID, Title: raw.Title, Description: raw.Description,
+		ID: "RGF-" + fp[:12], Fingerprint: fp, RuleID: raw.RuleID, Title: title, Description: redact.String(raw.Description),
 		AuditID: audit.ID, ControlID: control, Category: audit.Slug, Severity: raw.Severity, Confidence: raw.Confidence,
 		Kind: kind, Source: source, Tool: r.tool.ID,
 		Location: model.Location{Path: raw.Path, StartLine: raw.Line, EndLine: raw.EndLine, Column: raw.Column},
@@ -141,7 +142,7 @@ func toFinding(p *Plan, r toolResult, raw tools.RawFinding, control string, rela
 		Impact:             impactFor(audit, raw.Severity),
 		ResolutionCriteria: "The finding no longer appears when " + r.tool.ID + " re-runs on a new revision (release-guard verify), or a reviewer records it as a false positive.",
 		Status:             status, ProjectRevision: p.Revision.String(),
-		Occurrences: []model.Occurrence{{Tool: r.tool.ID, RuleID: raw.RuleID, Fingerprint: fp, Title: raw.Title, Severity: raw.Severity,
+		Occurrences: []model.Occurrence{{Tool: r.tool.ID, RuleID: raw.RuleID, Fingerprint: fp, Title: title, Severity: raw.Severity,
 			Location: model.Location{Path: raw.Path, StartLine: raw.Line}, EvidenceID: r.exec.EvidenceID}},
 	}
 	if f.Recommendation == "" {
