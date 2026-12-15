@@ -18,9 +18,12 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | govulncheck | external | tested | BSD-3-Clause | passive | requests entries for the module paths in use from vuln.go.dev, and missing modules from the Go proxy, when network=metadata; does not run offline | - | dependency-vulnerabilities, reachability |
 | Hadolint | external | tested | GPL-3.0 (invoked as a separate program, never linked or redistributed) | passive | none | 2.16.1 (`tools install`) | dockerfile-lint |
 | jscpd | external | tested | MIT | passive | none | 5.4.3 (`tools install`) | duplication |
+| Knip | external | tested | ISC | executes-project-code | none | - | dead-code |
 | KubeLinter | external | tested | Apache-2.0 | passive | none | 0.8.3 (`tools install`) | kubernetes-lint, helm-lint |
 | Lizard | external | tested | MIT | passive | none | - | complexity |
+| lychee | external | tested | MIT OR Apache-2.0 | passive | none | 0.24.2 (`tools install`) | link-check |
 | Mago | external | tested | MIT OR Apache-2.0 | passive | none | 1.66.3 (`tools install`) | php-lint |
+| markdownlint | external | tested | MIT | passive | none | - | markdown-lint |
 | OSV-Scanner (licenses) | external | tested | Apache-2.0 | passive | sends package names and versions to api.osv.dev and deps.dev when network=metadata; does not run offline | - | dependency-licenses |
 | OSV-Scanner | external | tested | Apache-2.0 | passive | sends package names and versions to api.osv.dev when network=metadata; offline mode needs a previously downloaded database | 2.7.1 (`tools install`) | dependency-vulnerabilities, sbom |
 | PHPStan | external | tested | MIT | executes-project-code | none | - | php-types |
@@ -40,6 +43,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Trivy (config scanning) | external | tested | Apache-2.0 | passive | downloads the misconfiguration check bundle when network=metadata | 0.77.0 (`tools install`) | iac-misconfiguration, dockerfile, kubernetes, terraform, helm |
 | vacuum | external | tested | MIT | passive | none (remote references and update checks disabled) | 0.43.0 (`tools install`) | openapi-lint |
 | Vulture | external | tested | MIT | passive | none | - | dead-code |
+| yamllint | external | tested | GPL-3.0-or-later | passive | none | - | yaml-validity |
 | zizmor | external | tested | MIT | passive | none (runs with --offline) | - | github-actions-security |
 
 ### Adapter notes
@@ -51,9 +55,12 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **golangci-lint**: Runs with --no-config and a fixed linter set: a repository .golangci.yml could otherwise load plugins.
 - **govulncheck**: Reports a vulnerability only when the code reaches the vulnerable function. Standard library results depend on the local Go version.
 - **jscpd**: Reports exact copies of at least 20 lines and 150 tokens in source code, tests excluded. Files over 1 MB are skipped without notice. The project's .jscpd.json is ignored.
+- **Knip**: Requires --allow-exec: it loads the project's configuration files (Vite, webpack, ESLint and others), which run code. Uses the project's own Knip settings, so they can hide results. Needs the npm dependencies installed.
 - **KubeLinter**: Static checks on manifests and rendered Helm charts, never on a cluster. The project's .kube-linter.yaml is ignored. Findings have no line number.
 - **Lizard**: Cyclomatic complexity per function: above 20 is low severity, above 50 medium. Tolerates broken syntax without reporting it.
+- **lychee**: Checks links between files of the project and their anchors, always offline: web links are never requested. Links that start with / or leave the project are not judged. The project's lychee.toml and .lycheeignore are ignored.
 - **Mago**: Lint only, with Release Guard's own configuration and external extensions disabled: the project's mago.toml is ignored. Style rules are not reported.
+- **markdownlint**: Reports only Markdown that renders wrong: broken headings, reversed or empty links, undefined references, uneven tables. Style rules are off. Reads a copy of the .md files, because it would run configuration scripts found in the project.
 - **OSV-Scanner (licenses)**: Flags copyleft and unknown licenses for review. Whether a license fits depends on how the project is distributed: not legal advice.
 - **PHPStan**: Requires --allow-exec: it loads the project's vendor/autoload.php, which runs code. Level 1 with Release Guard's own configuration; needs the Composer dependencies installed.
 - **Release Guard static markup accessibility**: Static template checks only; rendered-page tools (axe-core, Lighthouse) and manual checks cover the rest of WCAG.
@@ -68,6 +75,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **Trivy (config scanning)**: Only `trivy config` is used; dependency vulnerabilities come from OSV-Scanner to avoid duplicate findings.
 - **vacuum**: Never follows http references, and ignores the project's vacuum.conf.yaml. Local references are followed, including outside the project. Style remarks are grouped in one informational finding.
 - **Vulture**: Unreachable code is reported line by line. Names that look unused are grouped in one informational finding, since frameworks call code Vulture cannot see. The project's pyproject.toml settings are ignored.
+- **yamllint**: Reports syntax errors (YAML 1.1 parser) and duplicate keys only; style rules are off. Helm templates and lockfiles are left out. The project's .yamllint is ignored, "yamllint disable" comments are honored.
 
 ## Planned and evaluated tools
 
@@ -76,18 +84,17 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Schemathesis | API contract | planned | external install | Property-based API tests against an authorized environment. |
 | oasdiff | API contract | planned | Node.js or Go | OpenAPI linting and breaking-change detection for RG-07. |
 | Lighthouse / axe-core / Pa11y | Accessibility, performance | planned | Node.js and a browser | Rendered-page checks for RG-14 and RG-15. |
-| dependency-cruiser / Import Linter / Deptrac / ArchUnit | Architecture | planned | per ecosystem | Rule-based boundary checks for RG-01 when the project declares rules. |
+| Import Linter / Deptrac / ArchUnit | Architecture | planned | per ecosystem | Rule-based boundary checks for RG-01 when the project declares rules. |
+| dependency-cruiser | Architecture | evaluated | external install | Skips TypeScript without a warning when the typescript package is not next to it. Biome finds import cycles. |
 | OWASP ZAP | DAST | planned | Docker or ZAP install | Baseline scan behind the RG-08 scope gate; active scan never by default. |
 | sqlmap | DAST | evaluated | external install | Only for explicitly authorized lab targets with --risk=1 --level=1; not integrated until isolation is proven. |
-| Knip | Dead code | planned | external install | Dead code for RG-02 and RG-03. |
 | Grype | Dependencies | evaluated | external install | Duplicate of OSV-Scanner for source scanning; useful for container images. |
 | OWASP Dependency-Check | Dependencies | evaluated | NVD API key recommended | Slow database bootstrap; OSV covers the same need. |
 | npm audit | Dependencies (JS) | evaluated | npm | Sends the dependency tree to the npm registry; duplicate of OSV-Scanner. |
 | Composer audit | Dependencies (PHP) | evaluated | Composer | Duplicate of OSV-Scanner. |
 | pip-audit | Dependencies (Python) | evaluated | external install | Duplicate of OSV-Scanner. |
 | cargo-audit | Dependencies (Rust) | evaluated | external install | Duplicate of OSV-Scanner, which reads the same RustSec advisories. |
-| lychee | Docs | planned | external install | Link checking needs network. |
-| yamllint / markdownlint / Vale | Docs | planned | external install | Documentation quality for RG-20. |
+| Vale | Docs | planned | external install | Prose rules for RG-20; needs a style chosen by the project. |
 | Playwright | E2E, UI, a11y | planned | Node.js and browsers | Screenshots and axe-core runs for RG-12 and RG-14. |
 | Checkov | IaC | evaluated | external install | Overlaps with Trivy config scanning. |
 | kube-bench | Kubernetes | planned | external install | kube-bench inspects a live node: active, out of default scope. |

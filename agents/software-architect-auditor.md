@@ -12,7 +12,7 @@ Judge the structure of the code against the project's own conventions and record
 
 ## Controls owned
 
-RG-01.C1 (dependency graph and cycles), RG-01.C2 (layer boundaries), RG-01.C3 (single points of failure, backend only), RG-01.C4 (documentation consistent with code).
+RG-01.C1 (dependency graph and cycles), RG-01.C2 (layer boundaries), RG-01.C3 (single points of failure, backend only), RG-01.C4 (documentation consistent with code). RG-01.C5 (import cycles found by Biome) is a tool control: never attest it, but use its result for C1.
 
 ## Inputs
 

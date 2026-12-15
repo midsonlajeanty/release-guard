@@ -15,6 +15,7 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 
 - Squawk (PostgreSQL migrations), Mago (PHP), vacuum (OpenAPI), KubeLinter and jscpd (duplication) adapters.
 - Vulture (Python dead code), and with `--allow-exec` PHPStan, Clippy and cargo-deny (crate sources and versions).
+- yamllint, markdownlint and lychee (local links), import cycles through Biome, and Knip with `--allow-exec`.
 
 ## 0.5: depth where decisions need it
 
@@ -32,7 +33,7 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 
 ## 0.7: architecture and incremental runs
 
-- Rule-based architecture checks for RG-01 when the project declares boundaries (dependency-cruiser, Import Linter, Deptrac, ArchUnit).
+- Rule-based architecture checks for RG-01 when the project declares boundaries (Import Linter, Deptrac, ArchUnit).
 - Incremental mode: scan only files changed since the baseline revision where the tool supports it; cache tool results by input hash.
 - Resume an interrupted run.
 

@@ -33,6 +33,7 @@ Structure, modularity, coupling, layering and architectural debt, judged against
 | RG-01.C2 Layer boundaries and separation of concerns reviewed | agent | - | - | - |
 | RG-01.C3 Single points of failure in distributed design identified | agent | - | backend | - |
 | RG-01.C4 Architecture documentation consistent with code | agent | - | - | - |
+| RG-01.C5 JavaScript and TypeScript import cycles detected (Biome) | tool | biome | lang:JavaScript, lang:TypeScript | - |
 
 ## RG-02 Code Quality Audit (`quality`)
 
@@ -60,6 +61,8 @@ Static quality signals per language - lint defects, complexity, error handling, 
 | RG-02.C10 Python dead code detected (Vulture) | tool | vulture | lang:Python | - |
 | RG-02.C11 PHP types and symbols checked (PHPStan) | tool | phpstan | lang:PHP | executes project code |
 | RG-02.C12 Rust lint (Clippy) | tool | clippy | lang:Rust | executes project code |
+| RG-02.C13 JavaScript and TypeScript dead code and undeclared packages (Knip) | tool | knip | lang:JavaScript, lang:TypeScript | executes project code |
+| RG-02.C14 YAML files parse and have no duplicate keys (yamllint) | tool | yamllint | - | - |
 
 ## RG-03 AI-Generated Code Integrity Audit (`ai-integrity`)
 
@@ -404,3 +407,5 @@ README, installation, configuration, deployment, changelog, versioning, security
 | RG-20.C1 Core repository documents present | native | rg-docs | - | required |
 | RG-20.C2 Environment variables documented | native | rg-docs | - | - |
 | RG-20.C3 Operational runbooks and incident procedures reviewed | agent | - | - | - |
+| RG-20.C4 Markdown renders as intended (markdownlint) | tool | markdownlint | - | - |
+| RG-20.C5 Links between documents resolve (lychee) | tool | lychee | - | - |

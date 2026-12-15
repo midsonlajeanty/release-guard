@@ -40,15 +40,14 @@ func Planned() []PlannedTool {
 		{"Pylint / MyPy / Pyright", "Lint (Python)", "planned", external, "Type checking needs installed dependencies."},
 		{"Psalm / PHP_CodeSniffer", "Lint (PHP)", "planned", "Composer dependencies", "Psalm overlaps with PHPStan and can load project plugins: requires --allow-exec."},
 		{"Checkstyle / PMD / Detekt", "Lint (JVM)", "planned", external, "SARIF output available."},
-		{"Knip", "Dead code", "planned", external, "Dead code for RG-02 and RG-03."},
-		{"dependency-cruiser / Import Linter / Deptrac / ArchUnit", "Architecture", "planned", "per ecosystem", "Rule-based boundary checks for RG-01 when the project declares rules."},
+		{"dependency-cruiser", "Architecture", "evaluated", external, "Skips TypeScript without a warning when the typescript package is not next to it. Biome finds import cycles."},
+		{"Import Linter / Deptrac / ArchUnit", "Architecture", "planned", "per ecosystem", "Rule-based boundary checks for RG-01 when the project declares rules."},
 		{"Stryker / PIT / cargo-mutants", "Mutation testing", "planned", "per ecosystem", "Executes project code: requires --allow-exec."},
 		{"Lighthouse / axe-core / Pa11y", "Accessibility, performance", "planned", "Node.js and a browser", "Rendered-page checks for RG-14 and RG-15."},
 		{"k6 / Locust / JMeter", "Load testing", "planned", external, "Active: only against authorized targets with explicit load profiles."},
 		{"Checkov", "IaC", "evaluated", external, "Overlaps with Trivy config scanning."},
 		{"kube-bench", "Kubernetes", "planned", external, "kube-bench inspects a live node: active, out of default scope."},
-		{"yamllint / markdownlint / Vale", "Docs", "planned", external, "Documentation quality for RG-20."},
+		{"Vale", "Docs", "planned", external, "Prose rules for RG-20; needs a style chosen by the project."},
 		{"oasdiff", "API contract", "planned", "Node.js or Go", "OpenAPI linting and breaking-change detection for RG-07."},
-		{"lychee", "Docs", "planned", external, "Link checking needs network."},
 	}
 }
