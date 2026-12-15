@@ -142,6 +142,17 @@ var releases = []Release{
 			"windows/amd64": {gh + "stackrox/kube-linter/releases/download/v0.8.3/kube-linter-windows.tar.gz", "27132f8505d156e3877c6235970f567f47bedf11102f79fd6780d4ab536f6525", "tar.gz", "kube-linter.exe"},
 		},
 	},
+	{
+		Tool: "jscpd", Version: "5.4.3", License: "MIT",
+		ChecksumSource: "SHA-256 digests GitHub computed for the upstream release assets, read on 2026-12-15",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "kucherenko/jscpd/releases/download/v5.4.3/jscpd-linux-x64-gnu.tar.gz", "a19d719331b21a047a7537f982566dabcf6d6e5f51581c3b80d9c420979cc92c", "tar.gz", "jscpd"},
+			"linux/arm64":   {gh + "kucherenko/jscpd/releases/download/v5.4.3/jscpd-linux-arm64-gnu.tar.gz", "221a62a254ab4cc42f26e076943ca79ecd311ae41646a76a08e4b790ed8c5fbe", "tar.gz", "jscpd"},
+			"darwin/amd64":  {gh + "kucherenko/jscpd/releases/download/v5.4.3/jscpd-darwin-x64.tar.gz", "7e5b81a0b30f1d261bf9cd8d8e72be43f0ce55a54a9374f1111123bb29362362", "tar.gz", "jscpd"},
+			"darwin/arm64":  {gh + "kucherenko/jscpd/releases/download/v5.4.3/jscpd-darwin-arm64.tar.gz", "e119c4c5388118ad348a799c478589f7ad0fa707c0b7c819d6febc94f6f98522", "tar.gz", "jscpd"},
+			"windows/amd64": {gh + "kucherenko/jscpd/releases/download/v5.4.3/jscpd-windows-x64-msvc.tar.gz", "1e9416d179c54cbaf1f8854c764b2bc774a1a15850043160b7e58e63948ffb9d", "tar.gz", "jscpd.exe"},
+		},
+	},
 }
 
 func Releases() []Release { return releases }

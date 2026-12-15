@@ -41,7 +41,6 @@ func Planned() []PlannedTool {
 		{"Pylint / MyPy / Pyright", "Lint (Python)", "planned", external, "Type checking needs installed dependencies."},
 		{"PHPStan / Psalm / PHP_CodeSniffer", "Lint (PHP)", "planned", "Composer dependencies", "PHPStan loads project bootstrap files: requires --allow-exec."},
 		{"Checkstyle / PMD / Detekt", "Lint (JVM)", "planned", external, "SARIF output available."},
-		{"jscpd", "Duplication", "planned", "Node.js", "Duplication for RG-02."},
 		{"Knip / Vulture", "Dead code", "planned", external, "Dead code for RG-02 and RG-03."},
 		{"dependency-cruiser / Import Linter / Deptrac / ArchUnit", "Architecture", "planned", "per ecosystem", "Rule-based boundary checks for RG-01 when the project declares rules."},
 		{"Stryker / PIT / cargo-mutants", "Mutation testing", "planned", "per ecosystem", "Executes project code: requires --allow-exec."},

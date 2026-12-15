@@ -23,7 +23,7 @@ func External() []Adapter {
 		semgrepAdapter{}, gitleaksAdapter{}, osvAdapter{}, trivyAdapter{}, zizmorAdapter{},
 		actionlintAdapter{}, hadolintAdapter{}, shellcheckAdapter{}, ruffAdapter{}, banditAdapter{},
 		golangciAdapter{}, biomeAdapter{}, govulncheckAdapter{}, lizardAdapter{}, licenseAdapter{},
-		squawkAdapter{}, magoAdapter{}, vacuumAdapter{}, kubeLinterAdapter{},
+		squawkAdapter{}, magoAdapter{}, vacuumAdapter{}, kubeLinterAdapter{}, jscpdAdapter{},
 	}
 }
 
