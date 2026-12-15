@@ -198,15 +198,23 @@ func (s *server) call(ctx context.Context, name string, raw json.RawMessage) (st
 	case "list_audits":
 		return toJSON(catalog.MustLoad())
 	case "plan_audit":
-		plan, err := engine.BuildPlan(ctx, s.engineOptions(a))
+		opts, err := s.engineOptions(a)
+		if err != nil {
+			return "", err
+		}
+		plan, err := engine.BuildPlan(ctx, opts)
 		if err != nil {
 			return "", err
 		}
 		return toJSON(plan)
 	case "run_audit":
+		opts, err := s.engineOptions(a)
+		if err != nil {
+			return "", err
+		}
 		runCtx, cancel := context.WithTimeout(ctx, time.Hour)
 		defer cancel()
-		plan, err := engine.BuildPlan(runCtx, s.engineOptions(a))
+		plan, err := engine.BuildPlan(runCtx, opts)
 		if err != nil {
 			return "", err
 		}
@@ -300,13 +308,17 @@ func (s *server) call(ctx context.Context, name string, raw json.RawMessage) (st
 	return "", fmt.Errorf("unknown tool %q", name)
 }
 
-func (s *server) engineOptions(a args) engine.Options {
+func (s *server) engineOptions(a args) (engine.Options, error) {
+	user, err := config.LoadUser()
+	if err != nil {
+		return engine.Options{}, err
+	}
 	perms := model.Permissions{Network: model.NetworkMetadata}
-	if user, err := config.LoadUser(); err == nil && user.Network == model.NetworkOff || s.opts.Offline {
+	if user.Network == model.NetworkOff || s.opts.Offline {
 		perms.Network = model.NetworkOff
 	}
 	bin, _ := toolman.BinDir()
-	return engine.Options{Root: s.opts.Root, Profile: a.Profile, Selection: a.Audits, Permissions: perms, Concurrency: 4, ManagedDirs: []string{bin}}
+	return engine.Options{Root: s.opts.Root, Profile: a.Profile, Selection: a.Audits, Permissions: perms, Concurrency: 4, ManagedDirs: []string{bin}}, nil
 }
 
 func toJSON(v any) (string, error) {

@@ -182,6 +182,15 @@ func TestReportsNeverOverwriteFilesOutsideTheProject(t *testing.T) {
 	}
 }
 
+func TestMCPRefusesInvalidOperatorSettings(t *testing.T) {
+	dir := sample(t)
+	os.WriteFile(filepath.Join(os.Getenv("RELEASE_GUARD_HOME"), "settings.yaml"), []byte("networks: off\n"), 0o600)
+	_, out, _ := run(t, dir, `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"plan_audit","arguments":{}}}`, "mcp")
+	if !strings.Contains(out, `"isError":true`) || !strings.Contains(out, "networks") {
+		t.Fatalf("a typo in the settings was ignored: %.300s", out)
+	}
+}
+
 func TestMCPHandshake(t *testing.T) {
 	dir := sample(t)
 	in := strings.Join([]string{
