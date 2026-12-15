@@ -131,6 +131,17 @@ var releases = []Release{
 			"windows/amd64": {gh + "daveshanley/vacuum/releases/download/v0.43.0/vacuum_0.43.0_windows_x86_64.tar.gz", "75fc30b50ef3e0e2e2b6e888587cd322ea8aba3959e5e3387a1db613e2411b61", "tar.gz", "vacuum.exe"},
 		},
 	},
+	{
+		Tool: "kube-linter", Version: "0.8.3", License: "Apache-2.0",
+		ChecksumSource: "SHA-256 digests GitHub computed for the upstream release assets, read on 2026-12-15",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "stackrox/kube-linter/releases/download/v0.8.3/kube-linter-linux.tar.gz", "1a6d8419b11971372971fdbc22682b684ebfb7cf1c39591662d1b6ca736c41df", "tar.gz", "kube-linter"},
+			"linux/arm64":   {gh + "stackrox/kube-linter/releases/download/v0.8.3/kube-linter-linux_arm64.tar.gz", "802e1b09eabd08f6f0a060a6b8ab2bf7bc7e6bf4f673bb2692303704c84b3e22", "tar.gz", "kube-linter"},
+			"darwin/amd64":  {gh + "stackrox/kube-linter/releases/download/v0.8.3/kube-linter-darwin.tar.gz", "c62e8af3c9df2557c7a3922119ea1b35597794737d1ccad493f63a0d66e7b8fc", "tar.gz", "kube-linter"},
+			"darwin/arm64":  {gh + "stackrox/kube-linter/releases/download/v0.8.3/kube-linter-darwin_arm64.tar.gz", "6e3443a8ff8625a9fc31a38682c783988d7559018f7ff707a4f8c77c18c92f14", "tar.gz", "kube-linter"},
+			"windows/amd64": {gh + "stackrox/kube-linter/releases/download/v0.8.3/kube-linter-windows.tar.gz", "27132f8505d156e3877c6235970f567f47bedf11102f79fd6780d4ab536f6525", "tar.gz", "kube-linter.exe"},
+		},
+	},
 }
 
 func Releases() []Release { return releases }

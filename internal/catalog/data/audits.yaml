@@ -285,6 +285,7 @@ audits:
       - {id: RG-16.C4, title: "IaC misconfiguration scan (Trivy)", method: tool, tools: [trivy], applies_when: [iac, containers]}
       - {id: RG-16.C5, title: "Container runtime defaults", method: native, tools: [rg-config], applies_when: [containers]}
       - {id: RG-16.C6, title: "Deployment, rollback and branch protection reviewed", method: agent, applies_when: [ci]}
+      - {id: RG-16.C7, title: "Kubernetes manifests and Helm charts lint (KubeLinter)", method: tool, tools: [kube-linter], applies_when: [kubernetes]}
 
   - id: RG-17
     slug: reliability

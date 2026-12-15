@@ -248,6 +248,13 @@ var topics = map[string]struct {
 	"bandit.B110":                      {"swallowed-exception", false},
 	"rg.tests.none":                    {"no-tests", true},
 	"mago.no-empty-catch-clause":       {"swallowed-exception", false},
+	"trivy.KSV-0001":                   {"k8s-escalation", true}, "kube-linter.privilege-escalation-container": {"k8s-escalation", true},
+	"trivy.KSV-0012": {"k8s-root", true}, "kube-linter.run-as-non-root": {"k8s-root", true},
+	"trivy.KSV-0013": {"k8s-latest", true}, "kube-linter.latest-tag": {"k8s-latest", true},
+	"trivy.KSV-0014": {"k8s-rofs", true}, "kube-linter.no-read-only-root-fs": {"k8s-rofs", true},
+	"trivy.KSV-0017": {"k8s-privileged", true}, "kube-linter.privileged-container": {"k8s-privileged", true},
+	"trivy.KSV-0011": {"k8s-cpu", true}, "trivy.KSV-0015": {"k8s-cpu", true}, "kube-linter.unset-cpu-requirements": {"k8s-cpu", true},
+	"trivy.KSV-0016": {"k8s-memory", true}, "trivy.KSV-0018": {"k8s-memory", true}, "kube-linter.unset-memory-requirements": {"k8s-memory", true},
 }
 
 var mergeClass = map[string]string{

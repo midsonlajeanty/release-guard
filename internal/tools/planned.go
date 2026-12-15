@@ -48,7 +48,7 @@ func Planned() []PlannedTool {
 		{"Lighthouse / axe-core / Pa11y", "Accessibility, performance", "planned", "Node.js and a browser", "Rendered-page checks for RG-14 and RG-15."},
 		{"k6 / Locust / JMeter", "Load testing", "planned", external, "Active: only against authorized targets with explicit load profiles."},
 		{"Checkov", "IaC", "evaluated", external, "Overlaps with Trivy config scanning."},
-		{"KubeLinter / kube-bench", "Kubernetes", "planned", external, "kube-bench inspects a live node: active, out of default scope."},
+		{"kube-bench", "Kubernetes", "planned", external, "kube-bench inspects a live node: active, out of default scope."},
 		{"yamllint / markdownlint / Vale", "Docs", "planned", external, "Documentation quality for RG-20."},
 		{"oasdiff", "API contract", "planned", "Node.js or Go", "OpenAPI linting and breaking-change detection for RG-07."},
 		{"lychee", "Docs", "planned", external, "Link checking needs network."},
