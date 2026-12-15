@@ -2,13 +2,21 @@
 
 ## Supported versions
 
-Release Guard is pre-release (0.x). Only the latest release receives fixes.
+| Version | Supported |
+|---|---|
+| Latest 0.x release | Yes |
+| Older releases | No |
 
 ## Reporting a vulnerability
 
-Report privately through the repository's private vulnerability reporting (GitHub Security Advisories, "Report a vulnerability"). Do not open a public issue. Include the version, the command, a minimal reproduction and the impact.
+Do not open a public issue. Use one of these private channels:
 
-We aim to acknowledge reports within five working days and to agree on a disclosure date with you.
+- **GitHub private vulnerability reporting** (preferred): [report a vulnerability](https://github.com/midsonlajeanty/release-guard/security/advisories/new)
+- **Email**: [midsonlajeanty@proton.me](mailto:midsonlajeanty@proton.me)
+
+Include the version, the command, a minimal reproduction and the impact. Remove real secrets and private code.
+
+You will get a first response within 72 hours. Once the issue is confirmed, a fix is prepared and released as quickly as possible, with a disclosure date agreed with you. You are credited in the release notes unless you prefer to stay anonymous.
 
 ## Scope
 
