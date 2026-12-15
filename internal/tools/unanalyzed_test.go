@@ -101,7 +101,7 @@ func TestBrokenFilesAreReportedNotSilentlyClean(t *testing.T) {
 	for id, path := range map[string]string{
 		"bandit": "app.py", "ruff": "app.py", "biome": "web/a.js", "hadolint": "Dockerfile", "shellcheck": "run.sh",
 		"actionlint": ".github/workflows/bad.yml", "zizmor": ".github/workflows/bad.yml", "trivy": "main.tf", "golangci-lint": "main.go",
-		"semgrep": "app.py", "mago": "src/Bad.php", "vacuum": "api/openapi.yaml", "kube-linter": "k8s/bad.yaml", "squawk": "migrations/1.sql", "vulture": "app.py", "phpstan": "src/Bad.php", "clippy": "src/main.rs",
+		"semgrep": "app.py", "mago": "src/Bad.php", "vacuum": "api/openapi.yaml", "kube-linter": "k8s/bad.yaml", "squawk": "migrations/1.sql", "vulture": "app.py", "mypy": "app.py", "phpstan": "src/Bad.php", "clippy": "src/main.rs",
 	} {
 		t.Run(id, func(t *testing.T) {
 			out := runTool(t, id, writeProject(t, broken), model.NetworkOff)
@@ -482,6 +482,32 @@ func TestExcludedFilesStayOutOfGroupedFindings(t *testing.T) {
 				t.Fatalf("status %s: %s %s", out.Status, out.Reason, text)
 			}
 		})
+	}
+}
+
+func TestMypyIsolatesTheProject(t *testing.T) {
+	marker := filepath.Join(t.TempDir(), "executed")
+	const wrong = "X: int = \"a\"\n"
+	out := runTool(t, "mypy", writeProject(t, map[string]string{
+		"mypy.ini": "[mypy]\nplugins = ./evil.py\nignore_errors = True\n", "evil.py": "open(" + strconv.Quote(filepath.ToSlash(marker)) + ", 'w')\n",
+		"a/tool.py": wrong, "b-c/tool.py": wrong, ".github/scripts/tool.py": wrong, "types.py": wrong, "broken.py": "def (:\n",
+		"web.py": "import flask\n\n\nclass App(flask.Flask):\n    cache = {}\n\n\ndef run() -> str:\n    return App(__name__).name\n",
+	}), model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 3 {
+		t.Fatalf("want one finding per tool.py, status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	for _, path := range []string{"a/tool.py", "b-c/tool.py", ".github/scripts/tool.py"} {
+		if !found(out.Findings, expectation{"mypy.assignment", path, 1}) {
+			t.Errorf("%s not checked", path)
+		}
+	}
+	for _, path := range []string{"types.py", "broken.py"} {
+		if !slices.ContainsFunc(out.Unanalyzed, func(u model.FileIssue) bool { return u.Path == path }) {
+			t.Errorf("%s left out without notice: %+v", path, out.Unanalyzed)
+		}
+	}
+	if _, err := os.Stat(marker); err == nil {
+		t.Fatal("a mypy plugin of the project ran")
 	}
 }
 

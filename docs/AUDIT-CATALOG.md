@@ -63,6 +63,7 @@ Static quality signals per language - lint defects, complexity, error handling, 
 | RG-02.C12 Rust lint (Clippy) | tool | clippy | lang:Rust | executes project code |
 | RG-02.C13 JavaScript and TypeScript dead code and undeclared packages (Knip) | tool | knip | lang:JavaScript, lang:TypeScript | executes project code |
 | RG-02.C14 YAML files parse and have no duplicate keys (yamllint) | tool | yamllint | - | - |
+| RG-02.C15 Python types checked (mypy) | tool | mypy | lang:Python | - |
 
 ## RG-03 AI-Generated Code Integrity Audit (`ai-integrity`)
 

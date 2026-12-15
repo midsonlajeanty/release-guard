@@ -37,7 +37,7 @@ func Planned() []PlannedTool {
 		{"Cosign", "Provenance", "planned", external, "Verify signatures of release artifacts and images."},
 		{"SonarQube", "Quality", "evaluated", "server", "Requires a running server; out of scope for the local-first core."},
 		{"ESLint", "Lint (JS/TS)", "planned", "Node.js", "ESLint configs execute JavaScript: requires --allow-exec. Biome covers the safe path."},
-		{"Pylint / MyPy / Pyright", "Lint (Python)", "planned", external, "Type checking needs installed dependencies."},
+		{"Pylint / Pyright", "Lint (Python)", "evaluated", external, "Pylint overlaps with Ruff, Pyright with mypy."},
 		{"Psalm / PHP_CodeSniffer", "Lint (PHP)", "planned", "Composer dependencies", "Psalm overlaps with PHPStan and can load project plugins: requires --allow-exec."},
 		{"Checkstyle / PMD / Detekt", "Lint (JVM)", "planned", external, "SARIF output available."},
 		{"dependency-cruiser", "Architecture", "evaluated", external, "Skips TypeScript without a warning when the typescript package is not next to it. Biome finds import cycles."},

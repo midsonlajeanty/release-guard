@@ -24,6 +24,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | lychee | external | tested | MIT OR Apache-2.0 | passive | none | 0.24.2 (`tools install`) | link-check |
 | Mago | external | tested | MIT OR Apache-2.0 | passive | none | 1.66.3 (`tools install`) | php-lint |
 | markdownlint | external | tested | MIT | passive | none | - | markdown-lint |
+| mypy | external | tested | MIT | passive | none | - | python-types |
 | OSV-Scanner (licenses) | external | tested | Apache-2.0 | passive | sends package names and versions to api.osv.dev and deps.dev when network=metadata; does not run offline | - | dependency-licenses |
 | OSV-Scanner | external | tested | Apache-2.0 | passive | sends package names and versions to api.osv.dev when network=metadata; offline mode needs a previously downloaded database | 2.7.1 (`tools install`) | dependency-vulnerabilities, sbom |
 | PHPStan | external | tested | MIT | executes-project-code | none | - | php-types |
@@ -61,8 +62,9 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **lychee**: Checks links between files of the project and their anchors, always offline: web links are never requested. Links that start with / or leave the project are not judged. The project's lychee.toml and .lycheeignore are ignored.
 - **Mago**: Lint only, with Release Guard's own configuration and external extensions disabled: the project's mago.toml is ignored. Style rules are not reported.
 - **markdownlint**: Reports only Markdown that renders wrong: broken headings, reversed or empty links, undefined references, uneven tables. Style rules are off. Reads a copy of the .md files, because it would run configuration scripts found in the project.
+- **mypy**: Reads a copy that holds only the Python files, so the project's mypy settings, which can load plugins, are ignored. Third-party packages are not resolved and functions without type annotations are not checked. "mypy:" comments are honored.
 - **OSV-Scanner (licenses)**: Flags copyleft and unknown licenses for review. Whether a license fits depends on how the project is distributed: not legal advice.
-- **PHPStan**: Requires --allow-exec: it loads the project's vendor/autoload.php, which runs code. Level 1 with Release Guard's own configuration; needs the Composer dependencies installed.
+- **PHPStan**: Requires --allow-exec: it loads the project's vendor/autoload.php, which runs code. Level 1 with Release Guard's own configuration, without magic methods and properties, which frameworks such as Laravel rely on, nor Blade templates; needs the Composer dependencies installed.
 - **Release Guard static markup accessibility**: Static template checks only; rendered-page tools (axe-core, Lighthouse) and manual checks cover the rest of WCAG.
 - **Release Guard passive HTTP probe**: GET, HEAD and OPTIONS only; request budget, rate limit and destination pinning enforced by the engine.
 - **Release Guard integrity heuristics**: Heuristic signals of incomplete or simulated implementations. Never asserts authorship.
@@ -101,7 +103,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | ESLint | Lint (JS/TS) | planned | Node.js | ESLint configs execute JavaScript: requires --allow-exec. Biome covers the safe path. |
 | Checkstyle / PMD / Detekt | Lint (JVM) | planned | external install | SARIF output available. |
 | Psalm / PHP_CodeSniffer | Lint (PHP) | planned | Composer dependencies | Psalm overlaps with PHPStan and can load project plugins: requires --allow-exec. |
-| Pylint / MyPy / Pyright | Lint (Python) | planned | external install | Type checking needs installed dependencies. |
+| Pylint / Pyright | Lint (Python) | evaluated | external install | Pylint overlaps with Ruff, Pyright with mypy. |
 | k6 / Locust / JMeter | Load testing | planned | external install | Active: only against authorized targets with explicit load profiles. |
 | Stryker / PIT / cargo-mutants | Mutation testing | planned | per ecosystem | Executes project code: requires --allow-exec. |
 | Cosign | Provenance | planned | external install | Verify signatures of release artifacts and images. |
