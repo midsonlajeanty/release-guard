@@ -57,6 +57,7 @@ audits:
       - {id: RG-02.C8, title: "PHP lint (Mago)", method: tool, tools: [mago], applies_when: ["lang:PHP"]}
       - {id: RG-02.C9, title: "Duplicated code measured (jscpd)", method: tool, tools: [jscpd], applies_when: [source]}
       - {id: RG-02.C10, title: "Python dead code detected (Vulture)", method: tool, tools: [vulture], applies_when: ["lang:Python"]}
+      - {id: RG-02.C11, title: "PHP types and symbols checked (PHPStan)", method: tool, tools: [phpstan], applies_when: ["lang:PHP"], exec_project: true}
 
   - id: RG-03
     slug: ai-integrity
