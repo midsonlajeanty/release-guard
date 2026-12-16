@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
-	"path/filepath"
 	"regexp"
 	"slices"
 	"strconv"
@@ -45,32 +44,19 @@ type deptracReport struct {
 }
 
 func (deptracAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
-	if !rc.Permissions.ExecProject {
-		return execRefused(), nil
-	}
-	combined := Output{Status: model.ExecOK}
-	ran := false
-	for i, dir := range configDirs(rc.Profile, discovery.GroupLayerRules) {
-		cwd, config := filepath.Join(rc.Root, filepath.FromSlash(dir)), configFile(rc.Profile, discovery.GroupLayerRules, dir)
-		script := filepath.Join(cwd, "vendor", "bin", "deptrac")
-		if _, err := os.Stat(script); err != nil {
-			combined.unanalyzed(config, 0, "vendor/bin/deptrac is missing next to it: run composer install first")
-			continue
-		}
-		report := filepath.Join(rc.TempDir, fmt.Sprintf("deptrac-%d.json", i))
-		out, err := run(ctx, rc, cwd, nil, script, "analyse", "--formatter=json", "--no-progress", "--no-ansi", "--no-interaction", "--no-cache", "--output="+report)
+	return runVendored(ctx, rc, discovery.GroupLayerRules, "deptrac", func(v vendored) (Output, error) {
+		out, err := run(ctx, rc, v.cwd, nil, v.script, "analyse", "--formatter=json", "--no-progress", "--no-ansi", "--no-interaction", "--no-cache", "--output="+v.report)
 		if err != nil || out.Status != model.ExecOK {
 			return out, err
 		}
 		messages := strings.ReplaceAll(string(out.Raw)+"\n"+string(out.Stderr), "\r\n", "\n")
-		data, readErr := os.ReadFile(report) //nolint:gosec // written by Deptrac in the temporary directory
+		data, readErr := os.ReadFile(v.report)
 		var doc deptracReport
 		if readErr != nil || json.Unmarshal(data, &doc) != nil || doc.Report == nil || out.ExitCode > deptracViolations {
-			combined.unanalyzed(config, 0, fmt.Sprintf("deptrac exited with %d: %s", out.ExitCode, firstLine(strings.Join(strings.Fields(messages), " "))))
-			continue
+			return v.failed(out, messages)
 		}
 		if doc.Report.Errors > 0 {
-			combined.unanalyzed(config, 0, fmt.Sprintf("deptrac reports %d errors", doc.Report.Errors))
+			out.unanalyzed(v.config, 0, fmt.Sprintf("deptrac reports %d errors", doc.Report.Errors))
 		}
 		out.Raw = data
 		for _, m := range phpSyntaxError.FindAllStringSubmatch(messages, -1) {
@@ -78,17 +64,12 @@ func (deptracAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 			out.unanalyzed(Rel(rc.Root, strings.TrimSpace(m[1])), line, m[2])
 		}
 		if doc.Report.Violations > 0 {
-			if err := out.layerViolations(rc.Root, dir, doc.Files); err != nil {
-				return failed(out, "deptrac in "+dir+": unreadable report: "+err.Error())
+			if err := out.layerViolations(rc.Root, v.dir, doc.Files); err != nil {
+				return failed(out, "deptrac in "+v.dir+": unreadable report: "+err.Error())
 			}
 		}
-		ran = true
-		combined.Command = out.Command
-		combined.Raw = append(append(combined.Raw, out.Raw...), '\n')
-		combined.Findings = append(combined.Findings, out.Findings...)
-		combined.Unanalyzed = append(combined.Unanalyzed, out.Unanalyzed...)
-	}
-	return combined.unlessAllFailed(ran), nil
+		return out, nil
+	})
 }
 
 func (o *Output) layerViolations(root, dir string, raw json.RawMessage) error {

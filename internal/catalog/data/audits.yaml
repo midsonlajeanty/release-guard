@@ -68,6 +68,8 @@ audits:
       - {id: RG-02.C16, title: "Java likely bugs detected (PMD)", method: tool, tools: [pmd], applies_when: ["lang:Java"]}
       - {id: RG-02.C17, title: "Project's own ESLint rules pass (ESLint)", method: tool, tools: [eslint], applies_when: ["lang:JavaScript", "lang:TypeScript"], exec_project: true}
       - {id: RG-02.C18, title: "Java correctness and concurrency bugs in compiled classes (SpotBugs)", method: tool, tools: [spotbugs], applies_when: ["lang:Java"]}
+      - {id: RG-02.C19, title: "Project's own Psalm settings pass (Psalm)", method: tool, tools: [psalm], applies_when: [psalm-config], exec_project: true}
+      - {id: RG-02.C20, title: "Project's own PHP coding standard followed (PHP_CodeSniffer)", method: tool, tools: [phpcs], applies_when: [phpcs-config], exec_project: true}
 
   - id: RG-03
     slug: ai-integrity

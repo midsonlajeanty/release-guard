@@ -69,6 +69,8 @@ Static quality signals per language - lint defects, complexity, error handling, 
 | RG-02.C16 Java likely bugs detected (PMD) | tool | pmd | lang:Java | - |
 | RG-02.C17 Project's own ESLint rules pass (ESLint) | tool | eslint | lang:JavaScript, lang:TypeScript | executes project code |
 | RG-02.C18 Java correctness and concurrency bugs in compiled classes (SpotBugs) | tool | spotbugs | lang:Java | - |
+| RG-02.C19 Project's own Psalm settings pass (Psalm) | tool | psalm | psalm-config | executes project code |
+| RG-02.C20 Project's own PHP coding standard followed (PHP_CodeSniffer) | tool | phpcs | phpcs-config | executes project code |
 
 ## RG-03 AI-Generated Code Integrity Audit (`ai-integrity`)
 

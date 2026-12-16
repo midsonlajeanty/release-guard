@@ -44,6 +44,8 @@ const (
 	GroupLayerRules  = "layer-rules"
 	GroupProseRules  = "prose-rules"
 	GroupStryker     = "stryker-config"
+	GroupPsalm       = "psalm-config"
+	GroupPHPCS       = "phpcs-config"
 )
 
 type Options struct {
@@ -236,6 +238,12 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 	case name == "deptrac.yaml" || name == "deptrac.php":
 		d.files[GroupLayerRules] = append(d.files[GroupLayerRules], rel)
 		d.traits[GroupLayerRules] = true
+	case name == "psalm.xml" || name == "psalm.xml.dist":
+		d.files[GroupPsalm] = append(d.files[GroupPsalm], rel)
+		d.traits[GroupPsalm] = true
+	case name == "phpcs.xml" || name == "phpcs.xml.dist" || name == ".phpcs.xml" || name == ".phpcs.xml.dist":
+		d.files[GroupPHPCS] = append(d.files[GroupPHPCS], rel)
+		d.traits[GroupPHPCS] = true
 	case strykerConfig.MatchString(name):
 		d.files[GroupStryker] = append(d.files[GroupStryker], rel)
 		d.traits[GroupStryker] = true

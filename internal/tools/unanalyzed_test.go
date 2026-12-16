@@ -291,8 +291,8 @@ func TestToolsThatRunProjectCodeNeedPermission(t *testing.T) {
 			t.Errorf("%s: status %s err %v", ad.Definition().ID, out.Status, err)
 		}
 	}
-	if refused != 9 {
-		t.Errorf("%d tools marked as running project code, want 9", refused)
+	if refused != 11 {
+		t.Errorf("%d tools marked as running project code, want 11", refused)
 	}
 	if _, err := os.Stat(marker); err == nil {
 		t.Fatal("project code ran without permission")
@@ -672,6 +672,53 @@ func TestImportLinterReportsBrokenContracts(t *testing.T) {
 	files["svc/src/shop/broken.py"] = "def (\n"
 	if out := runTool(t, "import-linter", writeProject(t, files), model.NetworkOff); out.Status != model.ExecFailed || !strings.Contains(out.Reason, "yntax error") {
 		t.Errorf("broken file: status %s: %s", out.Status, out.Reason)
+	}
+}
+
+// The scripts replay reports recorded from Psalm 7.42.0 and PHP_CodeSniffer 4.0.4, which Composer installs in each project.
+func TestPsalmAndPHPCSReadTheProjectReports(t *testing.T) {
+	const psalm = `<?php
+$dir = str_replace('\\', '/', getcwd());
+$at = fn($type, $level, $line, $file, $severity = 'error') => ['severity' => $severity, 'line_from' => $line, 'line_to' => $line, 'type' => $type, 'message' => "$type here",
+  'file_path' => "$dir/$file", 'snippet' => 'SECRET SOURCE', 'column_from' => 1, 'error_level' => $level, 'link' => 'https://psalm.dev/022'];
+echo json_encode([$at('UndefinedMethod', 6, 3, 'src/A.php'), $at('MixedAssignment', 1, 4, 'src/A.php'), $at('TaintedSql', -2, 5, 'src/A.php'), $at('ParseError', -1, 2, 'src/Bad.php')]), "\n";
+exit(2);
+`
+	const phpcs = `<?php
+foreach ($argv as $a) { if (str_starts_with($a, '--report-file=')) { $out = substr($a, 14); } }
+if (end($argv) !== '.') { echo "ERROR: You must supply at least one file or directory to process.\n"; exit(16); }
+$m = fn($source, $type, $line) => ['message' => 'Expected', 'source' => $source, 'severity' => 5, 'fixable' => false, 'type' => $type, 'line' => $line, 'column' => 1];
+file_put_contents($out, json_encode(['totals' => ['errors' => 4, 'warnings' => 1, 'fixable' => 0], 'files' => [getcwd() . '/src/A.php' => ['messages' => [
+  $m('PSR12.Files.FileHeader.SpacingAfterTagBlock', 'ERROR', 1), $m('PSR12.Files.FileHeader.SpacingAfterTagBlock', 'ERROR', 7), $m('Generic.Files.LineLength.TooLong', 'WARNING', 8),
+  $m('WordPress.Security.EscapeOutput.OutputNotEscaped', 'ERROR', 9), $m('Internal.NoCodeFound', 'WARNING', 1)]], getcwd() . '/src/Bad.php' => ['messages' => [$m('Internal.Exception', 'ERROR', 1)]]]]));
+exit(2);
+`
+	files := map[string]string{"psalm.xml": "<psalm/>", "phpcs.xml.dist": "<ruleset/>", "composer.json": `{"name":"a/b"}`, "src/A.php": "<?php\n", "src/Bad.php": "<?php class {\n"}
+	for _, id := range []string{"psalm", "phpcs"} {
+		if out := runTool(t, id, writeProject(t, files), model.NetworkOff); out.Status != model.ExecFailed || !strings.Contains(out.Reason, "composer install") {
+			t.Errorf("%s without vendor: status %s: %s", id, out.Status, out.Reason)
+		}
+	}
+	files["vendor/bin/psalm"], files["vendor/bin/phpcs"] = psalm, phpcs
+	for id, want := range map[string]map[string]model.Severity{
+		"psalm": {"psalm.UndefinedMethod": model.SeverityMedium, "psalm.MixedAssignment": model.SeverityLow, "psalm.TaintedSql": model.SeverityHigh},
+		"phpcs": {"phpcs.PSR12.Files.FileHeader.SpacingAfterTagBlock": model.SeverityLow, "phpcs.Generic.Files.LineLength.TooLong": model.SeverityInfo, "phpcs.WordPress.Security.EscapeOutput.OutputNotEscaped": model.SeverityMedium},
+	} {
+		out := runTool(t, id, writeProject(t, files), model.NetworkOff)
+		if out.Status != model.ExecOK || len(out.Findings) != len(want) || len(out.Unanalyzed) != 1 || out.Unanalyzed[0].Path != "src/Bad.php" || strings.Contains(string(out.Raw), "SECRET SOURCE") {
+			t.Fatalf("%s: status %s: %s %+v %+v", id, out.Status, out.Reason, out.Findings, out.Unanalyzed)
+		}
+		for _, f := range out.Findings {
+			if f.Severity != want[f.RuleID] || f.Path != "src/A.php" {
+				t.Errorf("%s: %s in %s", f.RuleID, f.Severity, f.Path)
+			}
+		}
+	}
+	files["vendor/bin/psalm"], files["vendor/bin/phpcs"] = "<?php echo 'Config is broken'; exit(1);", "<?php echo 'Config is broken'; exit(16);"
+	for _, id := range []string{"psalm", "phpcs"} {
+		if out := runTool(t, id, writeProject(t, files), model.NetworkOff); out.Status != model.ExecFailed || !strings.Contains(out.Reason, "Config is broken") {
+			t.Errorf("%s with a broken configuration: status %s: %s", id, out.Status, out.Reason)
+		}
 	}
 }
 
