@@ -61,7 +61,7 @@ func runTool(t *testing.T, id, root string, network string) tools.Output {
 		}
 		out, err := ad.Run(context.Background(), tools.RunContext{
 			Root: root, Profile: profile, Binary: res.Path, Version: res.Version, Exclude: []string{"generated/"},
-			Permissions: model.Permissions{Network: network, ExecProject: true}, Timeout: 3 * time.Minute, TempDir: t.TempDir(),
+			Permissions: model.Permissions{Network: network, ExecProject: true, MutationTests: true}, Timeout: 3 * time.Minute, TempDir: t.TempDir(),
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -291,8 +291,8 @@ func TestToolsThatRunProjectCodeNeedPermission(t *testing.T) {
 			t.Errorf("%s: status %s err %v", ad.Definition().ID, out.Status, err)
 		}
 	}
-	if refused != 7 {
-		t.Errorf("%d tools marked as running project code, want 7", refused)
+	if refused != 9 {
+		t.Errorf("%d tools marked as running project code, want 9", refused)
 	}
 	if _, err := os.Stat(marker); err == nil {
 		t.Fatal("project code ran without permission")
@@ -778,5 +778,69 @@ func TestValeConfigurationCannotStartPrograms(t *testing.T) {
 	}
 	if out.Status != model.ExecNoInput || !strings.Contains(out.Reason, "xsltproc not found") {
 		t.Errorf("status %s: %s", out.Status, out.Reason)
+	}
+}
+
+func TestCargoMutantsReportsChangesTheTestsMiss(t *testing.T) {
+	const tests = "#[cfg(test)]\nmod tests {\n    use super::*;\n    #[test]\n    fn adds() { assert_eq!(add(1, 2), RESULT); }\n    #[test]\n    fn discounts() { discount(5); }\n}\n"
+	source := "pub fn add(a: i32, b: i32) -> i32 {\n    a + b\n}\n\npub fn discount(price: i32) -> i32 {\n    price - 1\n}\n\n" + tests
+	files := map[string]string{
+		"Cargo.toml": "[package]\nname = \"shop\"\nversion = \"0.1.0\"\nedition = \"2021\"\n", "Cargo.lock": "version = 3\n\n[[package]]\nname = \"shop\"\nversion = \"0.1.0\"\n",
+		"src/lib.rs": strings.Replace(source, "RESULT", "3", 1),
+	}
+	root := writeProject(t, files)
+	out := runTool(t, "cargo-mutants", root, model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 1 || !found(out.Findings, expectation{"cargo-mutants.unnoticed-change", "src/lib.rs", 6}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	if d := out.Findings[0].Description; !strings.Contains(d, "replace - with +") || strings.Contains(d, " in add") || !strings.Contains(out.Reason, "noticed by the tests") {
+		t.Errorf("%s %s", out.Reason, d)
+	}
+	if left, _ := os.ReadDir(root); len(left) != 3 {
+		t.Errorf("files left in the project: %v", left)
+	}
+	files["src/lib.rs"] = strings.Replace(source, "RESULT", "4", 1)
+	if out := runTool(t, "cargo-mutants", writeProject(t, files), model.NetworkOff); out.Status != model.ExecFailed || !strings.Contains(out.Reason, "before any change") {
+		t.Errorf("failing tests: status %s: %s", out.Status, out.Reason)
+	}
+}
+
+// The script stands for Stryker, which npm installs in each project. Its report has the shape recorded from StrykerJS 10.1.1.
+func TestStrykerKeepsTheReportLocal(t *testing.T) {
+	const replay = `const { pathToFileURL } = require('node:url');
+import(pathToFileURL(process.argv[3]).href).then(({ default: c }) => {
+  if (c.reporters.join() !== 'json' || c.inPlace || c.incremental || c.thresholds.break !== null || c.testRunner !== 'command' || c.tempDirName.startsWith(process.cwd())) {
+    console.log('10:00:00 (1) ERROR Stryker unsafe settings ' + JSON.stringify(c)); process.exit(1);
+  }
+  for (const near of ['../../node_modules/@stryker-mutator', '../../shared.json', '../src/a.js']) require('node:fs').statSync(require('node:path').join(c.tempDirName, near));
+  const at = (line, status, replacement) => ({ mutatorName: 'StringLiteral', replacement, status, location: { start: { line, column: 1 } } });
+  require('node:fs').writeFileSync(c.jsonReporter.fileName, JSON.stringify({ files: { 'src/a.js': { source: 'SECRET SOURCE',
+    mutants: [at(1, 'Killed', 'x'), at(2, 'Survived', '""'), at(3, 'NoCoverage', '{}'), at(4, 'CompileError', 'y')] } } }));
+});
+`
+	const unsafe = `{"testRunner":"command","reporters":["html","dashboard"],"inPlace":true,"incremental":true,"thresholds":{"break":90}}`
+	for name, config := range map[string]string{"web/stryker.config.json": unsafe, "web/stryker.conf.mjs": "export default " + unsafe, "web/.stryker.conf.cjs": "module.exports = " + unsafe} {
+		files := map[string]string{"web/package.json": `{"name":"a"}`, "web/src/a.js": "\n", "shared.json": "{}", name: config}
+		if out := runTool(t, "stryker", writeProject(t, files), model.NetworkOff); out.Status != model.ExecNoInput || !strings.Contains(out.Reason, "not installed in web") {
+			t.Errorf("%s without Stryker: status %s: %s", name, out.Status, out.Reason)
+		}
+		files["node_modules/@stryker-mutator/core/bin/stryker.js"] = replay
+		out := runTool(t, "stryker", writeProject(t, files), model.NetworkOff)
+		if out.Status != model.ExecOK || len(out.Findings) != 1 || !found(out.Findings, expectation{"stryker.unnoticed-change", "web/src/a.js", 2}) {
+			t.Fatalf("%s: status %s: %s %+v", name, out.Status, out.Reason, out.Findings)
+		}
+		if strings.Contains(string(out.Raw), "SECRET SOURCE") || !strings.Contains(out.Findings[0].Title, "2 of 3") {
+			t.Errorf("%s: %s %s", name, out.Findings[0].Title, out.Raw)
+		}
+	}
+}
+
+func TestMutationTestsNeedTheirOwnPermission(t *testing.T) {
+	for _, id := range []string{"cargo-mutants", "stryker"} {
+		adapter, _ := tools.NewRegistry(tools.External()...).Get(id)
+		out, err := adapter.Run(context.Background(), tools.RunContext{Root: t.TempDir(), TempDir: t.TempDir(), Permissions: model.Permissions{ExecProject: true}})
+		if err != nil || out.Status != model.ExecSkipped || !strings.Contains(out.Reason, "--mutation-tests") {
+			t.Errorf("%s: status %s: %s %v", id, out.Status, out.Reason, err)
+		}
 	}
 }

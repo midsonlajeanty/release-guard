@@ -19,6 +19,7 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 - mypy (Python types), PMD (Java likely bugs) and, with `--allow-exec`, the project's own ESLint.
 - SpotBugs with Find Security Bugs (compiled Java classes).
 - oasdiff (breaking OpenAPI changes since the last release).
+- With `--allow-exec --mutation-tests`, mutation tests: cargo-mutants (Rust) and the project's own Stryker (JavaScript, TypeScript).
 - With `--allow-exec`, architecture rules declared by the project: Import Linter (Python) and Deptrac (PHP).
 - Schemathesis: contract fuzzing of read operations on an authorized target, with `--fuzz-api`.
 - Lighthouse with axe-core: accessibility and speed of a rendered page on an authorized target, with `--browser`.

@@ -114,7 +114,7 @@ Native: C1 (runs the test suite, only with `--allow-exec`). Agent: C2, C3.
 
 ## RG-10 testing
 
-Native: C1, C2. Manual: C3. Agent: C4.
+Native: C1, C2. Manual: C3. Agent: C4. Tools, only with `--allow-exec --mutation-tests`: C5 cargo-mutants (Rust, a sample), C6 stryker (when the project configures it).
 
 - **RG-10.C4** mocks, flakiness, negative scenarios: tests that mock the unit
   under test, sleeps and time dependence, absence of failure-path tests for

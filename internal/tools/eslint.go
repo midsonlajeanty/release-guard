@@ -55,7 +55,7 @@ func (eslintAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	}
 	for i, pkg := range configured {
 		dir := filepath.Join(rc.Root, filepath.FromSlash(pkg))
-		script := eslintScript(rc.Root, dir)
+		script := nodeScript(rc.Root, dir, "eslint/bin/eslint.js")
 		if script == "" {
 			missing = append(missing, pkg)
 			continue
@@ -83,10 +83,10 @@ func (eslintAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	return combined, nil
 }
 
-// eslintScript looks for ESLint as Node.js does, from the package up to the project root: workspaces install it once at the root.
-func eslintScript(root, dir string) string {
+// nodeScript looks for a program as Node.js does, from the package up to the project root: workspaces install it once at the root.
+func nodeScript(root, dir, name string) string {
 	for {
-		script := filepath.Join(dir, "node_modules", "eslint", "bin", "eslint.js")
+		script := filepath.Join(dir, "node_modules", filepath.FromSlash(name))
 		if fi, err := os.Stat(script); err == nil && fi.Mode().IsRegular() {
 			return script
 		}

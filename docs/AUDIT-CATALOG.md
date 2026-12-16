@@ -230,6 +230,8 @@ Presence and depth of automated tests, assertion quality, negative scenarios. Hi
 | RG-10.C2 Assertion quality | native | rg-integrity | tests | - |
 | RG-10.C3 Coverage of critical branches and mutation score | manual | - | tests | - |
 | RG-10.C4 Mock usage, flakiness and negative scenarios reviewed | agent | - | tests | - |
+| RG-10.C5 Rust tests notice changes to the code, on a sample (cargo-mutants) | tool | cargo-mutants | lang:Rust | executes project code |
+| RG-10.C6 JavaScript tests notice changes to the code (Stryker) | tool | stryker | stryker-config | executes project code |
 
 ## RG-11 Database and Data Integrity Audit (`database`)
 

@@ -154,6 +154,15 @@ var releases = []Release{
 		},
 	},
 	{
+		Tool: "cargo-mutants", Version: "27.1.0", License: "MIT",
+		ChecksumSource: "SHA-256 digests GitHub computed for the upstream release assets, read on 2026-12-16; upstream publishes no ARM build",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "sourcefrog/cargo-mutants/releases/download/v27.1.0/cargo-mutants-x86_64-unknown-linux-gnu.tar.gz", "dfe6dc37d0342c891d2829b5a695aa57c2d0edecef7e7d0399a30cc6e206411e", "tar.gz", "cargo-mutants"},
+			"darwin/amd64":  {gh + "sourcefrog/cargo-mutants/releases/download/v27.1.0/cargo-mutants-x86_64-apple-darwin.tar.gz", "7109a9e9673fe0b977f622e6f32383b6d1cbbf3fbb63b7c30db3267462c74670", "tar.gz", "cargo-mutants"},
+			"windows/amd64": {gh + "sourcefrog/cargo-mutants/releases/download/v27.1.0/cargo-mutants-x86_64-pc-windows-msvc.zip", "2a2f00e47d4b458262a41501b0820aa26015fd35779903d2c8b30b2993f36791", "zip", "cargo-mutants.exe"},
+		},
+	},
+	{
 		Tool: "cargo-deny", Version: "0.22.3", License: "MIT OR Apache-2.0",
 		ChecksumSource: "SHA-256 digests GitHub computed for the upstream release assets, read on 2026-12-15; upstream publishes no macOS Intel build",
 		Assets: map[string]Asset{
