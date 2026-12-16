@@ -305,7 +305,7 @@ func readHead(abs string, n int) []byte {
 }
 
 var (
-	openAPIHead = regexp.MustCompile(`(?m)^\s*["']?(openapi|swagger)["']?\s*:`)
+	openAPIHead = regexp.MustCompile(`(?m)^\s*\{?\s*["']?(openapi|swagger)["']?\s*:`)
 	k8sKind     = regexp.MustCompile(`(?m)^kind:\s*(Deployment|StatefulSet|DaemonSet|Pod|Service|Ingress|Job|CronJob|ConfigMap|Secret|Role|ClusterRole|NetworkPolicy|ReplicaSet)\s*$`)
 	k8sAPI      = regexp.MustCompile(`(?m)^apiVersion:\s*\S+`)
 )
