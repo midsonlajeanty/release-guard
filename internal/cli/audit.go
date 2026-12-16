@@ -32,6 +32,9 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 	if user.Network == model.NetworkOff || g.offline {
 		perms.Network = model.NetworkOff
 	}
+	if f.fuzzAPI && len(f.targets) == 0 {
+		return engine.Options{}, usageErr("--fuzz-api needs --target with the base URL of the API")
+	}
 	if len(f.targets) > 0 {
 		for _, t := range f.targets {
 			if _, err := pentest.Validate(ctx, t, user.TargetAuthorized, nil); err != nil {
@@ -42,13 +45,17 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 			if g.ci || !isTerminal(a.Stdin) {
 				return engine.Options{}, usageErr("active testing needs confirmation: pass --yes in non-interactive runs")
 			}
-			fmt.Fprintf(a.Stderr, "Active testing will send requests to: %s\nOnly GET, HEAD and OPTIONS are used, with a request budget. Type 'yes' to confirm: ", strings.Join(f.targets, ", "))
+			fmt.Fprintf(a.Stderr, "Active testing will send requests to: %s\nOnly GET, HEAD and OPTIONS are used, with a request budget.\n", strings.Join(f.targets, ", "))
+			if f.fuzzAPI {
+				fmt.Fprintf(a.Stderr, "API fuzzing will send up to %d generated GET requests to each target. Use a test environment.\n", pentest.FuzzMaxRequests)
+			}
+			fmt.Fprint(a.Stderr, "Type 'yes' to confirm: ")
 			line, _ := bufio.NewReader(a.Stdin).ReadString('\n')
 			if strings.TrimSpace(strings.ToLower(line)) != "yes" {
 				return engine.Options{}, usageErr("active testing not confirmed")
 			}
 		}
-		perms.ActiveTesting, perms.ActiveTargets = true, f.targets
+		perms.ActiveTesting, perms.ActiveTargets, perms.FuzzAPI = true, f.targets, f.fuzzAPI
 	}
 	if f.all {
 		selection = nil

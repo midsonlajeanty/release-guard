@@ -21,7 +21,6 @@ func Planned() []PlannedTool {
 		{"DevSkim", "SAST", "evaluated", external, "Overlaps with Semgrep rules; low priority."},
 		{"OWASP ZAP", "DAST", "planned", "Docker or ZAP install", "Baseline scan behind the RG-08 scope gate; active scan never by default."},
 		{"sqlmap", "DAST", "evaluated", external, "Only for explicitly authorized lab targets with --risk=1 --level=1; not integrated until isolation is proven."},
-		{"Schemathesis", "API contract", "planned", external, "Property-based API tests against an authorized environment."},
 		{"Playwright", "E2E, UI, a11y", "planned", "Node.js and browsers", "Screenshots and axe-core runs for RG-12 and RG-14."},
 		{"TruffleHog", "Secrets", "evaluated", external, "Verification mode contacts third-party APIs; only with --no-verification under privacy-first policy. Gitleaks is the default."},
 		{"detect-secrets", "Secrets", "evaluated", external, "Duplicate of Gitleaks; baseline workflow may be offered later."},

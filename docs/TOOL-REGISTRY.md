@@ -43,6 +43,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Project test suite execution | native | tested | Apache-2.0 | executes-project-code | none | - | test-execution |
 | Release Guard test inventory | native | tested | Apache-2.0 | passive | none | - | test-presence |
 | Ruff | external | tested | MIT | passive | none | - | python-lint |
+| Schemathesis | external | tested | MIT | active-network-testing | connects only to authorized targets | - | api-contract-fuzzing |
 | Semgrep Community Edition | external | tested | LGPL-2.1 (engine); registry rules under the Semgrep Rules License | passive | rule download from the Semgrep registry when network=metadata; bundled Release Guard rules offline. Metrics disabled. | - | sast, code-smells, iac |
 | ShellCheck | external | tested | GPL-3.0 (invoked as a separate program, never linked or redistributed) | passive | none | 0.11.0 (`tools install`) | shell-lint |
 | SpotBugs + Find Security Bugs | external | tested | LGPL-2.1 AND LGPL-3.0 | passive | none | - | java-bugs, sast |
@@ -83,6 +84,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **Project test suite execution**: Executes the project's own test command. Requires --allow-exec: the command runs repository code.
 - **Release Guard test inventory**: Counts test files per component; never treats volume as proof of quality.
 - **Ruff**: Honors the project's Ruff configuration, which cannot load code.
+- **Schemathesis**: Needs --target and --fuzz-api. Sends generated GET requests and compares the answers with the OpenAPI document. Every request goes through a local gate of Release Guard that refuses other methods and destinations, follows no redirect and stops after 1000 requests. No credentials are sent. The target must include the base path of the API.
 - **Semgrep Community Edition**: Release Guard ships its own Apache-2.0 rules; registry rules are fetched, never redistributed.
 - **SpotBugs + Find Security Bugs**: Reads the classes of the last Maven or Gradle build and never builds the project: without classes the controls are not executed, and sources changed since the build are listed as not analyzed. Reports correctness, concurrency and security bugs in Java main code. The project's libraries are not read. @SuppressFBWarnings is honored.
 - **Squawk**: PostgreSQL only. Reads plain SQL migrations, not the ones written in application code. Style and timeout rules are not reported.
@@ -95,7 +97,6 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 
 | Tool | Area | Status | Requires | Notes |
 |---|---|---|---|---|
-| Schemathesis | API contract | planned | external install | Property-based API tests against an authorized environment. |
 | Lighthouse / axe-core / Pa11y | Accessibility, performance | planned | Node.js and a browser | Rendered-page checks for RG-14 and RG-15. |
 | ArchUnit | Architecture | evaluated | Java tests | Rules are unit tests of the project: RG-09.C1 runs them with its test suite. |
 | dependency-cruiser | Architecture | evaluated | external install | Skips TypeScript without a warning when the typescript package is not next to it. Biome finds import cycles. |

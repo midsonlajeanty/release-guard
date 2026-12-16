@@ -71,9 +71,6 @@ func (oasdiffAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	released := func(rel string) ([]byte, error) {
 		return gitOutput(ctx, git, rc.Root, "cat-file", "blob", tag+":./"+rel)
 	}
-	current := func(rel string) ([]byte, error) {
-		return os.ReadFile(filepath.Join(rc.Root, filepath.FromSlash(rel))) //nolint:gosec // copySpec only asks for paths inside the project
-	}
 	combined := Output{Status: model.ExecOK}
 	compared := 0
 	for i, spec := range groupFiles(rc.Profile, "openapi") {
@@ -82,7 +79,7 @@ func (oasdiffAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 		}
 		compared++
 		dir := filepath.Join(rc.TempDir, fmt.Sprintf("oasdiff-%d", i))
-		remote, err := copySpec(current, spec, filepath.Join(dir, "current"))
+		remote, err := CopySpec(rc.Root, spec, filepath.Join(dir, "current"))
 		if err != nil {
 			combined.unanalyzed(spec, 0, err.Error())
 			continue
@@ -183,6 +180,17 @@ func gitOutput(ctx context.Context, git, root string, args ...string) ([]byte, e
 		return nil, fmt.Errorf("git %s failed", args[0])
 	}
 	return res.Stdout, nil
+}
+
+// CopySpec copies a document of the project for a tool that would otherwise download its remote references, and counts those references.
+func CopySpec(root, spec, dst string) (int, error) {
+	return copySpec(projectFile(root), spec, dst)
+}
+
+func projectFile(root string) func(rel string) ([]byte, error) {
+	return func(rel string) ([]byte, error) {
+		return os.ReadFile(filepath.Join(root, filepath.FromSlash(rel))) //nolint:gosec // copySpec only asks for paths inside the project
+	}
 }
 
 // copySpec copies a document and the local files it refers to. oasdiff downloads http references, so each one is pointed at an empty local file, and counted.

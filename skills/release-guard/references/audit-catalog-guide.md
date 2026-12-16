@@ -83,13 +83,16 @@ Tools: C1 semgrep. Agent: C2, C3, C4.
 
 ## RG-07 api
 
-Native: C1. Tools: C2 semgrep, C5 vacuum, C6 oasdiff. Agent: C3. Manual: C4.
+Native: C1. Tools: C2 semgrep, C5 vacuum, C6 oasdiff, C4 schemathesis (active, only with `--target` and `--fuzz-api`). Agent: C3.
 
 - **RG-07.C3** per endpoint: authentication, authorization, response fields
   (no internal ids, hashes, secrets), input validation, rate limiting on
   login and expensive endpoints, CORS, webhook signature checks, idempotency
   of mutations. Evidence: endpoint table with handler lines.
-- **RG-07.C4** (manual) contract fuzzing: needs an authorized environment.
+- **RG-07.C4** contract fuzzing: only when the user asks for it by name and
+  gives the URL of a test environment.
+  `release-guard audit api --target URL --fuzz-api` sends up to 1000 `GET`
+  requests. Write operations and operations behind a login are not covered.
 
 ## RG-08 pentest
 

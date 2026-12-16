@@ -29,6 +29,7 @@ lychee = "0.24.2"
 "github:phpstan/phpstan" = { version = "2.4.0", rename_exe = "phpstan" }
 "pipx:vulture" = "2.16"
 "pipx:mypy" = "2.4.1"
+"pipx:schemathesis" = "4.36.2"
 "pipx:import-linter" = "2.17"
 "github:pmd/pmd" = "pmd_releases/7.30.0"
 "github:spotbugs/spotbugs" = "4.10.5"
