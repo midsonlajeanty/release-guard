@@ -265,7 +265,7 @@ audits:
     remediation: Fix semantics first, then contrast and focus management.
     controls:
       - {id: RG-14.C1, title: "Static markup accessibility issues", method: native, tools: [rg-a11y]}
-      - {id: RG-14.C2, title: "Rendered page checks with axe-core or Lighthouse", method: manual}
+      - {id: RG-14.C2, title: "Rendered page checks (axe-core through Lighthouse)", method: tool, tools: [lighthouse], active: true}
       - {id: RG-14.C3, title: "Keyboard and screen reader verification", method: manual}
 
   - id: RG-15
@@ -281,7 +281,7 @@ audits:
     controls:
       - {id: RG-15.C1, title: "Performance hotspots reviewed in code", method: agent, applies_when: [source]}
       - {id: RG-15.C2, title: "Load test against objectives (k6 or Locust)", method: manual, active: true}
-      - {id: RG-15.C3, title: "Lighthouse performance on rendered pages", method: manual, applies_when: [web-ui]}
+      - {id: RG-15.C3, title: "Lighthouse performance on rendered pages", method: tool, tools: [lighthouse], active: true, applies_when: [web-ui]}
 
   - id: RG-16
     slug: infrastructure

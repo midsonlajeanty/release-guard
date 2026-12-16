@@ -299,7 +299,7 @@ Contrast, keyboard navigation, focus, semantics, ARIA, alternatives and forms. A
 | Control | Method | Tools | Applies when | Flags |
 |---|---|---|---|---|
 | RG-14.C1 Static markup accessibility issues | native | rg-a11y | - | - |
-| RG-14.C2 Rendered page checks with axe-core or Lighthouse | manual | - | - | - |
+| RG-14.C2 Rendered page checks (axe-core through Lighthouse) | tool | lighthouse | - | active, needs authorization |
 | RG-14.C3 Keyboard and screen reader verification | manual | - | - | - |
 
 ## RG-15 Performance and Scalability Audit (`performance`)
@@ -318,7 +318,7 @@ Load time, Core Web Vitals, API latency, throughput, resource usage, bundle size
 |---|---|---|---|---|
 | RG-15.C1 Performance hotspots reviewed in code | agent | - | source | - |
 | RG-15.C2 Load test against objectives (k6 or Locust) | manual | - | - | active, needs authorization |
-| RG-15.C3 Lighthouse performance on rendered pages | manual | - | web-ui | - |
+| RG-15.C3 Lighthouse performance on rendered pages | tool | lighthouse | web-ui | active, needs authorization |
 
 ## RG-16 Infrastructure and DevSecOps Audit (`infrastructure`)
 

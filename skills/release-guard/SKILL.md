@@ -33,7 +33,8 @@ Never call it `rg`: that is ripgrep.
    `release-guard audit pentest --target URL` with a URL the user gave and
    owns or is authorized to test. Never add `--yes` unless the user said so.
    `--fuzz-api` sends up to 1000 generated requests to that URL: it needs its
-   own explicit consent.
+   own explicit consent. `--browser` opens that URL in a browser that runs the
+   scripts of the page: same rule.
    `--allow-exec` runs project code (test suite, PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter, Deptrac) and
    also needs explicit consent.
 7. **Nothing leaves the machine.** Never send code or secrets to external
@@ -102,6 +103,7 @@ compliance, documentation.
 | Privacy, licensing, docs | `release-guard audit compliance documentation` |
 | Production go/no-go | `release-guard audit --all --profile production` |
 | Dynamic checks on a user-authorized URL | `release-guard audit pentest --target URL` |
+| Accessibility and speed of a rendered page, on a user-authorized URL | `release-guard audit accessibility performance --target URL --browser` |
 | API answers against its contract, on a user-authorized test URL | `release-guard audit api --target URL --fuzz-api` |
 
 Profiles: `quick`, `standard` (default), `comprehensive` (agent reviews

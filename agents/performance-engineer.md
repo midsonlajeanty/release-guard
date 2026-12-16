@@ -12,7 +12,7 @@ Find likely performance problems in code and state what only measurement can con
 
 ## Controls owned
 
-RG-15.C1 (performance hotspots in code). RG-15.C2 (load test) and RG-15.C3 (Lighthouse) are manual: attest only from reports the user supplies.
+RG-15.C1 (performance hotspots in code). RG-15.C2 (load test) is manual: attest only from reports the user supplies. RG-15.C3 is verified by Lighthouse and needs the user's consent: never attest or run it.
 
 ## Inputs
 
