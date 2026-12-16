@@ -14,6 +14,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | cargo-deny | external | tested | MIT OR Apache-2.0 | executes-project-code | downloads the crates of Cargo.lock when network=metadata | 0.22.3 (`tools install`) | dependency-sources, dependency-bans |
 | cargo-mutants | external | tested | MIT | executes-project-code | downloads the crates of Cargo.lock when network=metadata | 27.1.0 (`tools install`) | mutation-testing |
 | Clippy | external | tested | MIT OR Apache-2.0 | executes-project-code | downloads the crates of Cargo.lock when network=metadata | - | rust-lint |
+| Cosign | external | tested | Apache-2.0 | passive | downloads the public keys of Sigstore when network=metadata | 3.1.6 (`tools install`) | release-signatures |
 | Deptrac (project version) | external | tested | MIT | executes-project-code | none | - | php-architecture |
 | ESLint (project version) | external | tested | MIT | executes-project-code | none | - | javascript-lint, typescript-lint |
 | Gitleaks | external | tested | MIT | passive | none | 8.30.1 (`tools install`) | secrets |
@@ -68,6 +69,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **cargo-deny**: Requires --allow-exec: it calls cargo, and a .cargo/config.toml can name a program for cargo to run. Checks sources, wildcard versions and duplicates; vulnerabilities and licenses stay with OSV-Scanner.
 - **cargo-mutants**: Requires --allow-exec and --mutation-tests: it builds the project and runs its tests once per change. Works on a copy in a temporary directory. Tests about 30 changes per workspace, spread over the code; the project's .cargo/mutants.toml applies. Needs a committed Cargo.lock and tests that pass without git history.
 - **Clippy**: Requires --allow-exec: it compiles the project, which runs build scripts and procedural macros. Needs a committed Cargo.lock; builds outside the project.
+- **Cosign**: Needs --release-files and --signer. Checks the *.sigstore.json signature next to each file of the folder, then the files listed in a signed SHA-256 list. Nothing is sent: only the keys of Sigstore are downloaded, and kept for --offline. Subfolders, PGP signatures, signatures made with a key, attestations and container images are not checked.
 - **Deptrac (project version)**: Requires --allow-exec: it runs the Deptrac found in the project's vendor folder with the project's configuration, which can be a PHP file. Checks only the layers the project declares in deptrac.yaml or deptrac.php. The version shown is the version of PHP.
 - **ESLint (project version)**: Requires --allow-exec: it runs the ESLint found in the project's node_modules with the project's configuration and plugins, which are programs. The project's settings decide what is reported. The version shown is the version of Node.js.
 - **Gitleaks**: Runs with --redact: secret values never reach Release Guard evidence.
@@ -131,7 +133,6 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Pylint / Pyright | Lint (Python) | evaluated | external install | Pylint overlaps with Ruff, Pyright with mypy. |
 | k6 / Locust / JMeter | Load testing | planned | external install | Active: only against authorized targets with explicit load profiles. |
 | PIT | Mutation testing (Java) | planned | Maven or Gradle | A build plugin: it needs a full build of the project, so --allow-exec and --mutation-tests. |
-| Cosign | Provenance | planned | external install | Verify signatures of release artifacts and images. |
 | SonarQube | Quality | evaluated | server | Requires a running server; out of scope for the local-first core. |
 | CodeQL | SAST | not planned | license or account | CodeQL CLI terms restrict use on private code without GitHub Code Security; Semgrep covers the open-source path. |
 | DevSkim | SAST | evaluated | external install | Overlaps with Semgrep rules; low priority. |

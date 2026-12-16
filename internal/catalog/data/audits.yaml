@@ -108,6 +108,7 @@ audits:
       - {id: RG-04.C7, title: "Rust crate sources and versions restricted (cargo-deny)", method: tool, tools: [cargo-deny], applies_when: ["lang:Rust"], exec_project: true}
       - {id: RG-04.C8, title: "No compiled file committed", method: native, tools: [rg-binaries]}
       - {id: RG-04.C9, title: "Dependency update tool configured", method: native, tools: [rg-supply], applies_when: [dependencies]}
+      - {id: RG-04.C10, title: "Release files signed by the expected signer (Cosign)", method: tool, tools: [cosign], applies_when: [release-files]}
 
   - id: RG-05
     slug: security

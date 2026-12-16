@@ -115,6 +115,7 @@ Known vulnerabilities in direct and transitive dependencies, lockfile hygiene, p
 | RG-04.C7 Rust crate sources and versions restricted (cargo-deny) | tool | cargo-deny | lang:Rust | executes project code |
 | RG-04.C8 No compiled file committed | native | rg-binaries | - | - |
 | RG-04.C9 Dependency update tool configured | native | rg-supply | dependencies | - |
+| RG-04.C10 Release files signed by the expected signer (Cosign) | tool | cosign | release-files | - |
 
 ## RG-05 Application Security Audit (`security`)
 

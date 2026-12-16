@@ -47,7 +47,7 @@ Notes:
 | RG-01 Architecture | Biome import cycles (JavaScript, TypeScript); with `--allow-exec`, the rules the project declares for Import Linter (Python) and Deptrac (PHP) | yes |
 | RG-02 Code quality | Ruff, Biome, golangci-lint, ShellCheck, Mago, Semgrep, Lizard, jscpd, Vulture, yamllint, mypy, PMD, SpotBugs; PHPStan, Clippy, Knip, ESLint, Psalm and PHP_CodeSniffer with `--allow-exec` | naming |
 | RG-03 AI-generated code integrity | native heuristics | wiring end to end |
-| RG-04 Supply chain | OSV-Scanner, govulncheck, lockfiles, committed executables, update tool, zizmor; cargo-deny with `--allow-exec` | provenance, SBOM publication |
+| RG-04 Supply chain | OSV-Scanner, govulncheck, lockfiles, committed executables, update tool, zizmor; cargo-deny with `--allow-exec`; Cosign with `--release-files` | provenance, SBOM publication |
 | RG-05 Application security | Gitleaks, Semgrep, Bandit, Find Security Bugs, configuration checks | injection context |
 | RG-06 Authentication and authorization | Semgrep rules | permission matrix, sessions, tenancy |
 | RG-07 API | contract presence, vacuum, oasdiff (breaking changes since the last tag), Semgrep, Schemathesis (read operations, with `--target` and `--fuzz-api`) | authorization |

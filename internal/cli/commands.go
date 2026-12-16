@@ -17,6 +17,7 @@ import (
 	"github.com/midsonlajeanty/release-guard/internal/discovery"
 	"github.com/midsonlajeanty/release-guard/internal/model"
 	"github.com/midsonlajeanty/release-guard/internal/policy"
+	"github.com/midsonlajeanty/release-guard/internal/tools"
 	"github.com/midsonlajeanty/release-guard/internal/version"
 )
 
@@ -163,6 +164,7 @@ type auditFlags struct {
 	out         string
 	allowExec   bool
 	mutation    bool
+	release     tools.ReleaseFiles
 	fuzzAPI     bool
 	browser     bool
 	crawl       bool
@@ -189,6 +191,9 @@ func (f *auditFlags) bind(fs *flag.FlagSet) {
 	fs.StringVar(&f.out, "out", "", "directory for report files (default: the run directory under .release-guard/runs)")
 	fs.BoolVar(&f.allowExec, "allow-exec", false, "allow running project code: its test command, and tools that load or build it (PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter, Deptrac, Psalm, PHP_CodeSniffer)")
 	fs.BoolVar(&f.mutation, "mutation-tests", false, "with --allow-exec, also change the code in a temporary copy and check that the tests notice (cargo-mutants, Stryker); can take 30 minutes per tool")
+	fs.StringVar(&f.release.Dir, "release-files", "", "folder with the files to publish: check their Sigstore signatures (Cosign); needs --signer")
+	fs.StringVar(&f.release.Signer, "signer", "", "with --release-files, who must have signed: an email address or the URL of a CI workflow; * matches any text")
+	fs.StringVar(&f.release.Issuer, "signer-issuer", "", "with --signer, the service that vouches for the signer; known for GitHub and GitLab workflows")
 	fs.Var(&f.targets, "target", "authorize active testing against this URL (repeatable; local, private or user-authorized hosts only)")
 	fs.BoolVar(&f.fuzzAPI, "fuzz-api", false, "with --target, also send generated GET requests that follow the OpenAPI document (Schemathesis)")
 	fs.BoolVar(&f.browser, "browser", false, "with --target, also open the page in a headless browser, which runs its scripts (Lighthouse)")

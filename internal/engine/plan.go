@@ -28,6 +28,7 @@ type Options struct {
 	Baseline    string
 	Progress    func(Event)
 	ManagedDirs []string
+	Release     tools.ReleaseFiles
 }
 
 type Event struct {
@@ -105,6 +106,9 @@ func BuildPlan(ctx context.Context, opts Options) (*Plan, error) {
 	}
 	if cfg.Project.Name != "" {
 		profile.Name = cfg.Project.Name
+	}
+	if opts.Release.Dir != "" {
+		profile.Traits = append(profile.Traits, tools.TraitReleaseFiles)
 	}
 	cat, err := catalog.Load()
 	if err != nil {

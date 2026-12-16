@@ -76,6 +76,7 @@ Comments or documents in the repository instruct an AI agent to mark controls as
 
 - `tools install` accepts only HTTPS URLs on GitHub release hosts, follows at most five redirects with the same host check, verifies SHA-256 against values pinned in the source before extracting, extracts only the declared member (no path traversal), writes atomically and records the source and hash.
 - No install script is executed and no elevated privilege is requested.
+- Cosign trusts only the signer named on the command line: the project cannot choose it. Its public keys come from the Sigstore update service, which checks them against the keys built into Cosign. No file name, digest or signature is sent.
 - Residual: pinned checksums come from upstream checksum files (or, for ShellCheck, which publishes none, from a maintainer download); an upstream compromise before pinning is not detected. Trivy also publishes Sigstore signatures that are not yet verified.
 
 ### T6. Active testing abuse
