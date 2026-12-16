@@ -2,7 +2,9 @@ package execx
 
 import (
 	"context"
+	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 	"strings"
 	"testing"
@@ -53,6 +55,23 @@ func TestRunTimeoutKillsProcessGroup(t *testing.T) {
 	}
 	if time.Since(start) > 10*time.Second {
 		t.Fatal("process group was not killed promptly")
+	}
+}
+
+func TestRunTimeoutLetsTheToolCleanUpButNotStay(t *testing.T) {
+	sh := shell(t)
+	marker := filepath.Join(t.TempDir(), "cleaned")
+	script := "trap 'echo done > \"$0\"' TERM; while :; do sleep 0.1; done"
+	start := time.Now()
+	res, err := Run(context.Background(), Command{Path: sh, Args: []string{"-c", script, marker}, Timeout: 300 * time.Millisecond})
+	if err != nil || !res.TimedOut {
+		t.Fatalf("timed out %v, error %v", res.TimedOut, err)
+	}
+	if _, err := os.Stat(marker); err != nil {
+		t.Error("the tool had no chance to clean up")
+	}
+	if time.Since(start) > 10*time.Second {
+		t.Error("a tool that ignores the first signal was not killed")
 	}
 }
 

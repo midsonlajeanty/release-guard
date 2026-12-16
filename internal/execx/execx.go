@@ -68,10 +68,13 @@ func Run(ctx context.Context, c Command) (Result, error) {
 	cmd.Stdout = stdout
 	cmd.Stderr = stderr
 	configureProcess(cmd)
-	cmd.WaitDelay = 5 * time.Second
+	cmd.WaitDelay = 3 * time.Second
 
 	start := time.Now()
 	err := cmd.Run()
+	if runCtx.Err() != nil {
+		killGroup(cmd)
+	}
 	res := Result{
 		Stdout:    stdout.buf.Bytes(),
 		Stderr:    stderr.buf.Bytes(),
