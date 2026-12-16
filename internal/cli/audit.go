@@ -38,6 +38,9 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 	if f.browser && len(f.targets) == 0 {
 		return engine.Options{}, usageErr("--browser needs --target with the URL of the page")
 	}
+	if f.crawl && len(f.targets) == 0 {
+		return engine.Options{}, usageErr("--crawl needs --target with the URL of the site")
+	}
 	if len(f.targets) > 0 {
 		for _, t := range f.targets {
 			if _, err := pentest.Validate(ctx, t, user.TargetAuthorized, nil); err != nil {
@@ -55,13 +58,16 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 			if f.browser {
 				fmt.Fprintln(a.Stderr, "Each target will also be opened in a headless browser that runs the scripts of the page. On https targets, these scripts can send any request to the target.")
 			}
+			if f.crawl {
+				fmt.Fprintf(a.Stderr, "The links of each target will also be followed, up to %d GET requests. A link that deletes or changes data will be followed too. Use a test environment.\n", pentest.CrawlMaxRequests)
+			}
 			fmt.Fprint(a.Stderr, "Type 'yes' to confirm: ")
 			line, _ := bufio.NewReader(a.Stdin).ReadString('\n')
 			if strings.TrimSpace(strings.ToLower(line)) != "yes" {
 				return engine.Options{}, usageErr("active testing not confirmed")
 			}
 		}
-		perms.ActiveTesting, perms.ActiveTargets, perms.FuzzAPI, perms.Browser = true, f.targets, f.fuzzAPI, f.browser
+		perms.ActiveTesting, perms.ActiveTargets, perms.FuzzAPI, perms.Browser, perms.Crawl = true, f.targets, f.fuzzAPI, f.browser, f.crawl
 	}
 	if f.all {
 		selection = nil

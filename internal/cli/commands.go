@@ -164,6 +164,7 @@ type auditFlags struct {
 	allowExec   bool
 	fuzzAPI     bool
 	browser     bool
+	crawl       bool
 	targets     multiFlag
 	yes         bool
 	concurrency int
@@ -189,6 +190,7 @@ func (f *auditFlags) bind(fs *flag.FlagSet) {
 	fs.Var(&f.targets, "target", "authorize active testing against this URL (repeatable; local, private or user-authorized hosts only)")
 	fs.BoolVar(&f.fuzzAPI, "fuzz-api", false, "with --target, also send generated GET requests that follow the OpenAPI document (Schemathesis)")
 	fs.BoolVar(&f.browser, "browser", false, "with --target, also open the page in a headless browser, which runs its scripts (Lighthouse)")
+	fs.BoolVar(&f.crawl, "crawl", false, "with --target, also follow the links of the site and check each answer, without attacks (OWASP ZAP)")
 	fs.BoolVar(&f.yes, "yes", false, "confirm active testing without an interactive prompt")
 	fs.IntVar(&f.concurrency, "concurrency", 4, "tools run in parallel")
 	fs.DurationVar(&f.timeout, "timeout", 0, "per-tool timeout override (for example 5m)")

@@ -172,7 +172,7 @@ audits:
     remediation: Configure security headers, cookie flags and a strict CORS policy at the edge.
     controls:
       - {id: RG-08.C1, title: "Passive HTTP security checks on authorized target", method: native, tools: [rg-http-probe], active: true}
-      - {id: RG-08.C2, title: "OWASP ZAP baseline scan on authorized target", method: manual, active: true}
+      - {id: RG-08.C2, title: "OWASP ZAP baseline scan on authorized target", method: tool, tools: [zap], active: true}
 
   - id: RG-09
     slug: functional
