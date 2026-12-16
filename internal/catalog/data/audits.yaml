@@ -36,6 +36,8 @@ audits:
       - {id: RG-01.C3, title: "Single points of failure in distributed design identified", method: agent, applies_when: [backend]}
       - {id: RG-01.C4, title: "Architecture documentation consistent with code", method: agent}
       - {id: RG-01.C5, title: "JavaScript and TypeScript import cycles detected (Biome)", method: tool, tools: [biome], applies_when: ["lang:JavaScript", "lang:TypeScript"]}
+      - {id: RG-01.C6, title: "Project's own Python import contracts hold (Import Linter)", method: tool, tools: [import-linter], applies_when: [import-contracts], exec_project: true}
+      - {id: RG-01.C7, title: "Project's own PHP layer rules hold (Deptrac)", method: tool, tools: [deptrac], applies_when: [layer-rules], exec_project: true}
 
   - id: RG-02
     slug: quality

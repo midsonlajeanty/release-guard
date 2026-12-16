@@ -13,11 +13,13 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Biome | external | tested | MIT OR Apache-2.0 | passive | none | 2.6.11 (`tools install`) | javascript-lint, typescript-lint |
 | cargo-deny | external | tested | MIT OR Apache-2.0 | executes-project-code | downloads the crates of Cargo.lock when network=metadata | 0.22.3 (`tools install`) | dependency-sources, dependency-bans |
 | Clippy | external | tested | MIT OR Apache-2.0 | executes-project-code | downloads the crates of Cargo.lock when network=metadata | - | rust-lint |
+| Deptrac (project version) | external | tested | MIT | executes-project-code | none | - | php-architecture |
 | ESLint (project version) | external | tested | MIT | executes-project-code | none | - | javascript-lint, typescript-lint |
 | Gitleaks | external | tested | MIT | passive | none | 8.30.1 (`tools install`) | secrets |
 | golangci-lint | external | tested | GPL-3.0 (invoked as a separate program, never linked or redistributed) | loads-project-config | none (GOTOOLCHAIN=local, GOFLAGS=-mod=readonly, GOPROXY=off when offline) | - | go-lint, go-sast |
 | govulncheck | external | tested | BSD-3-Clause | passive | requests entries for the module paths in use from vuln.go.dev, and missing modules from the Go proxy, when network=metadata; does not run offline | - | dependency-vulnerabilities, reachability |
 | Hadolint | external | tested | GPL-3.0 (invoked as a separate program, never linked or redistributed) | passive | none | 2.16.1 (`tools install`) | dockerfile-lint |
+| Import Linter | external | tested | BSD-2-Clause | executes-project-code | none | - | python-architecture |
 | jscpd | external | tested | MIT | passive | none | 5.4.3 (`tools install`) | duplication |
 | Knip | external | tested | ISC | executes-project-code | none | - | dead-code |
 | KubeLinter | external | tested | Apache-2.0 | passive | none | 0.8.3 (`tools install`) | kubernetes-lint, helm-lint |
@@ -56,10 +58,12 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **Biome**: Runs with Release Guard's own configuration: the project's biome.json cannot disable rules. Style and complexity rules are off.
 - **cargo-deny**: Requires --allow-exec: it calls cargo, and a .cargo/config.toml can name a program for cargo to run. Checks sources, wildcard versions and duplicates; vulnerabilities and licenses stay with OSV-Scanner.
 - **Clippy**: Requires --allow-exec: it compiles the project, which runs build scripts and procedural macros. Needs a committed Cargo.lock; builds outside the project.
+- **Deptrac (project version)**: Requires --allow-exec: it runs the Deptrac found in the project's vendor folder with the project's configuration, which can be a PHP file. Checks only the layers the project declares in deptrac.yaml or deptrac.php. The version shown is the version of PHP.
 - **ESLint (project version)**: Requires --allow-exec: it runs the ESLint found in the project's node_modules with the project's configuration and plugins, which are programs. The project's settings decide what is reported. The version shown is the version of Node.js.
 - **Gitleaks**: Runs with --redact: secret values never reach Release Guard evidence.
 - **golangci-lint**: Runs with --no-config and a fixed linter set: a repository .golangci.yml could otherwise load plugins.
 - **govulncheck**: Reports a vulnerability only when the code reaches the vulnerable function. Standard library results depend on the local Go version.
+- **Import Linter**: Requires --allow-exec: the project's configuration can name contract types, which are Python classes of the project. Checks only the contracts the project declares in setup.cfg, .importlinter or pyproject.toml. The root packages must be next to the configuration or in src.
 - **jscpd**: Reports exact copies of at least 20 lines and 150 tokens in source code, tests excluded. Files over 1 MB are skipped without notice. The project's .jscpd.json is ignored.
 - **Knip**: Requires --allow-exec: it loads the project's configuration files (Vite, webpack, ESLint and others), which run code. Uses the project's own Knip settings, so they can hide results. Needs the npm dependencies installed.
 - **KubeLinter**: Static checks on manifests and rendered Helm charts, never on a cluster. The project's .kube-linter.yaml is ignored. Findings have no line number.
@@ -93,7 +97,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 |---|---|---|---|---|
 | Schemathesis | API contract | planned | external install | Property-based API tests against an authorized environment. |
 | Lighthouse / axe-core / Pa11y | Accessibility, performance | planned | Node.js and a browser | Rendered-page checks for RG-14 and RG-15. |
-| Import Linter / Deptrac / ArchUnit | Architecture | planned | per ecosystem | Rule-based boundary checks for RG-01 when the project declares rules. |
+| ArchUnit | Architecture | evaluated | Java tests | Rules are unit tests of the project: RG-09.C1 runs them with its test suite. |
 | dependency-cruiser | Architecture | evaluated | external install | Skips TypeScript without a warning when the typescript package is not next to it. Biome finds import cycles. |
 | OWASP ZAP | DAST | planned | Docker or ZAP install | Baseline scan behind the RG-08 scope gate; active scan never by default. |
 | sqlmap | DAST | evaluated | external install | Only for explicitly authorized lab targets with --risk=1 --level=1; not integrated until isolation is proven. |

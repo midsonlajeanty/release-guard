@@ -291,8 +291,8 @@ func TestToolsThatRunProjectCodeNeedPermission(t *testing.T) {
 			t.Errorf("%s: status %s err %v", ad.Definition().ID, out.Status, err)
 		}
 	}
-	if refused != 5 {
-		t.Errorf("%d tools marked as running project code, want 5", refused)
+	if refused != 7 {
+		t.Errorf("%d tools marked as running project code, want 7", refused)
 	}
 	if _, err := os.Stat(marker); err == nil {
 		t.Fatal("project code ran without permission")
@@ -649,6 +649,56 @@ func TestOasdiffComparesWithTheLastRelease(t *testing.T) {
 	}
 	if hits.Load() != 0 {
 		t.Error("a remote reference was downloaded")
+	}
+}
+
+func TestImportLinterReportsBrokenContracts(t *testing.T) {
+	const contracts = "[importlinter]\nroot_package = shop\n[importlinter:contract:layers]\nname = Layers\ntype = layers\nlayers =\n    shop.web\n    shop.db\n" +
+		"[importlinter:contract:indirect]\nname = Web away from raw\ntype = forbidden\nsource_modules = shop.web\nforbidden_modules = shop.raw\n" +
+		"[importlinter:contract:cycles]\nname = No cycles\ntype = acyclic_siblings\nancestors = shop\n"
+	files := map[string]string{
+		"svc/.importlinter": contracts, "svc/pyproject.toml": "[project]\nname = \"shop\"\nversion = \"1\"\n",
+		"svc/src/shop/__init__.py": "", "svc/src/shop/raw.py": "", "svc/src/shop/db.py": "import shop.raw\nfrom shop import web\n", "svc/src/shop/web/__init__.py": "\nimport shop.db\n",
+	}
+	out := runTool(t, "import-linter", writeProject(t, files), model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 3 {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	for _, w := range []expectation{{"import-linter.Layers", "svc/src/shop/db.py", 2}, {"import-linter.Web away from raw", "svc/src/shop/web/__init__.py", 2}, {"import-linter.No cycles", "svc/.importlinter", 0}} {
+		if !found(out.Findings, w) {
+			t.Errorf("missing %+v in %+v", w, out.Findings)
+		}
+	}
+	files["svc/src/shop/broken.py"] = "def (\n"
+	if out := runTool(t, "import-linter", writeProject(t, files), model.NetworkOff); out.Status != model.ExecFailed || !strings.Contains(out.Reason, "yntax error") {
+		t.Errorf("broken file: status %s: %s", out.Status, out.Reason)
+	}
+}
+
+// The script replays a report recorded from Deptrac 4.7.3, which is only distributed through Composer.
+func TestDeptracReadsTheProjectReport(t *testing.T) {
+	const replay = `<?php
+$out = null;
+foreach ($argv as $a) { if (str_starts_with($a, '--output=')) { $out = substr($a, 9); } }
+$dir = str_replace('\\', '/', getcwd());
+echo "\nSyntax Error on File $dir/src/Bad.php\nSyntax error, unexpected '{', expecting T_STRING on line 1\n\n";
+file_put_contents($out, json_encode(['Report' => ['Violations' => 1, 'Skipped violations' => 1, 'Uncovered' => 0, 'Allowed' => 0, 'Warnings' => 0, 'Errors' => 0],
+  'files' => ["$dir/src/Order.php" => ['messages' => [
+    ['message' => 'App\\Order must not depend on App\\Db (Domain on Infra)', 'line' => 4, 'type' => 'error'],
+    ['message' => 'App\\Order should not depend on App\\Log (Domain on Infra)', 'line' => 5, 'type' => 'warning']], 'violations' => 1]]]));
+exit(1);
+`
+	files := map[string]string{"deptrac.yaml": "deptrac:\n  paths: [./src]\n", "composer.json": `{"name":"a/b"}`, "src/Order.php": "<?php\n", "src/Bad.php": "<?php class {\n"}
+	if out := runTool(t, "deptrac", writeProject(t, files), model.NetworkOff); out.Status != model.ExecFailed || !strings.Contains(out.Reason, "composer install") {
+		t.Errorf("without vendor: status %s: %s", out.Status, out.Reason)
+	}
+	files["vendor/bin/deptrac"], files["tests/fixtures/deptrac.yaml"] = replay, "deptrac: {}\n"
+	out := runTool(t, "deptrac", writeProject(t, files), model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 1 || !found(out.Findings, expectation{"deptrac.layer-violation", "src/Order.php", 4}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	if len(out.Unanalyzed) != 2 || !slices.ContainsFunc(out.Unanalyzed, func(u model.FileIssue) bool { return u.Path == "src/Bad.php" && u.Line == 1 }) {
+		t.Errorf("unanalyzed %+v", out.Unanalyzed)
 	}
 }
 

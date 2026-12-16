@@ -17,8 +17,8 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 |---|---|---|
 | Core engine (plan, worker pool, timeouts, cancellation, partial runs) | done | engine and CLI tests |
 | Project discovery | done | `discovery_test.go`, fixtures' expected discovery |
-| Audit registry (RG-01 to RG-20, 94 controls) | done | `catalog_test.go` |
-| Tool registry and adapters (33 external, 8 native, 1 active probe) | done | `external_test.go` and `unanalyzed_test.go` run the scanners for real; OSV-Scanner, its license mode and govulncheck through the networked benchmark |
+| Audit registry (RG-01 to RG-20, 96 controls) | done | `catalog_test.go` |
+| Tool registry and adapters (35 external, 8 native, 1 active probe) | done | `external_test.go` and `unanalyzed_test.go` run the scanners for real; OSV-Scanner, its license mode and govulncheck through the networked benchmark |
 | Files a scanner could not analyze: reported, control WARNING, gate condition | done | `unanalyzed_test.go` runs nineteen scanners on broken files; engine and policy tests |
 | Verified tool installation | done | `toolman_test.go`; manual install of actionlint, Hadolint, ShellCheck with checksum verification |
 | Policy engine and gate | done | `policy_test.go` |
@@ -34,7 +34,7 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 | MCP server (stdio, typed tools) | done | CLI test (initialize, tools/list, refusal of unknown tools and arguments, discover call) |
 | Active testing scope gate and passive probe | done | `pentest_test.go` with `httptest` (budget, methods, findings, no exfiltration) and scope table |
 | Test suite execution (`--allow-exec`) | done | `native_test.go` runs a failing Go test suite |
-| PHPStan, Clippy, cargo-deny, Knip and ESLint (`--allow-exec`) | done | `unanalyzed_test.go` runs them on small projects and checks they refuse to run without permission; the benchmark does not grant it |
+| PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter and Deptrac (`--allow-exec`) | done | `unanalyzed_test.go` runs them on small projects (Deptrac through a recorded report) and checks they refuse to run without permission; the benchmark does not grant it |
 | Offline vulnerability database (`tools update-db`) | done | benchmark offline run uses the cache for Go |
 
 ## Agent integrations
