@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/release-guard/internal/pentest"
 	"github.com/midsonlajeanty/release-guard/internal/tools"
 )
 
@@ -257,5 +258,14 @@ func TestDedupeKeepsDistinctProblemsOfOneTool(t *testing.T) {
 	})
 	if len(out) != 2 {
 		t.Fatalf("got %d findings, want read-only root and privileged kept apart, privileged confirmed by both tools", len(out))
+	}
+}
+
+func TestActiveToolsNeverRunTwice(t *testing.T) {
+	perms := model.Permissions{Network: model.NetworkMetadata}
+	for _, a := range []tools.Adapter{pentest.FuzzAdapter{}, pentest.PageAdapter{}, pentest.Adapter{}} {
+		if def := a.Definition(); usesNetwork(PlannedTool{Definition: def}, perms) {
+			t.Errorf("%s would be retried", def.ID)
+		}
 	}
 }

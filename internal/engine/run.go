@@ -303,9 +303,10 @@ func suppressionFiles(root string) []string {
 }
 
 // usesNetwork limits automatic retries to tools that reach the network, where
-// transient DNS or rate-limit failures are common under parallel load.
+// transient DNS or rate-limit failures are common under parallel load. Active tools
+// never run twice: the number of requests was announced to the user.
 func usesNetwork(t PlannedTool, perms model.Permissions) bool {
-	if perms.Network != model.NetworkMetadata {
+	if perms.Network != model.NetworkMetadata || t.Definition.Risk == tools.RiskActive {
 		return false
 	}
 	n := strings.ToLower(t.Definition.Network)
