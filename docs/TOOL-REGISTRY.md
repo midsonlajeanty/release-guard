@@ -23,6 +23,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | jscpd | external | tested | MIT | passive | none | 5.4.3 (`tools install`) | duplication |
 | Knip | external | tested | ISC | executes-project-code | none | - | dead-code |
 | KubeLinter | external | tested | Apache-2.0 | passive | none | 0.8.3 (`tools install`) | kubernetes-lint, helm-lint |
+| Lighthouse | external | tested | Apache-2.0 | active-network-testing | connects only to authorized targets | - | rendered-accessibility, page-performance |
 | Lizard | external | tested | MIT | passive | none | - | complexity |
 | lychee | external | tested | MIT OR Apache-2.0 | passive | none | 0.24.2 (`tools install`) | link-check |
 | Mago | external | tested | MIT OR Apache-2.0 | passive | none | 1.66.3 (`tools install`) | php-lint |
@@ -68,6 +69,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **jscpd**: Reports exact copies of at least 20 lines and 150 tokens in source code, tests excluded. Files over 1 MB are skipped without notice. The project's .jscpd.json is ignored.
 - **Knip**: Requires --allow-exec: it loads the project's configuration files (Vite, webpack, ESLint and others), which run code. Uses the project's own Knip settings, so they can hide results. Needs the npm dependencies installed.
 - **KubeLinter**: Static checks on manifests and rendered Helm charts, never on a cluster. The project's .kube-linter.yaml is ignored. Findings have no line number.
+- **Lighthouse**: Needs --target, --browser and an installed Chrome or Chromium (CHROME_PATH selects one). Opens each target in a headless browser, which runs the scripts of the page, and checks it with axe-core. All traffic of the browser goes through a local gate of Release Guard that only reaches the origin of the target: fonts, styles and APIs served elsewhere are blocked and reported. Checks one page per target, without login. Speed comes from one simulated mobile load.
 - **Lizard**: Cyclomatic complexity per function: above 20 is low severity, above 50 medium. Tolerates broken syntax without reporting it.
 - **lychee**: Checks links between files of the project and their anchors, always offline: web links are never requested. Links that start with / or leave the project are not judged. The project's lychee.toml and .lycheeignore are ignored.
 - **Mago**: Lint only, with Release Guard's own configuration and external extensions disabled: the project's mago.toml is ignored. Style rules are not reported.
@@ -97,7 +99,6 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 
 | Tool | Area | Status | Requires | Notes |
 |---|---|---|---|---|
-| Lighthouse / axe-core / Pa11y | Accessibility, performance | planned | Node.js and a browser | Rendered-page checks for RG-14 and RG-15. |
 | ArchUnit | Architecture | evaluated | Java tests | Rules are unit tests of the project: RG-09.C1 runs them with its test suite. |
 | dependency-cruiser | Architecture | evaluated | external install | Skips TypeScript without a warning when the typescript package is not next to it. Biome finds import cycles. |
 | OWASP ZAP | DAST | planned | Docker or ZAP install | Baseline scan behind the RG-08 scope gate; active scan never by default. |
@@ -109,7 +110,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | pip-audit | Dependencies (Python) | evaluated | external install | Duplicate of OSV-Scanner. |
 | cargo-audit | Dependencies (Rust) | evaluated | external install | Duplicate of OSV-Scanner, which reads the same RustSec advisories. |
 | Vale | Docs | planned | external install | Prose rules for RG-20; needs a style chosen by the project. |
-| Playwright | E2E, UI, a11y | planned | Node.js and browsers | Screenshots and axe-core runs for RG-12 and RG-14. |
+| Playwright | E2E, UI | planned | Node.js and browsers | Screenshots of several widths and journeys behind a login for RG-12 and RG-14. |
 | Checkov | IaC | evaluated | external install | Overlaps with Trivy config scanning. |
 | kube-bench | Kubernetes | planned | external install | kube-bench inspects a live node: active, out of default scope. |
 | Checkstyle | Lint (Java) | evaluated | external install | Style only; PMD covers likely bugs. |

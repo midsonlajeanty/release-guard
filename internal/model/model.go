@@ -368,6 +368,7 @@ type Permissions struct {
 	ActiveTesting bool     `json:"active_testing"`
 	ActiveTargets []string `json:"active_targets,omitempty"`
 	FuzzAPI       bool     `json:"fuzz_api,omitempty"`
+	Browser       bool     `json:"browser,omitempty"`
 }
 
 const (

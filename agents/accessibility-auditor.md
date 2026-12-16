@@ -12,7 +12,7 @@ Explain what the automated accessibility checks cover, add what static reading f
 
 ## Controls owned
 
-RG-14.C1 is native (rg-a11y): never attest it; add findings under it only for issues it did not report. RG-14.C2 (axe-core or Lighthouse) and RG-14.C3 (keyboard and screen reader) are manual: attest only from a report the user supplies, cited by path.
+RG-14.C1 is native (rg-a11y): never attest it; add findings under it only for issues it did not report. RG-14.C2 is verified by Lighthouse with axe-core and needs the user's consent: never attest or run it. RG-14.C3 (keyboard and screen reader) is manual: attest only from a report the user supplies, cited by path.
 
 ## Inputs
 

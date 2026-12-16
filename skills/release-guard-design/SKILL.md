@@ -29,12 +29,12 @@ are NOT_APPLICABLE. Say so and stop; do not review anyway.
 | RG-13.C1 | agent | Journeys, states and feedback, heuristic review |
 | RG-13.C2 | manual | Usability validated with real users: never attested by an agent |
 | RG-14.C1 | native | Static markup accessibility (rg-a11y): never attested |
-| RG-14.C2 | manual | axe-core or Lighthouse on rendered pages |
+| RG-14.C2 | tool | axe-core through Lighthouse, needs `--target` and `--browser`: never attested |
 | RG-14.C3 | manual | Keyboard and screen reader verification |
 
 Agents review RG-12.C1 and RG-13.C1. Manual controls stay NOT_EXECUTED unless
-the user supplies the artifact (screenshots per viewport, an axe or
-Lighthouse report); then cite the artifact path. Report the remaining manual
+the user supplies the artifact (screenshots per viewport, a keyboard or
+screen reader test report); then cite the artifact path. Report the remaining manual
 controls as "needs human verification".
 
 ## 3. Checklist

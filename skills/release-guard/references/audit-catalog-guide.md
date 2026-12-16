@@ -148,13 +148,15 @@ Agent: C1. Manual: C2 (real users; never attested by an agent).
 
 ## RG-14 accessibility
 
-Native: C1. Manual: C2 (axe-core or Lighthouse), C3 (keyboard and screen
+Native: C1. Tool: C2 lighthouse with axe-core (active, only with `--target`
+and `--browser`). Manual: C3 (keyboard and screen
 reader). No agent controls. Static review notes go in findings under
 RG-14.C1 only if they add to what rg-a11y reported.
 
 ## RG-15 performance
 
-Agent: C1. Manual: C2 (load test, active), C3 (Lighthouse).
+Agent: C1. Tool: C3 lighthouse (active, only with `--target` and
+`--browser`). Manual: C2 (load test, active).
 
 - **RG-15.C1** hotspots in code: N+1 and unbounded queries, missing
   pagination, synchronous I/O in request paths, large payloads, unbounded

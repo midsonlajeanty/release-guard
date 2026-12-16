@@ -21,6 +21,7 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 - oasdiff (breaking OpenAPI changes since the last release).
 - With `--allow-exec`, architecture rules declared by the project: Import Linter (Python) and Deptrac (PHP).
 - Schemathesis: contract fuzzing of read operations on an authorized target, with `--fuzz-api`.
+- Lighthouse with axe-core: accessibility and speed of a rendered page on an authorized target, with `--browser`.
 
 ## 0.5: depth where decisions need it
 
@@ -31,7 +32,7 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 ## 0.6: rendered and runtime checks
 
 - OWASP ZAP baseline for RG-08, under the same scope gate and request budget.
-- Playwright with axe-core for RG-14, Lighthouse for RG-15 on authorized URLs.
+- Playwright: pages behind a login and several screen widths for RG-12 and RG-14.
 - Schemathesis with credentials and write operations, on a test environment the operator declares disposable.
 - Coverage import (LCOV, Cobertura, Go cover profiles) for RG-10.
 
