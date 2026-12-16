@@ -46,8 +46,13 @@ func (importLinterAdapter) Run(ctx context.Context, rc RunContext) (Output, erro
 	for _, dir := range configDirs(rc.Profile, discovery.GroupImportRules) {
 		cwd := filepath.Join(rc.Root, filepath.FromSlash(dir))
 		// Reports wrap at the terminal width, which would cut the import lines.
-		env := map[string]string{"COLUMNS": "10000", "PYTHONPATH": filepath.Join(cwd, "src"), "PYTHONDONTWRITEBYTECODE": "1"}
-		out, err := run(ctx, rc, cwd, env, "--no-cache", "--no-logo")
+		env := map[string]string{"COLUMNS": "10000", "PYTHONDONTWRITEBYTECODE": "1"}
+		config := filepath.Join(rc.Root, filepath.FromSlash(configFile(rc.Profile, discovery.GroupImportRules, dir)))
+		out, err := run(ctx, rc, cwd, env, "--no-cache", "--no-logo", config)
+		// Packages are looked up in the working directory; pipx installs ignore PYTHONPATH.
+		if src := filepath.Join(cwd, "src"); err == nil && strings.Contains(string(out.Raw)+string(out.Stderr), "Could not find package") && insideRoot(rc.Root, src) {
+			out, err = run(ctx, rc, src, env, "--no-cache", "--no-logo", config)
+		}
 		if err != nil || out.Status != model.ExecOK {
 			return out, err
 		}
