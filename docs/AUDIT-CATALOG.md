@@ -417,3 +417,4 @@ README, installation, configuration, deployment, changelog, versioning, security
 | RG-20.C3 Operational runbooks and incident procedures reviewed | agent | - | - | - |
 | RG-20.C4 Markdown renders as intended (markdownlint) | tool | markdownlint | - | - |
 | RG-20.C5 Links between documents resolve (lychee) | tool | lychee | - | - |
+| RG-20.C6 Project's own writing rules hold (Vale) | tool | vale | prose-rules | - |

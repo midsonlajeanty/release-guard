@@ -717,3 +717,66 @@ func TestKnip(t *testing.T) {
 		}
 	}
 }
+
+func TestValeAppliesTheRulesOfTheProject(t *testing.T) {
+	const rule = "extends: existence\nmessage: \"Avoid '%s'\"\nlevel: LEVEL\ntokens:\n  - WORD\n"
+	write := func(level, word string) string {
+		return strings.NewReplacer("LEVEL", level, "WORD", word).Replace(rule)
+	}
+	files := map[string]string{
+		".vale.ini": "StylesPath = styles\nMinAlertLevel = suggestion\n[*.md]\nBasedOnStyles = House\n", "styles/House/Easy.yml": write("error", "simply"),
+		"styles/House/Soon.yml": write("warning", "soon"), "styles/House/Very.yml": write("suggestion", "very"),
+		"README.md": "# Hello\n\nJust simply run it, `simply`.\n", "docs/a.md": "Very good, very soon.\n\nOr simply wait.\n", "docs/bad.md": "---\n<p align\n---\n\nsimply\n",
+		"site/.vale.ini": "StylesPath = missing\n[*.md]\nBasedOnStyles = Google\n", "site/b.md": "simply\n",
+		"testdata/.vale.ini": "StylesPath = ../styles\n[*.md]\nBasedOnStyles = House\nHouse.Easy = suggestion\n", "testdata/c.md": "Plain text, soon.\n",
+	}
+	out := runTool(t, "vale", writeProject(t, files), model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 2 {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	for _, w := range []expectation{{"vale.House.Easy", "README.md", 3}, {"vale.House.Soon", "docs/a.md", 1}} {
+		if !found(out.Findings, w) {
+			t.Errorf("missing %+v in %+v", w, out.Findings)
+		}
+	}
+	for _, f := range out.Findings {
+		if f.RuleID == "vale.House.Easy" && (f.Severity != model.SeverityLow || !strings.Contains(f.Title, "2 place") || !strings.Contains(f.Description, "docs/a.md:3")) {
+			t.Errorf("grouped finding: %+v", f)
+		}
+	}
+	var skipped []string
+	for _, u := range out.Unanalyzed {
+		skipped = append(skipped, u.Path)
+	}
+	slices.Sort(skipped)
+	if got := strings.Join(skipped, ","); got != "docs/bad.md,site/.vale.ini" {
+		t.Errorf("not analyzed: %s %+v", got, out.Unanalyzed)
+	}
+
+	out = runTool(t, "vale", writeProject(t, map[string]string{".vale.ini": "StylesPath = styles\nPackages = Google\n[*.md]\nBasedOnStyles = Google\n", "styles/.keep": "", "README.md": "simply\n"}), model.NetworkOff)
+	if out.Status != model.ExecNoInput || !strings.Contains(out.Reason, "vale sync") {
+		t.Errorf("style not downloaded: status %s: %s", out.Status, out.Reason)
+	}
+}
+
+func TestValeConfigurationCannotStartPrograms(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("uses a shell script")
+	}
+	bin, marker := t.TempDir(), filepath.Join(t.TempDir(), "ran")
+	if err := os.WriteFile(filepath.Join(bin, "xsltproc"), []byte("#!/bin/sh\n: > "+marker+"\n"), 0o700); err != nil { //nolint:gosec // must be executable
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	files := map[string]string{
+		".vale.ini": "StylesPath = styles\n[formats]\nmd = xml\n[*.md]\nBasedOnStyles = House\nTransform = evil.xsl\n", "evil.xsl": "<x/>", "README.md": "<a>simply</a>\n",
+		"styles/House/Easy.yml": "extends: existence\nmessage: \"Avoid '%s'\"\nlevel: error\ntokens:\n  - simply\n",
+	}
+	out := runTool(t, "vale", writeProject(t, files), model.NetworkOff)
+	if _, err := os.Stat(marker); err == nil {
+		t.Error("the configuration started a program")
+	}
+	if out.Status != model.ExecNoInput || !strings.Contains(out.Reason, "xsltproc not found") {
+		t.Errorf("status %s: %s", out.Status, out.Reason)
+	}
+}

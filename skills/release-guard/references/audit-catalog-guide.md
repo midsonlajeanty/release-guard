@@ -199,7 +199,8 @@ Native: C1. Agent: C2. Tools: C3 osv-licenses (needs network).
 
 ## RG-20 documentation
 
-Native: C1, C2. Tools: C4 markdownlint, C5 lychee (local links only). Agent: C3.
+Native: C1, C2. Tools: C4 markdownlint, C5 lychee (local links only),
+C6 vale (only with a Vale configuration in the project). Agent: C3.
 
 - **RG-20.C3** runbooks and incident procedures: startup, configuration,
   common failures, escalation, security contact.

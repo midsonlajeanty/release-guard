@@ -44,6 +44,5 @@ func Planned() []PlannedTool {
 		{"k6 / Locust / JMeter", "Load testing", "planned", external, "Active: only against authorized targets with explicit load profiles."},
 		{"Checkov", "IaC", "evaluated", external, "Overlaps with Trivy config scanning."},
 		{"kube-bench", "Kubernetes", "planned", external, "kube-bench inspects a live node: active, out of default scope."},
-		{"Vale", "Docs", "planned", external, "Prose rules for RG-20; needs a style chosen by the project."},
 	}
 }

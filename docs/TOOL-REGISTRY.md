@@ -51,6 +51,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Squawk | external | tested | Apache-2.0 | passive | none | 2.75.0 (`tools install`) | sql-migration-safety |
 | Trivy (config scanning) | external | tested | Apache-2.0 | passive | downloads the misconfiguration check bundle when network=metadata | 0.77.0 (`tools install`) | iac-misconfiguration, dockerfile, kubernetes, terraform, helm |
 | vacuum | external | tested | MIT | passive | none (remote references and update checks disabled) | 0.43.0 (`tools install`) | openapi-lint |
+| Vale | external | tested | MIT | passive | none | 3.31.0 (`tools install`) | prose-lint |
 | Vulture | external | tested | MIT | passive | none | - | dead-code |
 | yamllint | external | tested | GPL-3.0-or-later | passive | none | - | yaml-validity |
 | OWASP ZAP | external | tested | Apache-2.0 | active-network-testing | connects only to authorized targets | - | crawl, passive-dast |
@@ -93,6 +94,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **Squawk**: PostgreSQL only. Reads plain SQL migrations, not the ones written in application code. Style and timeout rules are not reported.
 - **Trivy (config scanning)**: Only `trivy config` is used; dependency vulnerabilities come from OSV-Scanner to avoid duplicate findings.
 - **vacuum**: Never follows http references, and ignores the project's vacuum.conf.yaml. Local references are followed, including outside the project. Style remarks are grouped in one informational finding.
+- **Vale**: Checks the .md files with the writing rules the project chose in .vale.ini; Release Guard brings no rule of its own. Style packages are never downloaded: run vale sync before the audit when the project does not commit them. Runs without access to other programs, because the configuration can start converters. Suggestions are not reported. Configurations below testdata and fixtures are not used.
 - **Vulture**: Unreachable code is reported line by line. Names that look unused are grouped in one informational finding, since frameworks call code Vulture cannot see. The project's pyproject.toml settings are ignored.
 - **yamllint**: Reports syntax errors (YAML 1.1 parser) and duplicate keys only; style rules are off. Helm templates and lockfiles are left out. The project's .yamllint is ignored, "yamllint disable" comments are honored.
 - **OWASP ZAP**: Needs --target, --crawl, Java 17 and zap.sh on the PATH. Follows the links of the target and reads the answers with the passive rules of ZAP: no attack is sent, no form is filled in. Every request goes through a local gate of Release Guard that only reaches the origin of the target and stops after 300 requests. Pages behind a login and links built by scripts are not found. The version is not shown, because asking ZAP for it writes to the home directory.
@@ -111,7 +113,6 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Composer audit | Dependencies (PHP) | evaluated | Composer | Duplicate of OSV-Scanner. |
 | pip-audit | Dependencies (Python) | evaluated | external install | Duplicate of OSV-Scanner. |
 | cargo-audit | Dependencies (Rust) | evaluated | external install | Duplicate of OSV-Scanner, which reads the same RustSec advisories. |
-| Vale | Docs | planned | external install | Prose rules for RG-20; needs a style chosen by the project. |
 | Playwright | E2E, UI | planned | Node.js and browsers | Screenshots of several widths and journeys behind a login for RG-12 and RG-14. |
 | Checkov | IaC | evaluated | external install | Overlaps with Trivy config scanning. |
 | kube-bench | Kubernetes | planned | external install | kube-bench inspects a live node: active, out of default scope. |

@@ -175,6 +175,18 @@ var releases = []Release{
 		},
 	},
 	{
+		Tool: "vale", Version: "3.31.0", License: "MIT",
+		ChecksumSource: "checksums file published with the upstream release",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "errata-ai/vale/releases/download/v3.31.0/vale_3.31.0_Linux_64-bit.tar.gz", "78a1eb4c3ba135e90867cad31d4c3833aa14fb996a1ac1c8c15b1bdadf95c407", "tar.gz", "vale"},
+			"linux/arm64":   {gh + "errata-ai/vale/releases/download/v3.31.0/vale_3.31.0_Linux_arm64.tar.gz", "629043e627a97d05001d1a81bf5dde2b8aa338428d126b233c070273a4f61be0", "tar.gz", "vale"},
+			"darwin/amd64":  {gh + "errata-ai/vale/releases/download/v3.31.0/vale_3.31.0_macOS_64-bit.tar.gz", "a8bd4e7a1fd1c812d07b77f96c45939b9df1d2b5230ff8ec7bf9cbafe579593e", "tar.gz", "vale"},
+			"darwin/arm64":  {gh + "errata-ai/vale/releases/download/v3.31.0/vale_3.31.0_macOS_arm64.tar.gz", "4571cb8807e5fd5e008f1ac2c57ef390c699dd73936024328383952e8fc37e20", "tar.gz", "vale"},
+			"windows/amd64": {gh + "errata-ai/vale/releases/download/v3.31.0/vale_3.31.0_Windows_64-bit.zip", "414c2baf39a70fa38c326bc39bc9b34c5aa78aa2a0e1bb28750ea5ff0bbe4aba", "zip", "vale.exe"},
+			"windows/arm64": {gh + "errata-ai/vale/releases/download/v3.31.0/vale_3.31.0_Windows_arm64.zip", "521bcc94fd626ab885331c3a4ff5f2bcd219b2c5fa6b2ed7f782bdf6204f1277", "zip", "vale.exe"},
+		},
+	},
+	{
 		Tool: "oasdiff", Version: "1.45.0", License: "Apache-2.0",
 		ChecksumSource: "checksums.txt published with the upstream release",
 		Assets: map[string]Asset{

@@ -63,7 +63,7 @@ Notes:
 | RG-17 Reliability | Semgrep timeout rules | backups, retries |
 | RG-18 Observability | native signals | alerting |
 | RG-19 Compliance | license presence, dependency licenses | personal data |
-| RG-20 Documentation | native documentation checks, markdownlint, lychee | runbooks |
+| RG-20 Documentation | native documentation checks, markdownlint, lychee, Vale with the project's own rules | runbooks |
 
 The full list of controls and their methods is in [AUDIT-CATALOG.md](AUDIT-CATALOG.md).
 
