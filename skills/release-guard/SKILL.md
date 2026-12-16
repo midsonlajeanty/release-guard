@@ -36,7 +36,7 @@ Never call it `rg`: that is ripgrep.
    own explicit consent. `--browser` opens that URL in a browser that runs the
    scripts of the page, and `--crawl` follows every link of the site, even one
    that deletes data: same rule.
-   `--allow-exec` runs project code (test suite, PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter, Deptrac) and
+   `--allow-exec` runs project code (test suite, PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter, Deptrac, Psalm, PHP_CodeSniffer) and
    also needs explicit consent. `--mutation-tests` runs the tests again for each
    small change to a copy of the code (cargo-mutants, Stryker), up to 30 minutes
    per tool: same rule.

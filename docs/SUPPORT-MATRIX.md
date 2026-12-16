@@ -8,7 +8,7 @@ Status as of 2026-12-15. "Tested" means covered by an automated test that runs t
 |---|---|---|---|---|---|---|---|
 | Python (pip, Poetry, Pipenv, uv) | manifests, lockfiles, Flask, Django, FastAPI | OSV-Scanner (lockfile or pinned requirements) | Semgrep bundled rules + registry, Bandit, Ruff, Vulture, mypy | yes | `pytest -q` | `python-api` | Tested |
 | JavaScript / TypeScript (npm, pnpm, yarn, bun) | package.json, lockfiles, React, Next.js, Vue, Express, NestJS and others | OSV-Scanner, **lockfile required** | Semgrep bundled rules + registry, Biome, Knip and ESLint (`--allow-exec`) | yes | `npm test` or the detected manager | `typescript-express` | Partial: no dependency check without a lockfile |
-| PHP (Composer) | composer.json, composer.lock, Laravel, Symfony | OSV-Scanner, **composer.lock required** | Semgrep bundled rules + registry, Mago, PHPStan (`--allow-exec`) | yes | `vendor/bin/pest` or `phpunit` | `php-laravel` | Partial: no dependency check without a lockfile |
+| PHP (Composer) | composer.json, composer.lock, Laravel, Symfony | OSV-Scanner, **composer.lock required** | Semgrep bundled rules + registry, Mago; PHPStan and the project's own Psalm and PHP_CodeSniffer (`--allow-exec`) | yes | `vendor/bin/pest` or `phpunit` | `php-laravel` | Partial: no dependency check without a lockfile |
 | Go (modules) | go.mod, go.sum, Gin, Echo, Fiber, Chi | OSV-Scanner, govulncheck (reachability) | Semgrep bundled rules, golangci-lint (gosec, errcheck, staticcheck) | yes | `go test ./...` | `go-gin` | Tested |
 | Rust (Cargo) | Cargo.toml, Cargo.lock, Axum, Actix, Rocket | OSV-Scanner, **Cargo.lock required** | Semgrep bundled rules + registry, Clippy and cargo-deny (`--allow-exec`) | yes | `cargo test` | `rust-axum` | Partial: Clippy and cargo-deny need a lockfile |
 | Java / Kotlin (Maven, Gradle) | pom.xml, build.gradle, Spring Boot, Quarkus | OSV-Scanner (pom.xml, Gradle lockfiles) | Semgrep bundled rules + registry, PMD (Java), SpotBugs and Find Security Bugs (Java, compiled classes) | yes | `mvn -q test` or `./gradlew test` | `java-spring` | Partial: no Kotlin linter |
@@ -45,7 +45,7 @@ Notes:
 | Audit | Automated checks | Contextual review needed |
 |---|---|---|
 | RG-01 Architecture | Biome import cycles (JavaScript, TypeScript); with `--allow-exec`, the rules the project declares for Import Linter (Python) and Deptrac (PHP) | yes |
-| RG-02 Code quality | Ruff, Biome, golangci-lint, ShellCheck, Mago, Semgrep, Lizard, jscpd, Vulture, yamllint, mypy, PMD, SpotBugs; PHPStan, Clippy, Knip and ESLint with `--allow-exec` | naming |
+| RG-02 Code quality | Ruff, Biome, golangci-lint, ShellCheck, Mago, Semgrep, Lizard, jscpd, Vulture, yamllint, mypy, PMD, SpotBugs; PHPStan, Clippy, Knip, ESLint, Psalm and PHP_CodeSniffer with `--allow-exec` | naming |
 | RG-03 AI-generated code integrity | native heuristics | wiring end to end |
 | RG-04 Supply chain | OSV-Scanner, govulncheck, lockfiles, committed executables, update tool, zizmor; cargo-deny with `--allow-exec` | provenance, SBOM publication |
 | RG-05 Application security | Gitleaks, Semgrep, Bandit, Find Security Bugs, configuration checks | injection context |

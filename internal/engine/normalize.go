@@ -35,7 +35,7 @@ func activeControls(p *Plan) map[string]bool {
 	return active
 }
 
-var lowersInTests = map[string]bool{"semgrep": true, "golangci-lint": true, "bandit": true, "ruff": true, "biome": true, "lizard": true, "mago": true, "phpstan": true, "knip": true, "mypy": true, "pmd": true, "eslint": true, "spotbugs": true, "import-linter": true, "deptrac": true, "clippy": true, "yamllint": true, "markdownlint": true, "lychee": true}
+var lowersInTests = map[string]bool{"semgrep": true, "golangci-lint": true, "bandit": true, "ruff": true, "biome": true, "lizard": true, "mago": true, "phpstan": true, "psalm": true, "knip": true, "mypy": true, "pmd": true, "eslint": true, "spotbugs": true, "import-linter": true, "deptrac": true, "clippy": true, "yamllint": true, "markdownlint": true, "lychee": true}
 
 func normalize(p *Plan, results []toolResult) []model.Finding {
 	active := activeControls(p)
@@ -226,8 +226,14 @@ var topics = map[string]struct {
 	topic     string
 	fileLevel bool
 }{
-	"rg.config.docker-root":                                               {"docker-root", true},
-	"dockerfile.security.missing-user.missing-user":                       {"docker-root", true},
+	"psalm.UndefinedFunction":                       {"php-unknown-function", false},
+	"phpstan.function.notFound":                     {"php-unknown-function", false},
+	"psalm.UndefinedMethod":                         {"php-unknown-method", false},
+	"phpstan.method.notFound":                       {"php-unknown-method", false},
+	"psalm.UndefinedClass":                          {"php-unknown-class", false},
+	"phpstan.class.notFound":                        {"php-unknown-class", false},
+	"rg.config.docker-root":                         {"docker-root", true},
+	"dockerfile.security.missing-user.missing-user": {"docker-root", true},
 	"dockerfile.security.missing-user-entrypoint.missing-user-entrypoint": {"docker-root", true},
 	"trivy.DS-0002":                  {"docker-root", true},
 	"hadolint.DL3002":                {"docker-root", true},

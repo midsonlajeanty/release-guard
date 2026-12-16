@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"path"
 	"path/filepath"
 	"slices"
@@ -109,7 +110,7 @@ func (valeAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 				usable = false
 			}
 		}
-		combined.Findings = append(combined.Findings, valeFindings(dir, alerts)...)
+		combined.Findings = append(combined.Findings, ruleFindings("vale", dir, "RG-20.C6", "Writing rule", "Rewrite the text, or change the rule in the Vale configuration.", alerts)...)
 	}
 	if !ran {
 		combined.Status, combined.Reason = model.ExecNoInput, "no Markdown file below a Vale configuration"
@@ -120,18 +121,13 @@ func (valeAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	return combined, nil
 }
 
-// valeFindings makes one finding per rule: a style guide can match thousands of lines.
-func valeFindings(dir string, alerts map[string][]valeAlert) []RawFinding {
+// ruleFindings makes one finding per rule: a style guide can match thousands of lines.
+func ruleFindings(tool, dir, control, title, recommendation string, alerts map[string][]valeAlert) []RawFinding {
 	severities := map[string]model.Severity{"error": model.SeverityLow, "warning": model.SeverityInfo}
-	files := make([]string, 0, len(alerts))
-	for f := range alerts {
-		files = append(files, f)
-	}
-	slices.Sort(files)
 	var out []RawFinding
 	index := map[string]int{}
 	places := map[string][]string{}
-	for _, f := range files {
+	for _, f := range slices.Sorted(maps.Keys(alerts)) {
 		for _, a := range alerts[f] {
 			severity, reported := severities[a.Severity]
 			if !reported {
@@ -140,8 +136,8 @@ func valeFindings(dir string, alerts map[string][]valeAlert) []RawFinding {
 			if _, known := index[a.Check]; !known {
 				index[a.Check] = len(out)
 				out = append(out, RawFinding{
-					RuleID: "vale." + a.Check, Severity: severity, Confidence: model.ConfidenceMedium, Kind: model.KindDetected, Path: f, Line: a.Line,
-					ControlID: "RG-20.C6", Fingerprint: "vale:" + dir + ":" + a.Check, Recommendation: "Rewrite the text, or change the rule in the Vale configuration.",
+					RuleID: tool + "." + a.Check, Severity: severity, Confidence: model.ConfidenceMedium, Kind: model.KindDetected, Path: f, Line: a.Line,
+					ControlID: control, Fingerprint: tool + ":" + dir + ":" + a.Check, Recommendation: recommendation,
 				})
 			}
 			places[a.Check] = append(places[a.Check], fmt.Sprintf("%s:%d %s", f, a.Line, a.Message))
@@ -149,7 +145,7 @@ func valeFindings(dir string, alerts map[string][]valeAlert) []RawFinding {
 	}
 	for check, i := range index {
 		list := places[check]
-		out[i].Title = fmt.Sprintf("Writing rule %s not followed in %d place(s)", check, len(list))
+		out[i].Title = fmt.Sprintf("%s %s not followed in %d place(s)", title, check, len(list))
 		out[i].Description = strings.Join(list[:min(len(list), maxListedNames)], "; ")
 	}
 	return out

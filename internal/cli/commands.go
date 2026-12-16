@@ -187,7 +187,7 @@ func (f *auditFlags) bind(fs *flag.FlagSet) {
 	fs.StringVar(&f.format, "format", "terminal", "stdout format: terminal, json, md")
 	fs.StringVar(&f.reports, "report", "", "report files to write, comma separated (md,json,html,sarif,junit); default from config or md,json,html")
 	fs.StringVar(&f.out, "out", "", "directory for report files (default: the run directory under .release-guard/runs)")
-	fs.BoolVar(&f.allowExec, "allow-exec", false, "allow running project code: its test command, and tools that load or build it (PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter, Deptrac)")
+	fs.BoolVar(&f.allowExec, "allow-exec", false, "allow running project code: its test command, and tools that load or build it (PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter, Deptrac, Psalm, PHP_CodeSniffer)")
 	fs.BoolVar(&f.mutation, "mutation-tests", false, "with --allow-exec, also change the code in a temporary copy and check that the tests notice (cargo-mutants, Stryker); can take 30 minutes per tool")
 	fs.Var(&f.targets, "target", "authorize active testing against this URL (repeatable; local, private or user-authorized hosts only)")
 	fs.BoolVar(&f.fuzzAPI, "fuzz-api", false, "with --target, also send generated GET requests that follow the OpenAPI document (Schemathesis)")
