@@ -11,7 +11,7 @@ scope you examined.
 
 ## RG-01 architecture
 
-Tools: C5 biome (JavaScript and TypeScript import cycles). Agent: C1, C2, C3 (backend only), C4.
+Tools: C5 biome (JavaScript and TypeScript import cycles), and with `--allow-exec` the rules the project declares: C6 import-linter, C7 deptrac. Agent: C1, C2, C3 (backend only), C4.
 
 - **RG-01.C1** dependency graph and import cycles: map package or module
   imports; look for cycles and modules imported by nearly everything.

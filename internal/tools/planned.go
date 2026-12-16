@@ -40,7 +40,7 @@ func Planned() []PlannedTool {
 		{"Checkstyle", "Lint (Java)", "evaluated", external, "Style only; PMD covers likely bugs."},
 		{"Detekt", "Lint (Kotlin)", "evaluated", external, "Version 1.23.8 skips files with syntax errors without a warning, and without a build its likely-bug rules gave one finding in 623 files of okio and nowinandroid."},
 		{"dependency-cruiser", "Architecture", "evaluated", external, "Skips TypeScript without a warning when the typescript package is not next to it. Biome finds import cycles."},
-		{"Import Linter / Deptrac / ArchUnit", "Architecture", "planned", "per ecosystem", "Rule-based boundary checks for RG-01 when the project declares rules."},
+		{"ArchUnit", "Architecture", "evaluated", "Java tests", "Rules are unit tests of the project: RG-09.C1 runs them with its test suite."},
 		{"Stryker / PIT / cargo-mutants", "Mutation testing", "planned", "per ecosystem", "Executes project code: requires --allow-exec."},
 		{"Lighthouse / axe-core / Pa11y", "Accessibility, performance", "planned", "Node.js and a browser", "Rendered-page checks for RG-14 and RG-15."},
 		{"k6 / Locust / JMeter", "Load testing", "planned", external, "Active: only against authorized targets with explicit load profiles."},

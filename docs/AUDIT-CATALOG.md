@@ -34,6 +34,8 @@ Structure, modularity, coupling, layering and architectural debt, judged against
 | RG-01.C3 Single points of failure in distributed design identified | agent | - | backend | - |
 | RG-01.C4 Architecture documentation consistent with code | agent | - | - | - |
 | RG-01.C5 JavaScript and TypeScript import cycles detected (Biome) | tool | biome | lang:JavaScript, lang:TypeScript | - |
+| RG-01.C6 Project's own Python import contracts hold (Import Linter) | tool | import-linter | import-contracts | executes project code |
+| RG-01.C7 Project's own PHP layer rules hold (Deptrac) | tool | deptrac | layer-rules | executes project code |
 
 ## RG-02 Code Quality Audit (`quality`)
 

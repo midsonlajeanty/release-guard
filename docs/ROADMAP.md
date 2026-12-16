@@ -19,6 +19,7 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 - mypy (Python types), PMD (Java likely bugs) and, with `--allow-exec`, the project's own ESLint.
 - SpotBugs with Find Security Bugs (compiled Java classes).
 - oasdiff (breaking OpenAPI changes since the last release).
+- With `--allow-exec`, architecture rules declared by the project: Import Linter (Python) and Deptrac (PHP).
 
 ## 0.5: depth where decisions need it
 
@@ -35,7 +36,6 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 
 ## 0.7: architecture and incremental runs
 
-- Rule-based architecture checks for RG-01 when the project declares boundaries (Import Linter, Deptrac, ArchUnit).
 - Incremental mode: scan only files changed since the baseline revision where the tool supports it; cache tool results by input hash.
 - Resume an interrupted run.
 
