@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"path"
@@ -20,7 +21,7 @@ import (
 type supply struct{}
 
 func (supply) Definition() tools.Definition {
-	return define("rg-supply", "Release Guard supply chain hygiene", []string{"lockfiles", "pinning"}, tools.StatusTested, "")
+	return define("rg-supply", "Release Guard supply chain hygiene", []string{"lockfiles", "pinning", "update-tool"}, tools.StatusTested, "")
 }
 
 func (supply) Applicable(p model.ProjectProfile) (bool, string) {
@@ -77,7 +78,31 @@ func (supply) Run(ctx context.Context, rc tools.RunContext) (tools.Output, error
 			}
 		}
 	}
+	if rc.Profile.Has("dependencies") && !hasUpdateTool(rc.Root) {
+		out = append(out, tools.RawFinding{
+			RuleID: "rg.supply.no-update-tool", Title: "No Dependabot or Renovate configuration",
+			Description: "Nothing proposes the dependency updates that fix known vulnerabilities. A tool configured outside the repository is not visible here.",
+			Severity:    model.SeverityLow, Confidence: model.ConfidenceMedium, Kind: model.KindDetected, ControlID: "RG-04.C9", Fingerprint: "no-update-tool",
+			Recommendation: "Add .github/dependabot.yml or a Renovate configuration.", References: []model.Reference{{Standard: "OpenSSF Scorecard", ID: "Dependency-Update-Tool"}},
+		})
+	}
 	return finish("rg-supply", out, nil), nil
+}
+
+func hasUpdateTool(root string) bool {
+	names := []string{".github/dependabot.yml", ".github/dependabot.yaml", ".renovaterc", ".renovaterc.json", ".renovaterc.json5", ".pyup.yml"}
+	for _, dir := range []string{"", ".github/", ".gitlab/"} {
+		names = append(names, dir+"renovate.json", dir+"renovate.json5")
+	}
+	for _, name := range names {
+		if info, err := os.Stat(filepath.Join(root, filepath.FromSlash(name))); err == nil && info.Mode().IsRegular() {
+			return true
+		}
+	}
+	var manifest struct {
+		Renovate json.RawMessage `json:"renovate"`
+	}
+	return json.Unmarshal(readText(filepath.Join(root, "package.json")), &manifest) == nil && len(manifest.Renovate) > 0
 }
 
 func displayPath(p string) string {

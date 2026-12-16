@@ -24,11 +24,12 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 - Lighthouse with axe-core: accessibility and speed of a rendered page on an authorized target, with `--browser`.
 - OWASP ZAP: passive checks of the pages linked from an authorized target, with `--crawl`.
 - Vale: the writing rules the project declares in `.vale.ini`.
+- Native checks: compiled files committed to git, and a missing Dependabot or Renovate configuration.
 
 ## 0.5: depth where decisions need it
 
 - Dependency checks without lockfiles: resolve manifests for npm, Composer and Cargo (or require and generate a lockfile in a sandbox).
-- OpenSSF Scorecard (opt-in, token).
+- OpenSSF Scorecard for the hosting account: branch protection, reviews, signed releases (opt-in, token).
 - Real-project benchmark: run on a corpus of open-source projects, triage, publish precision per rule.
 
 ## 0.6: rendered and runtime checks

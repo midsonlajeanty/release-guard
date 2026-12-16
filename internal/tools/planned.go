@@ -26,7 +26,7 @@ func Planned() []PlannedTool {
 		{"detect-secrets", "Secrets", "evaluated", external, "Duplicate of Gitleaks; baseline workflow may be offered later."},
 		{"Grype", "Dependencies", "evaluated", external, "Duplicate of OSV-Scanner for source scanning; useful for container images."},
 		{"Syft", "SBOM", "evaluated", external, "SBOM is generated through OSV-Scanner (`release-guard sbom`); Syft for images later."},
-		{"OpenSSF Scorecard", "Supply chain", "planned", "GitHub token", "Repository posture; needs network and a token, opt-in only."},
+		{"OpenSSF Scorecard", "Supply chain", "planned", "GitHub token", "Only the checks of the hosting account are missing (branch protection, reviews, signed releases); they need network and a token, opt-in only. Local mode is not used: one invalid Dockerfile or outside link stops it, and it reports no vulnerability when it is offline."},
 		{"OWASP Dependency-Check", "Dependencies", "evaluated", "NVD API key recommended", "Slow database bootstrap; OSV covers the same need."},
 		{"pip-audit", "Dependencies (Python)", "evaluated", external, "Duplicate of OSV-Scanner."},
 		{"npm audit", "Dependencies (JS)", "evaluated", "npm", "Sends the dependency tree to the npm registry; duplicate of OSV-Scanner."},

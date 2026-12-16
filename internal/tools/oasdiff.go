@@ -182,6 +182,25 @@ func gitOutput(ctx context.Context, git, root string, args ...string) ([]byte, e
 	return res.Stdout, nil
 }
 
+// TrackedFiles lists the regular files git tracks below root. fsmonitor is off because the configuration of a repository can make it a program.
+func TrackedFiles(ctx context.Context, root string) ([]string, error) {
+	git, ok := execx.LookPath("git")
+	if !ok {
+		return nil, errors.New("git is not installed")
+	}
+	raw, err := gitOutput(ctx, git, root, "-c", "core.fsmonitor=false", "ls-files", "--stage", "-z")
+	if err != nil {
+		return nil, errors.New("not a git repository, or git cannot read it")
+	}
+	var files []string
+	for _, entry := range strings.Split(string(raw), "\x00") {
+		if meta, rel, ok := strings.Cut(entry, "\t"); ok && strings.HasPrefix(meta, "100") {
+			files = append(files, rel)
+		}
+	}
+	return files, nil
+}
+
 // CopySpec copies a document of the project for a tool that would otherwise download its remote references, and counts those references.
 func CopySpec(root, spec, dst string) (int, error) {
 	return copySpec(projectFile(root), spec, dst)

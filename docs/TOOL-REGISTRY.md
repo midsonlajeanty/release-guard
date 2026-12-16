@@ -35,12 +35,13 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | PHPStan | external | tested | MIT | executes-project-code | none | - | php-types |
 | PMD | external | tested | BSD-4-Clause AND Apache-2.0 | passive | none | - | java-lint |
 | Release Guard static markup accessibility | native | tested | Apache-2.0 | passive | none | - | img-alt, html-lang, positive-tabindex, click-handlers |
+| Release Guard committed executables | native | tested | Apache-2.0 | passive | none | - | committed-binaries |
 | Release Guard configuration checks | native | tested | Apache-2.0 | passive | none | - | env-files, container-defaults |
 | Release Guard documentation checks | native | tested | Apache-2.0 | passive | none | - | readme, license, security-policy, changelog, env-vars, api-contract |
 | Release Guard passive HTTP probe | native | tested | Apache-2.0 | active-network-testing | connects only to authorized targets | - | security-headers, cookie-flags, cors, exposed-files |
 | Release Guard integrity heuristics | native | tested | Apache-2.0 | passive | none | - | stubs, placeholders, swallowed-errors, assertion-free-tests, fake-auth |
 | Release Guard observability signals | native | tested | Apache-2.0 | passive | none | - | health-checks, structured-logging, metrics, secrets-in-logs |
-| Release Guard supply chain hygiene | native | tested | Apache-2.0 | passive | none | - | lockfiles, pinning |
+| Release Guard supply chain hygiene | native | tested | Apache-2.0 | passive | none | - | lockfiles, pinning, update-tool |
 | Project test suite execution | native | tested | Apache-2.0 | executes-project-code | none | - | test-execution |
 | Release Guard test inventory | native | tested | Apache-2.0 | passive | none | - | test-presence |
 | Ruff | external | tested | MIT | passive | none | - | python-lint |
@@ -82,6 +83,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **PHPStan**: Requires --allow-exec: it loads the project's vendor/autoload.php, which runs code. Level 1 with Release Guard's own configuration, without magic methods and properties, which frameworks such as Laravel rely on, nor Blade templates; needs the Composer dependencies installed.
 - **PMD**: Runs 26 Java rules that point to likely bugs, chosen by Release Guard; style rules and the project's own rulesets are not used. Reads source code only, without the project's libraries. NOPMD comments and @SuppressWarnings are honored.
 - **Release Guard static markup accessibility**: Static template checks only; rendered-page tools (axe-core, Lighthouse) and manual checks cover the rest of WCAG.
+- **Release Guard committed executables**: Reads the first bytes of the files git tracks: programs, libraries, Java and WebAssembly classes. Build wrappers of Gradle and Maven, testdata and fixtures are left out. Needs git.
 - **Release Guard passive HTTP probe**: GET, HEAD and OPTIONS only; request budget, rate limit and destination pinning enforced by the engine.
 - **Release Guard integrity heuristics**: Heuristic signals of incomplete or simulated implementations. Never asserts authorship.
 - **Release Guard observability signals**: Presence signals only; alerting and incident handling need review.
@@ -131,4 +133,4 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Syft | SBOM | evaluated | external install | SBOM is generated through OSV-Scanner (`release-guard sbom`); Syft for images later. |
 | TruffleHog | Secrets | evaluated | external install | Verification mode contacts third-party APIs; only with --no-verification under privacy-first policy. Gitleaks is the default. |
 | detect-secrets | Secrets | evaluated | external install | Duplicate of Gitleaks; baseline workflow may be offered later. |
-| OpenSSF Scorecard | Supply chain | planned | GitHub token | Repository posture; needs network and a token, opt-in only. |
+| OpenSSF Scorecard | Supply chain | planned | GitHub token | Only the checks of the hosting account are missing (branch protection, reviews, signed releases); they need network and a token, opt-in only. Local mode is not used: one invalid Dockerfile or outside link stops it, and it reports no vulnerability when it is offline. |

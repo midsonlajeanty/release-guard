@@ -2,6 +2,7 @@ package discovery
 
 import (
 	"path"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -71,4 +72,9 @@ func InIgnoredDir(rel string) bool {
 		}
 	}
 	return false
+}
+
+// InTestData tells whether a path is below a directory that holds samples on purpose.
+func InTestData(rel string) bool {
+	return slices.ContainsFunc(strings.Split(rel, "/"), func(name string) bool { return name == "testdata" || name == "fixtures" })
 }

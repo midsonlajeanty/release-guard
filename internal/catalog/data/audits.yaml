@@ -104,6 +104,8 @@ audits:
       - {id: RG-04.C5, title: "Licenses, provenance and abandoned packages reviewed", method: agent, applies_when: [dependencies]}
       - {id: RG-04.C6, title: "Vulnerable Go functions reached by the code (govulncheck)", method: tool, tools: [govulncheck], applies_when: ["lang:Go"]}
       - {id: RG-04.C7, title: "Rust crate sources and versions restricted (cargo-deny)", method: tool, tools: [cargo-deny], applies_when: ["lang:Rust"], exec_project: true}
+      - {id: RG-04.C8, title: "No compiled file committed", method: native, tools: [rg-binaries]}
+      - {id: RG-04.C9, title: "Dependency update tool configured", method: native, tools: [rg-supply], applies_when: [dependencies]}
 
   - id: RG-05
     slug: security

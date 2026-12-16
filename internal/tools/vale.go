@@ -52,9 +52,7 @@ type valeError struct {
 
 func (valeAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	combined := Output{Status: model.ExecOK}
-	dirs := slices.DeleteFunc(configDirs(rc.Profile, discovery.GroupProseRules), func(dir string) bool {
-		return slices.ContainsFunc(strings.Split(dir, "/"), func(name string) bool { return name == "testdata" || name == "fixtures" })
-	})
+	dirs := slices.DeleteFunc(configDirs(rc.Profile, discovery.GroupProseRules), discovery.InTestData)
 	// The deepest configuration owns a file.
 	slices.SortStableFunc(dirs, func(a, b string) int { return len(b) - len(a) })
 	owned := map[string][]string{}
