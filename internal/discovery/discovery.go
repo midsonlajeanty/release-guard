@@ -43,6 +43,7 @@ const (
 	GroupImportRules = "import-contracts"
 	GroupLayerRules  = "layer-rules"
 	GroupProseRules  = "prose-rules"
+	GroupStryker     = "stryker-config"
 )
 
 type Options struct {
@@ -235,6 +236,9 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 	case name == "deptrac.yaml" || name == "deptrac.php":
 		d.files[GroupLayerRules] = append(d.files[GroupLayerRules], rel)
 		d.traits[GroupLayerRules] = true
+	case strykerConfig.MatchString(name):
+		d.files[GroupStryker] = append(d.files[GroupStryker], rel)
+		d.traits[GroupStryker] = true
 	case name == ".vale.ini" || name == "_vale.ini" || name == "vale.ini":
 		d.files[GroupProseRules] = append(d.files[GroupProseRules], rel)
 		d.traits[GroupProseRules] = true
@@ -274,6 +278,7 @@ const postgresClient = "PostgreSQL client"
 
 var (
 	postgresHint    = regexp.MustCompile(`(?im)(image:\s*["']?[\w./-]*(postgres|postgis|timescaledb)|provider\s*=\s*"postgres|DB_CONNECTION\s*=\s*"?pgsql|postgres(ql)?(\+\w+)?://)`)
+	strykerConfig   = regexp.MustCompile(`^\.?stryker\.conf(ig)?\.(json|[cm]?js)$`)
 	importContracts = regexp.MustCompile(`(?m)^\s*\[(tool\.)?importlinter\]`)
 	flywayMigration = regexp.MustCompile(`^[VU]\d[\w.]*__.+\.sql$`)
 )

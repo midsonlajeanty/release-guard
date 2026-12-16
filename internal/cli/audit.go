@@ -28,9 +28,12 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 	if err != nil {
 		return engine.Options{}, err
 	}
-	perms := model.Permissions{Network: model.NetworkMetadata, ExecProject: f.allowExec}
+	perms := model.Permissions{Network: model.NetworkMetadata, ExecProject: f.allowExec, MutationTests: f.mutation}
 	if user.Network == model.NetworkOff || g.offline {
 		perms.Network = model.NetworkOff
+	}
+	if f.mutation && !f.allowExec {
+		return engine.Options{}, usageErr("--mutation-tests needs --allow-exec: it runs the tests of the project many times")
 	}
 	if f.fuzzAPI && len(f.targets) == 0 {
 		return engine.Options{}, usageErr("--fuzz-api needs --target with the base URL of the API")

@@ -171,7 +171,11 @@ func Markdown(w io.Writer, run *model.AuditRun) error {
 	}
 	pf("\n## Scope and permissions\n\n")
 	pf("- Network: `%s` (metadata allows rule and vulnerability database downloads and package coordinates lookups; source code is never sent)\n", run.Permissions.Network)
-	pf("- Project code execution: %v\n- Active testing: %v", run.Permissions.ExecProject, run.Permissions.ActiveTesting)
+	pf("- Project code execution: %v", run.Permissions.ExecProject)
+	if run.Permissions.MutationTests {
+		pf(", with mutation tests")
+	}
+	pf("\n- Active testing: %v", run.Permissions.ActiveTesting)
 	if run.Permissions.Browser {
 		pf(", with a browser")
 	}

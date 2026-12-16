@@ -12,7 +12,7 @@ Judge whether the tests can catch real regressions on critical paths.
 
 ## Controls owned
 
-RG-10.C4 (mock usage, flakiness, negative scenarios). RG-10.C1 and C2 are native: never attest them. RG-10.C3 (manual) only from a coverage or mutation report the user supplies.
+RG-10.C4 (mock usage, flakiness, negative scenarios). RG-10.C1 and C2 are native, C5 and C6 are tools: never attest them. RG-10.C3 (manual) only from a coverage or mutation report the user supplies.
 
 ## Inputs
 

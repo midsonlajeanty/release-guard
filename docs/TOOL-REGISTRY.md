@@ -12,6 +12,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Bandit | external | tested | Apache-2.0 | passive | none | - | python-sast |
 | Biome | external | tested | MIT OR Apache-2.0 | passive | none | 2.6.11 (`tools install`) | javascript-lint, typescript-lint |
 | cargo-deny | external | tested | MIT OR Apache-2.0 | executes-project-code | downloads the crates of Cargo.lock when network=metadata | 0.22.3 (`tools install`) | dependency-sources, dependency-bans |
+| cargo-mutants | external | tested | MIT | executes-project-code | downloads the crates of Cargo.lock when network=metadata | 27.1.0 (`tools install`) | mutation-testing |
 | Clippy | external | tested | MIT OR Apache-2.0 | executes-project-code | downloads the crates of Cargo.lock when network=metadata | - | rust-lint |
 | Deptrac (project version) | external | tested | MIT | executes-project-code | none | - | php-architecture |
 | ESLint (project version) | external | tested | MIT | executes-project-code | none | - | javascript-lint, typescript-lint |
@@ -50,6 +51,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | ShellCheck | external | tested | GPL-3.0 (invoked as a separate program, never linked or redistributed) | passive | none | 0.11.0 (`tools install`) | shell-lint |
 | SpotBugs + Find Security Bugs | external | tested | LGPL-2.1 AND LGPL-3.0 | passive | none | - | java-bugs, sast |
 | Squawk | external | tested | Apache-2.0 | passive | none | 2.75.0 (`tools install`) | sql-migration-safety |
+| StrykerJS (project version) | external | tested | Apache-2.0 | executes-project-code | none | - | mutation-testing |
 | Trivy (config scanning) | external | tested | Apache-2.0 | passive | downloads the misconfiguration check bundle when network=metadata | 0.77.0 (`tools install`) | iac-misconfiguration, dockerfile, kubernetes, terraform, helm |
 | vacuum | external | tested | MIT | passive | none (remote references and update checks disabled) | 0.43.0 (`tools install`) | openapi-lint |
 | Vale | external | tested | MIT | passive | none | 3.31.0 (`tools install`) | prose-lint |
@@ -62,6 +64,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 
 - **Biome**: Runs with Release Guard's own configuration: the project's biome.json cannot disable rules. Style and complexity rules are off.
 - **cargo-deny**: Requires --allow-exec: it calls cargo, and a .cargo/config.toml can name a program for cargo to run. Checks sources, wildcard versions and duplicates; vulnerabilities and licenses stay with OSV-Scanner.
+- **cargo-mutants**: Requires --allow-exec and --mutation-tests: it builds the project and runs its tests once per change. Works on a copy in a temporary directory. Tests about 30 changes per workspace, spread over the code; the project's .cargo/mutants.toml applies. Needs a committed Cargo.lock and tests that pass without git history.
 - **Clippy**: Requires --allow-exec: it compiles the project, which runs build scripts and procedural macros. Needs a committed Cargo.lock; builds outside the project.
 - **Deptrac (project version)**: Requires --allow-exec: it runs the Deptrac found in the project's vendor folder with the project's configuration, which can be a PHP file. Checks only the layers the project declares in deptrac.yaml or deptrac.php. The version shown is the version of PHP.
 - **ESLint (project version)**: Requires --allow-exec: it runs the ESLint found in the project's node_modules with the project's configuration and plugins, which are programs. The project's settings decide what is reported. The version shown is the version of Node.js.
@@ -94,6 +97,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **Semgrep Community Edition**: Release Guard ships its own Apache-2.0 rules; registry rules are fetched, never redistributed.
 - **SpotBugs + Find Security Bugs**: Reads the classes of the last Maven or Gradle build and never builds the project: without classes the controls are not executed, and sources changed since the build are listed as not analyzed. Reports correctness, concurrency and security bugs in Java main code. The project's libraries are not read. @SuppressFBWarnings is honored.
 - **Squawk**: PostgreSQL only. Reads plain SQL migrations, not the ones written in application code. Style and timeout rules are not reported.
+- **StrykerJS (project version)**: Requires --allow-exec and --mutation-tests: it runs the Stryker found in the project's node_modules, with the project's configuration, which is a program. Release Guard keeps the report local, whatever the project configures: the dashboard reporter would send the source code to a service. The sources are never changed in place. There is no sample: the project chooses the files with mutate, and a large project can exceed the time limit (--timeout). On Windows, needs the right to create symbolic links. The version shown is the version of Node.js.
 - **Trivy (config scanning)**: Only `trivy config` is used; dependency vulnerabilities come from OSV-Scanner to avoid duplicate findings.
 - **vacuum**: Never follows http references, and ignores the project's vacuum.conf.yaml. Local references are followed, including outside the project. Style remarks are grouped in one informational finding.
 - **Vale**: Checks the .md files with the writing rules the project chose in .vale.ini; Release Guard brings no rule of its own. Style packages are never downloaded: run vale sync before the audit when the project does not commit them. Runs without access to other programs, because the configuration can start converters. Suggestions are not reported. Configurations below testdata and fixtures are not used.
@@ -123,7 +127,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Psalm / PHP_CodeSniffer | Lint (PHP) | planned | Composer dependencies | Psalm overlaps with PHPStan and can load project plugins: requires --allow-exec. |
 | Pylint / Pyright | Lint (Python) | evaluated | external install | Pylint overlaps with Ruff, Pyright with mypy. |
 | k6 / Locust / JMeter | Load testing | planned | external install | Active: only against authorized targets with explicit load profiles. |
-| Stryker / PIT / cargo-mutants | Mutation testing | planned | per ecosystem | Executes project code: requires --allow-exec. |
+| PIT | Mutation testing (Java) | planned | Maven or Gradle | A build plugin: it needs a full build of the project, so --allow-exec and --mutation-tests. |
 | Cosign | Provenance | planned | external install | Verify signatures of release artifacts and images. |
 | SonarQube | Quality | evaluated | server | Requires a running server; out of scope for the local-first core. |
 | CodeQL | SAST | not planned | license or account | CodeQL CLI terms restrict use on private code without GitHub Code Security; Semgrep covers the open-source path. |

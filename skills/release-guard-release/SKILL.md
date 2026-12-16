@@ -28,6 +28,7 @@ release-guard gate --format json
   `release-guard tools install <tool>`; never install with sudo.
 - `--allow-exec` runs project code (test suite for RG-09.C1, PHPStan, Clippy,
   cargo-deny, Knip, ESLint, Import Linter, Deptrac): only with the user's explicit consent.
+  `--mutation-tests` adds cargo-mutants and Stryker, which take long: same rule.
 - Use `--gate` (and `--strict` if the user wants conditions to fail) when the
   exit code matters, for example in CI.
 

@@ -206,6 +206,8 @@ audits:
       - {id: RG-10.C2, title: "Assertion quality", method: native, tools: [rg-integrity], applies_when: [tests]}
       - {id: RG-10.C3, title: "Coverage of critical branches and mutation score", method: manual, applies_when: [tests]}
       - {id: RG-10.C4, title: "Mock usage, flakiness and negative scenarios reviewed", method: agent, applies_when: [tests]}
+      - {id: RG-10.C5, title: "Rust tests notice changes to the code, on a sample (cargo-mutants)", method: tool, tools: [cargo-mutants], applies_when: ["lang:Rust"], exec_project: true}
+      - {id: RG-10.C6, title: "JavaScript tests notice changes to the code (Stryker)", method: tool, tools: [stryker], applies_when: [stryker-config], exec_project: true}
 
   - id: RG-11
     slug: database

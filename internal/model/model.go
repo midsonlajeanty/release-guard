@@ -365,6 +365,7 @@ type AuditRun struct {
 type Permissions struct {
 	Network       string   `json:"network"`
 	ExecProject   bool     `json:"exec_project"`
+	MutationTests bool     `json:"mutation_tests,omitempty"`
 	ActiveTesting bool     `json:"active_testing"`
 	ActiveTargets []string `json:"active_targets,omitempty"`
 	FuzzAPI       bool     `json:"fuzz_api,omitempty"`
