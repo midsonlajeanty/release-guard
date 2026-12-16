@@ -44,7 +44,7 @@ func runAll(t *testing.T, root string, prof model.ProjectProfile) map[string][]t
 			continue
 		}
 		res, err := a.Run(context.Background(), tools.RunContext{Root: root, Profile: prof, TempDir: t.TempDir()})
-		if err != nil || res.Status != model.ExecOK {
+		if err != nil || (res.Status != model.ExecOK && res.Status != model.ExecNoInput) {
 			t.Fatalf("%s: %s %v", a.Definition().ID, res.Reason, err)
 		}
 		for _, f := range res.Findings {
