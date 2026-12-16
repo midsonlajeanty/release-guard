@@ -599,6 +599,59 @@ func TestSpotBugsReadsTheLastBuild(t *testing.T) {
 	}
 }
 
+func TestOasdiffComparesWithTheLastRelease(t *testing.T) {
+	var hits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { hits.Add(1); _, _ = w.Write([]byte("type: string\n")) }))
+	defer server.Close()
+	const second = "  /admins:\n    get: {responses: {'200': {description: ok, content: {application/json: {schema: {$ref: 'schemas/user.yaml'}}}}}}\n"
+	doc := func(required, ref string) string {
+		return "openapi: 3.0.3\ninfo: {title: t, version: '1'}\npaths:\n  /users:\n    get:\n      parameters:\n        - {name: page, in: query, required: " + required + ", schema: {type: integer}}\n" +
+			"      responses:\n        '200':\n          description: ok\n          content: {application/json: {schema: {$ref: '" + ref + "'}}}\n"
+	}
+	root := writeProject(t, map[string]string{
+		"api/openapi.yaml": doc("false", "schemas/user.yaml") + second, "api/schemas/user.yaml": "type: object\nproperties:\n  id: {type: integer}\n",
+		"remote/openapi.yaml": doc("false", server.URL+"/user.yaml#/components/schemas/User"), "outside/openapi.yaml": doc("false", "#/x"), "old/swagger.yaml": "swagger: '2.0'\ninfo: {title: t, version: '1'}\npaths: {}\n",
+	})
+	git := func(args ...string) {
+		t.Helper()
+		if msg, err := exec.Command("git", append([]string{"-C", root, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", "-c", "core.hooksPath=" + os.DevNull}, args...)...).CombinedOutput(); err != nil { //nolint:gosec // fixed arguments
+			t.Fatalf("git %v: %v: %s", args, err, msg)
+		}
+	}
+	write := func(rel, content string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(root, rel), []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	git("init", "-q")
+	git("add", "-A")
+	git("commit", "-qm", "one")
+	if out := runTool(t, "oasdiff", root, model.NetworkOff); out.Status != model.ExecNoInput {
+		t.Fatalf("without a release: status %s: %s", out.Status, out.Reason)
+	}
+	git("tag", "v1.0.0")
+	write("api/openapi.yaml", doc("true", "schemas/user.yaml")+second)
+	write("api/schemas/user.yaml", "type: object\nproperties:\n  id: {type: string}\n")
+	write("remote/openapi.yaml", doc("true", server.URL+"/user.yaml#/components/schemas/User"))
+	write("outside/openapi.yaml", doc("true", "../../secret.yaml"))
+	git("commit", "-qam", "two")
+	git("tag", "nightly")
+	for _, state := range []string{"v2.0.0-rc.1", "v2.0.0"} {
+		git("tag", state)
+		out := runTool(t, "oasdiff", root, model.NetworkOff)
+		if out.Status != model.ExecOK || len(out.Findings) != 3 || !found(out.Findings, expectation{"oasdiff.request-parameter-became-required", "api/openapi.yaml", 7}) || !found(out.Findings, expectation{"oasdiff.request-parameter-became-required", "remote/openapi.yaml", 7}) || !found(out.Findings, expectation{"oasdiff.response-property-type-changed", "api/schemas/user.yaml", 3}) {
+			t.Fatalf("%s: status %s: %s %+v", state, out.Status, out.Reason, out.Findings)
+		}
+		if len(out.Unanalyzed) != 3 {
+			t.Errorf("%s: unanalyzed %+v", state, out.Unanalyzed)
+		}
+	}
+	if hits.Load() != 0 {
+		t.Error("a remote reference was downloaded")
+	}
+}
+
 func TestKnip(t *testing.T) {
 	root := writeProject(t, map[string]string{
 		"package.json": `{"name":"p","main":"index.js","dependencies":{"left-pad":"1.3.0"}}`, "node_modules/left-pad/package.json": `{"name":"left-pad","version":"1.3.0"}`,

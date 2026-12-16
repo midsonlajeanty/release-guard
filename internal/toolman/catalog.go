@@ -174,6 +174,18 @@ var releases = []Release{
 			"windows/amd64": {gh + "lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-pc-windows-msvc.zip", "32975d1493ee1a975d6bb41e4fb56fe419cb442ded628bb772ba2e614acfacad", "zip", "lychee-x86_64-pc-windows-msvc/lychee.exe"},
 		},
 	},
+	{
+		Tool: "oasdiff", Version: "1.45.0", License: "Apache-2.0",
+		ChecksumSource: "checksums.txt published with the upstream release",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "oasdiff/oasdiff/releases/download/v1.45.0/oasdiff_1.45.0_linux_amd64.tar.gz", "faf630348c2618d855cefa27ecb3b35dd72e3cc4b8d938b9bc3a6cc2689c7d38", "tar.gz", "oasdiff"},
+			"linux/arm64":   {gh + "oasdiff/oasdiff/releases/download/v1.45.0/oasdiff_1.45.0_linux_arm64.tar.gz", "9bbc15588478aedc5d3741b03700d2b681fa7d204b0bdd6d51cbecc99d0c83ed", "tar.gz", "oasdiff"},
+			"darwin/amd64":  {gh + "oasdiff/oasdiff/releases/download/v1.45.0/oasdiff_1.45.0_darwin_all.tar.gz", "9a3051adbe02293c482a56e52a4ff07b28cc4d7073a8ca25e2141205321b0962", "tar.gz", "oasdiff"},
+			"darwin/arm64":  {gh + "oasdiff/oasdiff/releases/download/v1.45.0/oasdiff_1.45.0_darwin_all.tar.gz", "9a3051adbe02293c482a56e52a4ff07b28cc4d7073a8ca25e2141205321b0962", "tar.gz", "oasdiff"},
+			"windows/amd64": {gh + "oasdiff/oasdiff/releases/download/v1.45.0/oasdiff_1.45.0_windows_amd64.tar.gz", "886eb29a7599ea03c111c34093c47aca42566977acf88e6161515884f95b6e47", "tar.gz", "oasdiff.exe"},
+			"windows/arm64": {gh + "oasdiff/oasdiff/releases/download/v1.45.0/oasdiff_1.45.0_windows_arm64.tar.gz", "d71a8923d696c091773a0fc75dc1d39c6ceb7c89121e12331c05512cf920269d", "tar.gz", "oasdiff.exe"},
+		},
+	},
 }
 
 func Releases() []Release { return releases }
