@@ -365,3 +365,4 @@ audits:
       - {id: RG-20.C3, title: "Operational runbooks and incident procedures reviewed", method: agent}
       - {id: RG-20.C4, title: "Markdown renders as intended (markdownlint)", method: tool, tools: [markdownlint]}
       - {id: RG-20.C5, title: "Links between documents resolve (lychee)", method: tool, tools: [lychee]}
+      - {id: RG-20.C6, title: "Project's own writing rules hold (Vale)", method: tool, tools: [vale], applies_when: [prose-rules]}

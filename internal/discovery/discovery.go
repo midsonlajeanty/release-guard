@@ -42,6 +42,7 @@ const (
 
 	GroupImportRules = "import-contracts"
 	GroupLayerRules  = "layer-rules"
+	GroupProseRules  = "prose-rules"
 )
 
 type Options struct {
@@ -234,6 +235,9 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 	case name == "deptrac.yaml" || name == "deptrac.php":
 		d.files[GroupLayerRules] = append(d.files[GroupLayerRules], rel)
 		d.traits[GroupLayerRules] = true
+	case name == ".vale.ini" || name == "_vale.ini" || name == "vale.ini":
+		d.files[GroupProseRules] = append(d.files[GroupProseRules], rel)
+		d.traits[GroupProseRules] = true
 	case lowerName == "schema.prisma":
 		d.add("databases", "prisma")
 		d.traits["database"] = true
