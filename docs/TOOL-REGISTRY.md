@@ -53,6 +53,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | vacuum | external | tested | MIT | passive | none (remote references and update checks disabled) | 0.43.0 (`tools install`) | openapi-lint |
 | Vulture | external | tested | MIT | passive | none | - | dead-code |
 | yamllint | external | tested | GPL-3.0-or-later | passive | none | - | yaml-validity |
+| OWASP ZAP | external | tested | Apache-2.0 | active-network-testing | connects only to authorized targets | - | crawl, passive-dast |
 | zizmor | external | tested | MIT | passive | none (runs with --offline) | - | github-actions-security |
 
 ### Adapter notes
@@ -94,6 +95,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **vacuum**: Never follows http references, and ignores the project's vacuum.conf.yaml. Local references are followed, including outside the project. Style remarks are grouped in one informational finding.
 - **Vulture**: Unreachable code is reported line by line. Names that look unused are grouped in one informational finding, since frameworks call code Vulture cannot see. The project's pyproject.toml settings are ignored.
 - **yamllint**: Reports syntax errors (YAML 1.1 parser) and duplicate keys only; style rules are off. Helm templates and lockfiles are left out. The project's .yamllint is ignored, "yamllint disable" comments are honored.
+- **OWASP ZAP**: Needs --target, --crawl, Java 17 and zap.sh on the PATH. Follows the links of the target and reads the answers with the passive rules of ZAP: no attack is sent, no form is filled in. Every request goes through a local gate of Release Guard that only reaches the origin of the target and stops after 300 requests. Pages behind a login and links built by scripts are not found. The version is not shown, because asking ZAP for it writes to the home directory.
 
 ## Planned and evaluated tools
 
@@ -101,7 +103,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 |---|---|---|---|---|
 | ArchUnit | Architecture | evaluated | Java tests | Rules are unit tests of the project: RG-09.C1 runs them with its test suite. |
 | dependency-cruiser | Architecture | evaluated | external install | Skips TypeScript without a warning when the typescript package is not next to it. Biome finds import cycles. |
-| OWASP ZAP | DAST | planned | Docker or ZAP install | Baseline scan behind the RG-08 scope gate; active scan never by default. |
+| OWASP ZAP active scan | DAST | evaluated | external install | Sends attacks. Only the passive baseline is integrated; an active scan needs a disposable environment. |
 | sqlmap | DAST | evaluated | external install | Only for explicitly authorized lab targets with --risk=1 --level=1; not integrated until isolation is proven. |
 | Grype | Dependencies | evaluated | external install | Duplicate of OSV-Scanner for source scanning; useful for container images. |
 | OWASP Dependency-Check | Dependencies | evaluated | NVD API key recommended | Slow database bootstrap; OSV covers the same need. |

@@ -190,7 +190,7 @@ Non-destructive dynamic validation of an explicitly authorized local or staging 
 | Control | Method | Tools | Applies when | Flags |
 |---|---|---|---|---|
 | RG-08.C1 Passive HTTP security checks on authorized target | native | rg-http-probe | - | active, needs authorization |
-| RG-08.C2 OWASP ZAP baseline scan on authorized target | manual | - | - | active, needs authorization |
+| RG-08.C2 OWASP ZAP baseline scan on authorized target | tool | zap | - | active, needs authorization |
 
 ## RG-09 Functional and Business Logic Audit (`functional`)
 

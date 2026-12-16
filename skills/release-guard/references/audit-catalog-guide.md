@@ -96,7 +96,8 @@ Native: C1. Tools: C2 semgrep, C5 vacuum, C6 oasdiff, C4 schemathesis (active, o
 
 ## RG-08 pentest
 
-Native: C1 (active, only with `--target`). Manual: C2. No agent controls.
+Native: C1 (active, only with `--target`). Tool: C2 zap (active, only with
+`--target` and `--crawl`). No agent controls.
 Only run through `release-guard audit pentest --target URL` on a target the
 user provided and is authorized to test.
 

@@ -34,7 +34,7 @@ method `agent` and state `NOT_EXECUTED` among the ones below.
 | RG-11.C3 | Transactions, locking, N+1 (race and integrity side) |
 
 Never attest RG-05.C1 to C4, RG-06.C1, RG-07.C1, RG-07.C2, RG-07.C5, RG-11.C1 or RG-11.C4: tools
-verify them. RG-07.C4 (`--fuzz-api`) and RG-08.C2 (manual) need an authorized
+verify them. RG-07.C4 (`--fuzz-api`) and RG-08.C2 (`--crawl`) need an authorized
 environment.
 
 ## 3. Checklist

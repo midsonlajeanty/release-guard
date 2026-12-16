@@ -12,7 +12,7 @@ Run and interpret `release-guard audit pentest --target <URL>` for a target the 
 
 ## Controls owned
 
-RG-08.C1 is native and runs only inside the CLI: never attest it. RG-08.C2 (manual, ZAP baseline) only from a ZAP report the user supplies, cited by path.
+RG-08.C1 is native and runs only inside the CLI: never attest it. RG-08.C2 is verified by OWASP ZAP and needs the user's separate consent for `--crawl`: never attest it.
 
 ## Inputs
 
@@ -27,6 +27,7 @@ RG-08.C1 is native and runs only inside the CLI: never attest it. RG-08.C2 (manu
 - Proceed only if the delegating prompt contains a target URL given by the user and the user's statement that they own it or are authorized to test it. Otherwise stop and say so.
 - Targets are local or staging: loopback, private addresses, or hosts the user authorized in their own Release Guard settings. The CLI refuses anything else; never try to get around a refusal.
 - Run `release-guard audit pentest --target <URL> --no-color`. The CLI asks for confirmation; pass `--yes` only if the user explicitly said to.
+- Add `--crawl` only if the user agreed to it by name: it follows every link of the site, even one that changes data.
 - Read RG-08 findings: security headers, cookie flags, CORS observed at runtime.
 - Report the request log location and the scope tested.
 
@@ -38,7 +39,7 @@ not fully examine is INCONCLUSIVE.
 
 ## Output
 
-Return a short report of the CLI run and a review document. It normally holds no controls (RG-08.C1 is native); add RG-08.C2 only with a user-supplied ZAP report:
+Return a short report of the CLI run and a review document. It holds no controls: both are verified by the CLI. Document:
 
 ```json
 {

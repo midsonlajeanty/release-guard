@@ -19,7 +19,7 @@ func Planned() []PlannedTool {
 		{"Brakeman", "SAST (Rails)", "not planned", account, "Brakeman Public Use License: commercial use needs a paid license. Semgrep rules cover Ruby."},
 		{"gosec", "SAST (Go)", "covered", "-", "Run through golangci-lint (gosec linter enabled)."},
 		{"DevSkim", "SAST", "evaluated", external, "Overlaps with Semgrep rules; low priority."},
-		{"OWASP ZAP", "DAST", "planned", "Docker or ZAP install", "Baseline scan behind the RG-08 scope gate; active scan never by default."},
+		{"OWASP ZAP active scan", "DAST", "evaluated", external, "Sends attacks. Only the passive baseline is integrated; an active scan needs a disposable environment."},
 		{"sqlmap", "DAST", "evaluated", external, "Only for explicitly authorized lab targets with --risk=1 --level=1; not integrated until isolation is proven."},
 		{"Playwright", "E2E, UI", "planned", "Node.js and browsers", "Screenshots of several widths and journeys behind a login for RG-12 and RG-14."},
 		{"TruffleHog", "Secrets", "evaluated", external, "Verification mode contacts third-party APIs; only with --no-verification under privacy-first policy. Gitleaks is the default."},

@@ -269,3 +269,16 @@ func TestActiveToolsNeverRunTwice(t *testing.T) {
 		}
 	}
 }
+
+func TestHeaderMissingForProbeAndCrawlIsOneFinding(t *testing.T) {
+	const page = "http://127.0.0.1:3000"
+	out := dedupe([]model.Finding{
+		finding("rg-http-probe", "rg.probe.missing-csp", page, 0, model.SeverityMedium, "RG-08.C1"),
+		finding("rg-http-probe", "rg.probe.missing-nosniff", page, 0, model.SeverityLow, "RG-08.C1"),
+		finding("zap", "zap.10038-1", page, 0, model.SeverityMedium, "RG-08.C2"),
+		finding("zap", "zap.10017", page, 0, model.SeverityLow, "RG-08.C2"),
+	})
+	if len(out) != 3 {
+		t.Fatalf("want 3 findings, got %d: %+v", len(out), out)
+	}
+}

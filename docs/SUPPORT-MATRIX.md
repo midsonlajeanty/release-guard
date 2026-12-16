@@ -51,7 +51,7 @@ Notes:
 | RG-05 Application security | Gitleaks, Semgrep, Bandit, Find Security Bugs, configuration checks | injection context |
 | RG-06 Authentication and authorization | Semgrep rules | permission matrix, sessions, tenancy |
 | RG-07 API | contract presence, vacuum, oasdiff (breaking changes since the last tag), Semgrep, Schemathesis (read operations, with `--target` and `--fuzz-api`) | authorization |
-| RG-08 Penetration testing | passive HTTP probe on authorized targets | ZAP baseline (planned) |
+| RG-08 Penetration testing | passive HTTP probe on authorized targets, OWASP ZAP passive rules on the linked pages (with `--target` and `--crawl`) | attacks, pages behind a login |
 | RG-09 Functional | test suite execution with `--allow-exec` | business rules |
 | RG-10 Tests | test inventory, assertion quality | coverage, mutation, mocks |
 | RG-11 Database | Semgrep SQL rules, Squawk | constraints, migrations in application code |
