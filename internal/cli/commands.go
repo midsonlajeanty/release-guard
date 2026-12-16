@@ -162,6 +162,7 @@ type auditFlags struct {
 	reports     string
 	out         string
 	allowExec   bool
+	fuzzAPI     bool
 	targets     multiFlag
 	yes         bool
 	concurrency int
@@ -185,6 +186,7 @@ func (f *auditFlags) bind(fs *flag.FlagSet) {
 	fs.StringVar(&f.out, "out", "", "directory for report files (default: the run directory under .release-guard/runs)")
 	fs.BoolVar(&f.allowExec, "allow-exec", false, "allow running project code: its test command, and tools that load or build it (PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter, Deptrac)")
 	fs.Var(&f.targets, "target", "authorize active testing against this URL (repeatable; local, private or user-authorized hosts only)")
+	fs.BoolVar(&f.fuzzAPI, "fuzz-api", false, "with --target, also send generated GET requests that follow the OpenAPI document (Schemathesis)")
 	fs.BoolVar(&f.yes, "yes", false, "confirm active testing without an interactive prompt")
 	fs.IntVar(&f.concurrency, "concurrency", 4, "tools run in parallel")
 	fs.DurationVar(&f.timeout, "timeout", 0, "per-tool timeout override (for example 5m)")

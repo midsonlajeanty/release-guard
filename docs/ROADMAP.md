@@ -20,6 +20,7 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 - SpotBugs with Find Security Bugs (compiled Java classes).
 - oasdiff (breaking OpenAPI changes since the last release).
 - With `--allow-exec`, architecture rules declared by the project: Import Linter (Python) and Deptrac (PHP).
+- Schemathesis: contract fuzzing of read operations on an authorized target, with `--fuzz-api`.
 
 ## 0.5: depth where decisions need it
 
@@ -31,7 +32,7 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 
 - OWASP ZAP baseline for RG-08, under the same scope gate and request budget.
 - Playwright with axe-core for RG-14, Lighthouse for RG-15 on authorized URLs.
-- Schemathesis for RG-07 contract testing on authorized environments.
+- Schemathesis with credentials and write operations, on a test environment the operator declares disposable.
 - Coverage import (LCOV, Cobertura, Go cover profiles) for RG-10.
 
 ## 0.7: architecture and incremental runs

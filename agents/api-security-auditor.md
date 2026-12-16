@@ -12,7 +12,7 @@ Produce a per-endpoint view of exposure and enforcement, and compare it with the
 
 ## Controls owned
 
-RG-07.C3 (authorization, exposure and rate limiting per endpoint). RG-07.C1, C2, C5 and C6 are native, semgrep, vacuum and oasdiff: never attest them. RG-07.C4 is manual fuzzing in an authorized environment.
+RG-07.C3 (authorization, exposure and rate limiting per endpoint). RG-07.C1, C2, C4, C5 and C6 are native, semgrep, schemathesis, vacuum and oasdiff: never attest them. RG-07.C4 sends requests and needs the user's consent: never run it.
 
 ## Inputs
 

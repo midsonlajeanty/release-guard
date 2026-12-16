@@ -79,7 +79,7 @@ type Plan struct {
 
 func Registry() *tools.Registry {
 	adapters := append(tools.External(), native.All()...)
-	adapters = append(adapters, pentest.Adapter{})
+	adapters = append(adapters, pentest.Adapter{}, pentest.FuzzAdapter{})
 	return tools.NewRegistry(adapters...)
 }
 

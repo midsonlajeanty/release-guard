@@ -98,3 +98,19 @@ func TestMatch(t *testing.T) {
 		}
 	}
 }
+
+func TestOneLineOpenAPIDocumentIsFound(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, map[string]string{
+		"openapi.json": `{"openapi": "3.1.0", "info": {"title": "t", "version": "1"}, "paths": {}}`,
+		"api.yaml":     "openapi: 3.1.0\npaths: {}\n",
+		"other.json":   `{"tool": {"openapi": "3.1.0"}}`,
+	})
+	p, err := Discover(root, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(p.FilesOf(GroupOpenAPI), " "); got != "api.yaml openapi.json" {
+		t.Errorf("OpenAPI documents: %q", got)
+	}
+}

@@ -84,7 +84,8 @@ The probe is aimed at a third-party system, cloud metadata, or used to scan a ne
 - Active controls need `--target` and an interactive confirmation (`--yes` in CI). A repository cannot add targets.
 - Targets must be `http` or `https`, without credentials in the URL. Every resolved address must be loopback or private unless the host is listed in the operator settings with a justification and expiry. Link-local, metadata, CGNAT, unspecified and multicast ranges are refused in every case.
 - Connections are pinned to the validated addresses (no DNS rebinding), redirects stay on the same host (at most three), methods are limited to `GET`, `HEAD`, `OPTIONS`, with a budget of 20 requests, 200 ms spacing and 256 KiB bodies. Every request is logged in the evidence.
-- No exploitation, fuzzing, brute force, persistence or crawling is implemented.
+- Contract fuzzing (Schemathesis) needs `--fuzz-api` on top of `--target`, and the confirmation states the number of requests. Schemathesis only knows the address of a local gate in Release Guard, which sends the requests itself under the rules above, with these differences: `GET` only, at most 1000 requests, 50 ms apart, no redirect followed, answers up to 8 MiB. Schemathesis also sends methods it was not asked for and downloads `externalValue` examples (both reproduced): the gate answers 405 to the first and, set as its proxy, refuses the second. Residual: a `GET` operation that changes data is called like any other.
+- No exploitation, brute force, persistence or crawling is implemented.
 
 ### T7. Forged or misleading decisions
 
