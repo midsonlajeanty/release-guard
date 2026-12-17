@@ -38,6 +38,6 @@ func Planned() []PlannedTool {
 		{"ArchUnit", "Architecture", "evaluated", "Java tests", "Rules are unit tests of the project: RG-09.C1 runs them with its test suite."},
 		{"Locust / JMeter", "Load testing", "evaluated", external, "k6 covers the small load test; longer scenarios of the project stay with the project (RG-15.C2)."},
 		{"Checkov", "IaC", "evaluated", external, "Overlaps with Trivy config scanning."},
-		{"kube-bench", "Kubernetes", "planned", external, "kube-bench inspects a live node: active, out of default scope."},
+		{"kube-bench", "Kubernetes", "evaluated", external, "Runs as root on a Kubernetes node and hangs elsewhere. Release Guard audits a project, not a node, and never asks for root. KubeLinter and Trivy check the manifests."},
 	}
 }

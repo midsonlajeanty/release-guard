@@ -138,7 +138,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | pip-audit | Dependencies (Python) | evaluated | external install | Duplicate of OSV-Scanner. |
 | cargo-audit | Dependencies (Rust) | evaluated | external install | Duplicate of OSV-Scanner, which reads the same RustSec advisories. |
 | Checkov | IaC | evaluated | external install | Overlaps with Trivy config scanning. |
-| kube-bench | Kubernetes | planned | external install | kube-bench inspects a live node: active, out of default scope. |
+| kube-bench | Kubernetes | evaluated | external install | Runs as root on a Kubernetes node and hangs elsewhere. Release Guard audits a project, not a node, and never asks for root. KubeLinter and Trivy check the manifests. |
 | Checkstyle | Lint (Java) | evaluated | external install | Style only; PMD covers likely bugs. |
 | Detekt | Lint (Kotlin) | evaluated | external install | Version 1.23.8 skips files with syntax errors without a warning, and without a build its likely-bug rules gave one finding in 623 files of okio and nowinandroid. |
 | Pylint / Pyright | Lint (Python) | evaluated | external install | Pylint overlaps with Ruff, Pyright with mypy. |
