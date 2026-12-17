@@ -18,7 +18,7 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 | Core engine (plan, worker pool, timeouts, cancellation, partial runs) | done | engine and CLI tests |
 | Project discovery | done | `discovery_test.go`, fixtures' expected discovery |
 | Audit registry (RG-01 to RG-20, 96 controls) | done | `catalog_test.go` |
-| Tool registry and adapters (59 external, 10 native, 1 active probe) | done | `external_test.go` and `unanalyzed_test.go` run the scanners for real; OSV-Scanner, its license mode and govulncheck through the networked benchmark |
+| Tool registry and adapters (60 external, 10 native, 1 active probe) | done | `external_test.go` and `unanalyzed_test.go` run the scanners for real; OSV-Scanner, its license mode and govulncheck through the networked benchmark |
 | Files a scanner could not analyze: reported, control WARNING, gate condition | done | `unanalyzed_test.go` runs nineteen scanners on broken files; engine and policy tests |
 | Verified tool installation | done | `toolman_test.go`; manual install of actionlint, Hadolint, ShellCheck with checksum verification |
 | Policy engine and gate | done | `policy_test.go` |
@@ -35,6 +35,7 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 | Active testing scope gate, passive probe, contract fuzzing, browser checks and crawl | done | `fuzz_test.go`, `page_test.go` and `crawl_test.go` run Schemathesis, Lighthouse and OWASP ZAP against local servers; `pentest_test.go` with `httptest` (budget, methods, findings, no exfiltration) and scope table |
 | Playwright (`--allow-exec`) | done | `unanalyzed_test.go` reads a recorded report: failed, unstable and skipped tests, missing browsers and reference images |
 | k6 (`--target --load-test`) | done | `load_test.go` runs it on a local server: healthy, slow, failing and private pages, and the request limit |
+| Dependencies without a lockfile | done | `resolve_test.go` (stand-in npm; real npm and Composer with `RG_TEST_NETWORK=1`); a Cargo crate with a hostile `.cargo/config.toml` resolved from crates.io and flagged RUSTSEC-2021-0003 |
 | Laravel caches | done | `unanalyzed_test.go` uses a stand-in artisan with the real `php -l`; on a fresh Laravel 13 app it finds a duplicate route name, a closure in config and two broken templates, and nothing once they are removed |
 | SwiftLint | done | `unanalyzed_test.go` checks that the settings of the project are ignored; verified install tried on Linux; same 78 findings as a direct run on Alamofire. Not installed in CI, so its test is skipped there |
 | dotnet build | done | `unanalyzed_test.go` builds a copy with the real SDK and checks that nothing is written in the project |

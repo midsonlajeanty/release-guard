@@ -24,6 +24,7 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 - With `--release-files` and `--signer`, the Sigstore signatures of the files to publish (Cosign).
 - With `--github-repo` and a token, the branch protection, reviews and signed releases of the GitHub repository (OpenSSF Scorecard).
 - With `--coverage`, a coverage report from Cobertura, LCOV, JaCoCo or Go: files that no test runs.
+- Manifests without a lockfile: npm, Composer and Cargo versions resolved today and checked with OSV-Scanner.
 - With `--allow-exec`, Laravel route, config and view caches are built in a copy, as at deployment.
 - SwiftLint for Swift: likely crashes and bugs only, with settings of Release Guard.
 - With `--allow-exec`, .NET projects are built in a copy and their compiler and analyzer warnings reported.
