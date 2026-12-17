@@ -185,6 +185,9 @@ func Markdown(w io.Writer, run *model.AuditRun) error {
 	if run.Permissions.Crawl {
 		pf(", with a crawl")
 	}
+	if run.Permissions.LoadTest {
+		pf(", with a load test")
+	}
 	if len(run.Permissions.ActiveTargets) > 0 {
 		pf(" (targets: %s)", strings.Join(run.Permissions.ActiveTargets, ", "))
 	}

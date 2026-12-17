@@ -156,8 +156,8 @@ RG-14.C1 only if they add to what rg-a11y reported.
 
 ## RG-15 performance
 
-Agent: C1. Tool: C3 lighthouse (active, only with `--target` and
-`--browser`). Manual: C2 (load test, active).
+Agent: C1. Tools, active, only with `--target`: C3 lighthouse (`--browser`) and
+C4 k6 (`--load-test`). Manual: C2 (load test, active).
 
 - **RG-15.C1** hotspots in code: N+1 and unbounded queries, missing
   pagination, synchronous I/O in request paths, large payloads, unbounded

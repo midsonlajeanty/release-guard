@@ -18,7 +18,7 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 | Core engine (plan, worker pool, timeouts, cancellation, partial runs) | done | engine and CLI tests |
 | Project discovery | done | `discovery_test.go`, fixtures' expected discovery |
 | Audit registry (RG-01 to RG-20, 96 controls) | done | `catalog_test.go` |
-| Tool registry and adapters (44 external, 9 native, 1 active probe) | done | `external_test.go` and `unanalyzed_test.go` run the scanners for real; OSV-Scanner, its license mode and govulncheck through the networked benchmark |
+| Tool registry and adapters (45 external, 9 native, 1 active probe) | done | `external_test.go` and `unanalyzed_test.go` run the scanners for real; OSV-Scanner, its license mode and govulncheck through the networked benchmark |
 | Files a scanner could not analyze: reported, control WARNING, gate condition | done | `unanalyzed_test.go` runs nineteen scanners on broken files; engine and policy tests |
 | Verified tool installation | done | `toolman_test.go`; manual install of actionlint, Hadolint, ShellCheck with checksum verification |
 | Policy engine and gate | done | `policy_test.go` |
@@ -33,6 +33,7 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 | Agent reviews (attestations, review findings, heuristic triage), bound to revision | done | engine and CLI tests |
 | MCP server (stdio, typed tools) | done | CLI test (initialize, tools/list, refusal of unknown tools and arguments, discover call) |
 | Active testing scope gate, passive probe, contract fuzzing, browser checks and crawl | done | `fuzz_test.go`, `page_test.go` and `crawl_test.go` run Schemathesis, Lighthouse and OWASP ZAP against local servers; `pentest_test.go` with `httptest` (budget, methods, findings, no exfiltration) and scope table |
+| k6 (`--target --load-test`) | done | `load_test.go` runs it on a local server: healthy, slow, failing and private pages, and the request limit |
 | Cosign (`--release-files`, `--signer`) | done | `cosign_test.go` runs it without network on the signed checksums of SOPS 3.13.3: right and wrong signer, changed list, changed file, unsigned file |
 | cargo-mutants and Stryker (`--allow-exec --mutation-tests`) | done | `unanalyzed_test.go` runs cargo-mutants on a small crate and Stryker through a recorded report, and checks both refuse to run without their own permission |
 | Test suite execution (`--allow-exec`) | done | `native_test.go` runs a failing Go test suite |
@@ -64,7 +65,7 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 
 - Repository location and module path: `github.com/midsonlajeanty/release-guard`. The source repository is public and releases are published on GitHub since v0.2.0; no package registry or marketplace listing has been published.
 - JavaScript, PHP and Rust dependency vulnerabilities need a committed lockfile.
-- No adapters yet for Psalm, Playwright, k6, Scorecard (see TOOL-REGISTRY.md, planned section).
+- No adapter yet for the tools in the planned section of TOOL-REGISTRY.md.
 - RG-01, RG-12, RG-13, RG-15 rely on contextual reviews only.
 - Windows: child processes of a timed-out scanner may survive.
 - Trivy Sigstore signatures are not verified by `tools install`; ShellCheck checksums were computed by the maintainers because upstream publishes none.

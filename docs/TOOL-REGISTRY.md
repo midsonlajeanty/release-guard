@@ -23,6 +23,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Hadolint | external | tested | GPL-3.0 (invoked as a separate program, never linked or redistributed) | passive | none | 2.16.1 (`tools install`) | dockerfile-lint |
 | Import Linter | external | tested | BSD-2-Clause | executes-project-code | none | - | python-architecture |
 | jscpd | external | tested | MIT | passive | none | 5.4.3 (`tools install`) | duplication |
+| k6 | external | tested | AGPL-3.0 | active-network-testing | connects only to authorized targets | 2.4.0 (`tools install`) | load-testing |
 | Knip | external | tested | ISC | executes-project-code | none | - | dead-code |
 | KubeLinter | external | tested | Apache-2.0 | passive | none | 0.8.3 (`tools install`) | kubernetes-lint, helm-lint |
 | Lighthouse | external | tested | Apache-2.0 | active-network-testing | connects only to authorized targets | - | rendered-accessibility, page-performance |
@@ -77,6 +78,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **govulncheck**: Reports a vulnerability only when the code reaches the vulnerable function. Standard library results depend on the local Go version.
 - **Import Linter**: Requires --allow-exec: the project's configuration can name contract types, which are Python classes of the project. Checks only the contracts the project declares in setup.cfg, .importlinter or pyproject.toml. The root packages must be next to the configuration or in src.
 - **jscpd**: Reports exact copies of at least 20 lines and 150 tokens in source code, tests excluded. Files over 1 MB are skipped without notice. The project's .jscpd.json is ignored.
+- **k6**: Needs --target and --load-test. Sends 20 GET requests per second to the exact URL of each target for 30 seconds, through a local gate of Release Guard that refuses other methods and destinations and stops after 600 requests. Stops early when half of the answers are errors. This is a smoke test: it finds pages that fail or slow down under a small load, not the capacity of the service. Run it alone (audit performance), as other active checks share the target. The usage report of k6 is off.
 - **Knip**: Requires --allow-exec: it loads the project's configuration files (Vite, webpack, ESLint and others), which run code. Uses the project's own Knip settings, so they can hide results. Needs the npm dependencies installed.
 - **KubeLinter**: Static checks on manifests and rendered Helm charts, never on a cluster. The project's .kube-linter.yaml is ignored. Findings have no line number.
 - **Lighthouse**: Needs --target, --browser and an installed Chrome or Chromium (CHROME_PATH selects one). Opens each target in a headless browser, which runs the scripts of the page, and checks it with axe-core. All traffic of the browser goes through a local gate of Release Guard that only reaches the origin of the target: fonts, styles and APIs served elsewhere are blocked and reported. Checks one page per target, without login. Speed comes from one simulated mobile load.
@@ -131,7 +133,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Checkstyle | Lint (Java) | evaluated | external install | Style only; PMD covers likely bugs. |
 | Detekt | Lint (Kotlin) | evaluated | external install | Version 1.23.8 skips files with syntax errors without a warning, and without a build its likely-bug rules gave one finding in 623 files of okio and nowinandroid. |
 | Pylint / Pyright | Lint (Python) | evaluated | external install | Pylint overlaps with Ruff, Pyright with mypy. |
-| k6 / Locust / JMeter | Load testing | planned | external install | Active: only against authorized targets with explicit load profiles. |
+| Locust / JMeter | Load testing | evaluated | external install | k6 covers the small load test; longer scenarios of the project stay with the project (RG-15.C2). |
 | PIT | Mutation testing (Java) | planned | Maven or Gradle | A build plugin: it needs a full build of the project, so --allow-exec and --mutation-tests. |
 | SonarQube | Quality | evaluated | server | Requires a running server; out of scope for the local-first core. |
 | CodeQL | SAST | not planned | license or account | CodeQL CLI terms restrict use on private code without GitHub Code Security; Semgrep covers the open-source path. |

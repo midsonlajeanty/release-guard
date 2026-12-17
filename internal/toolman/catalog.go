@@ -174,6 +174,17 @@ var releases = []Release{
 		},
 	},
 	{
+		Tool: "k6", Version: "2.4.0", License: "AGPL-3.0",
+		ChecksumSource: "SHA-256 digests GitHub computed for the upstream release assets, read on 2026-12-16",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "grafana/k6/releases/download/v2.4.0/k6-v2.4.0-linux-amd64.tar.gz", "5a5ecf23529ccf93135bc7e5b0c1cd5126ecf5f2672e22eed1556a0ab74abb87", "tar.gz", "k6-v2.4.0-linux-amd64/k6"},
+			"linux/arm64":   {gh + "grafana/k6/releases/download/v2.4.0/k6-v2.4.0-linux-arm64.tar.gz", "7bb415f59d81ad649a86f6da6b3e1bd2e4e64e84909deef13e9bca70608abccb", "tar.gz", "k6-v2.4.0-linux-arm64/k6"},
+			"darwin/amd64":  {gh + "grafana/k6/releases/download/v2.4.0/k6-v2.4.0-macos-amd64.zip", "e4ab42bf4546fb13d54008dee1d018a37ff74f74536da27496c12cc1dfedfd59", "zip", "k6-v2.4.0-macos-amd64/k6"},
+			"darwin/arm64":  {gh + "grafana/k6/releases/download/v2.4.0/k6-v2.4.0-macos-arm64.zip", "5715745adf4e5ebc92965b26b7785e54e685a370466448cb587b383330a24f20", "zip", "k6-v2.4.0-macos-arm64/k6"},
+			"windows/amd64": {gh + "grafana/k6/releases/download/v2.4.0/k6-v2.4.0-windows-amd64.zip", "aaa90b3afc336faf90172c7addf45c4f41305f6f188e3d564f79466e80ac68e3", "zip", "k6-v2.4.0-windows-amd64/k6.exe"},
+		},
+	},
+	{
 		Tool: "cargo-deny", Version: "0.22.3", License: "MIT OR Apache-2.0",
 		ChecksumSource: "SHA-256 digests GitHub computed for the upstream release assets, read on 2026-12-15; upstream publishes no macOS Intel build",
 		Assets: map[string]Asset{

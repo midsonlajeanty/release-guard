@@ -39,7 +39,7 @@ func Planned() []PlannedTool {
 		{"dependency-cruiser", "Architecture", "evaluated", external, "Skips TypeScript without a warning when the typescript package is not next to it. Biome finds import cycles."},
 		{"ArchUnit", "Architecture", "evaluated", "Java tests", "Rules are unit tests of the project: RG-09.C1 runs them with its test suite."},
 		{"PIT", "Mutation testing (Java)", "planned", "Maven or Gradle", "A build plugin: it needs a full build of the project, so --allow-exec and --mutation-tests."},
-		{"k6 / Locust / JMeter", "Load testing", "planned", external, "Active: only against authorized targets with explicit load profiles."},
+		{"Locust / JMeter", "Load testing", "evaluated", external, "k6 covers the small load test; longer scenarios of the project stay with the project (RG-15.C2)."},
 		{"Checkov", "IaC", "evaluated", external, "Overlaps with Trivy config scanning."},
 		{"kube-bench", "Kubernetes", "planned", external, "kube-bench inspects a live node: active, out of default scope."},
 	}

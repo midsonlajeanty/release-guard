@@ -16,6 +16,7 @@ import (
 	"github.com/midsonlajeanty/release-guard/internal/config"
 	"github.com/midsonlajeanty/release-guard/internal/discovery"
 	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/release-guard/internal/pentest"
 	"github.com/midsonlajeanty/release-guard/internal/policy"
 	"github.com/midsonlajeanty/release-guard/internal/tools"
 	"github.com/midsonlajeanty/release-guard/internal/version"
@@ -168,6 +169,7 @@ type auditFlags struct {
 	fuzzAPI     bool
 	browser     bool
 	crawl       bool
+	loadTest    bool
 	targets     multiFlag
 	yes         bool
 	concurrency int
@@ -198,6 +200,7 @@ func (f *auditFlags) bind(fs *flag.FlagSet) {
 	fs.BoolVar(&f.fuzzAPI, "fuzz-api", false, "with --target, also send generated GET requests that follow the OpenAPI document (Schemathesis)")
 	fs.BoolVar(&f.browser, "browser", false, "with --target, also open the page in a headless browser, which runs its scripts (Lighthouse)")
 	fs.BoolVar(&f.crawl, "crawl", false, "with --target, also follow the links of the site and check each answer, without attacks (OWASP ZAP)")
+	fs.BoolVar(&f.loadTest, "load-test", false, fmt.Sprintf("with --target, also send %d requests per second to that URL for %d seconds (k6)", pentest.LoadRate, pentest.LoadSeconds))
 	fs.BoolVar(&f.yes, "yes", false, "confirm active testing without an interactive prompt")
 	fs.IntVar(&f.concurrency, "concurrency", 4, "tools run in parallel")
 	fs.DurationVar(&f.timeout, "timeout", 0, "per-tool timeout override (for example 5m)")

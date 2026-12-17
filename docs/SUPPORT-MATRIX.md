@@ -58,7 +58,7 @@ Notes:
 | RG-12 UI design | none | yes |
 | RG-13 UX | none | yes |
 | RG-14 Accessibility | static markup checks, Lighthouse with axe-core (with `--target` and `--browser`) | keyboard and screen reader |
-| RG-15 Performance | none | hotspots, load tests |
+| RG-15 Performance | on an authorized target, Lighthouse (`--browser`) and a small k6 load test (`--load-test`) | hotspots, load tests against objectives |
 | RG-16 Infrastructure | Hadolint, actionlint, zizmor, Trivy, KubeLinter, configuration checks | deployment |
 | RG-17 Reliability | Semgrep timeout rules | backups, retries |
 | RG-18 Observability | native signals | alerting |

@@ -289,6 +289,7 @@ audits:
       - {id: RG-15.C1, title: "Performance hotspots reviewed in code", method: agent, applies_when: [source]}
       - {id: RG-15.C2, title: "Load test against objectives (k6 or Locust)", method: manual, active: true}
       - {id: RG-15.C3, title: "Lighthouse performance on rendered pages", method: tool, tools: [lighthouse], active: true, applies_when: [web-ui]}
+      - {id: RG-15.C4, title: "Page holds under a small load on an authorized target (k6)", method: tool, tools: [k6], active: true}
 
   - id: RG-16
     slug: infrastructure

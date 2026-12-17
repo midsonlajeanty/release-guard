@@ -326,6 +326,7 @@ Load time, Core Web Vitals, API latency, throughput, resource usage, bundle size
 | RG-15.C1 Performance hotspots reviewed in code | agent | - | source | - |
 | RG-15.C2 Load test against objectives (k6 or Locust) | manual | - | - | active, needs authorization |
 | RG-15.C3 Lighthouse performance on rendered pages | tool | lighthouse | web-ui | active, needs authorization |
+| RG-15.C4 Page holds under a small load on an authorized target (k6) | tool | k6 | - | active, needs authorization |
 
 ## RG-16 Infrastructure and DevSecOps Audit (`infrastructure`)
 
