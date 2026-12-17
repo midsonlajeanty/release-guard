@@ -36,7 +36,10 @@ Never call it `rg`: that is ripgrep.
    own explicit consent. `--browser` opens that URL in a browser that runs the
    scripts of the page, and `--crawl` follows every link of the site, even one
    that deletes data: same rule. `--load-test` sends 600 requests in 30 seconds
-   to that URL: same rule.
+   to that URL: same rule. `--auth-header-env NAME` makes every request act
+   as the account whose header is in that environment variable: only when the
+   user asks for it, sets the variable, and names a test account on a test
+   environment. Never read, print or store the value.
    `--allow-exec` runs project code (test suite, PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter, Deptrac, Psalm, PHP_CodeSniffer, Playwright, Django checks, the mypy of the project, tsc) and
    also needs explicit consent. `--mutation-tests` runs the tests again for each
    small change to a copy of the code (cargo-mutants, Stryker, PIT, mutmut), up to 30 minutes

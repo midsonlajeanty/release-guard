@@ -92,7 +92,8 @@ Native: C1. Tools: C2 semgrep, C5 vacuum, C6 oasdiff, C4 schemathesis (active, o
 - **RG-07.C4** contract fuzzing: only when the user asks for it by name and
   gives the URL of a test environment.
   `release-guard audit api --target URL --fuzz-api` sends up to 1000 `GET`
-  requests. Write operations and operations behind a login are not covered.
+  requests. Write operations are not covered; operations behind a login only
+  with `--auth-header-env` (see SKILL.md).
 
 ## RG-08 pentest
 

@@ -173,6 +173,7 @@ type auditFlags struct {
 	browser     bool
 	crawl       bool
 	loadTest    bool
+	authEnv     string
 	targets     multiFlag
 	yes         bool
 	concurrency int
@@ -207,6 +208,7 @@ func (f *auditFlags) bind(fs *flag.FlagSet) {
 	fs.BoolVar(&f.browser, "browser", false, "with --target, also open the page in a headless browser, which runs its scripts (Lighthouse)")
 	fs.BoolVar(&f.crawl, "crawl", false, "with --target, also follow the links of the site and check each answer, without attacks (OWASP ZAP)")
 	fs.BoolVar(&f.loadTest, "load-test", false, fmt.Sprintf("with --target, also send %d requests per second to that URL for %d seconds (k6)", pentest.LoadRate, pentest.LoadSeconds))
+	fs.StringVar(&f.authEnv, "auth-header-env", "", "with --target, name of an environment variable holding 'Authorization: ...' or 'Cookie: ...'; every request to the target carries it, so the tests run as that account")
 	fs.BoolVar(&f.yes, "yes", false, "confirm active testing without an interactive prompt")
 	fs.IntVar(&f.concurrency, "concurrency", 4, "tools run in parallel")
 	fs.DurationVar(&f.timeout, "timeout", 0, "per-tool timeout override (for example 5m)")

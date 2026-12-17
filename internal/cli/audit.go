@@ -66,6 +66,12 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 	if f.loadTest && len(f.targets) == 0 {
 		return engine.Options{}, usageErr("--load-test needs --target with the URL of the page")
 	}
+	if f.authEnv != "" && len(f.targets) == 0 {
+		return engine.Options{}, usageErr("--auth-header-env needs --target with the URL of a test environment")
+	}
+	if _, err := pentest.AuthHeader(f.authEnv); err != nil {
+		return engine.Options{}, usageErr("--auth-header-env: %v", err)
+	}
 	if len(f.targets) > 0 {
 		for _, t := range f.targets {
 			if _, err := pentest.Validate(ctx, t, user.TargetAuthorized, nil); err != nil {
@@ -89,6 +95,9 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 			if f.loadTest {
 				fmt.Fprintf(a.Stderr, "Each target will also get %d GET requests per second for %d seconds. Do not use a service that other people depend on.\n", pentest.LoadRate, pentest.LoadSeconds)
 			}
+			if f.authEnv != "" {
+				fmt.Fprintf(a.Stderr, "Every request to the targets will carry the login header in $%s, so the tests act as that account and links that change data change them for it. Use a test account on a test environment.\n", f.authEnv)
+			}
 			fmt.Fprint(a.Stderr, "Type 'yes' to confirm: ")
 			line, _ := bufio.NewReader(a.Stdin).ReadString('\n')
 			if strings.TrimSpace(strings.ToLower(line)) != "yes" {
@@ -96,6 +105,7 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 			}
 		}
 		perms.ActiveTesting, perms.ActiveTargets, perms.FuzzAPI, perms.Browser, perms.Crawl, perms.LoadTest = true, f.targets, f.fuzzAPI, f.browser, f.crawl, f.loadTest
+		perms.AuthHeaderEnv = f.authEnv
 	}
 	if f.all {
 		selection = nil
