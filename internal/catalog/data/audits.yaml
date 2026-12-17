@@ -71,6 +71,13 @@ audits:
       - {id: RG-02.C19, title: "Project's own Psalm settings pass (Psalm)", method: tool, tools: [psalm], applies_when: [psalm-config], exec_project: true}
       - {id: RG-02.C20, title: "Project's own PHP coding standard followed (PHP_CodeSniffer)", method: tool, tools: [phpcs], applies_when: [phpcs-config], exec_project: true}
       - {id: RG-02.C21, title: "Django system checks on models and settings", method: tool, tools: [django], applies_when: [django-manage], exec_project: true}
+      - {id: RG-02.C22, title: "Project's own mypy settings and plugins pass (mypy)", method: tool, tools: [mypy-project], applies_when: [mypy-config], exec_project: true}
+      - {id: RG-02.C23, title: "TypeScript types checked (tsc)", method: tool, tools: [tsc], applies_when: [tsconfig], exec_project: true}
+      - {id: RG-02.C24, title: "Ruby likely bugs and security cops (RuboCop)", method: tool, tools: [rubocop], applies_when: ["lang:Ruby"]}
+      - {id: RG-02.C25, title: "Dart errors and warnings (dart analyze)", method: tool, tools: [dart], applies_when: [pubspec]}
+      - {id: RG-02.C26, title: "C and C++ likely bugs (Cppcheck)", method: tool, tools: [cppcheck], applies_when: ["lang:C", "lang:C++"]}
+      - {id: RG-02.C27, title: ".NET compiler warnings and analyzers, with all security rules (dotnet build)", method: tool, tools: [dotnet], applies_when: [dotnet-project], exec_project: true}
+      - {id: RG-02.C28, title: "Swift likely crashes and bugs (SwiftLint)", method: tool, tools: [swiftlint], applies_when: ["lang:Swift"]}
 
   - id: RG-03
     slug: ai-integrity
@@ -111,6 +118,8 @@ audits:
       - {id: RG-04.C9, title: "Dependency update tool configured", method: native, tools: [rg-supply], applies_when: [dependencies]}
       - {id: RG-04.C10, title: "Release files signed by the expected signer (Cosign)", method: tool, tools: [cosign], applies_when: [release-files]}
       - {id: RG-04.C11, title: "Releases signed on GitHub (Scorecard)", method: tool, tools: [scorecard], applies_when: [github-repo]}
+      - {id: RG-04.C12, title: "Known vulnerabilities in the packages of the container image (Trivy)", method: tool, tools: [trivy-image], applies_when: [container-image]}
+      - {id: RG-04.C13, title: "Known vulnerabilities in the versions a manifest without a lockfile resolves to today", method: tool, tools: [resolved-deps]}
 
   - id: RG-05
     slug: security
@@ -217,6 +226,7 @@ audits:
       - {id: RG-10.C6, title: "JavaScript tests notice changes to the code (Stryker)", method: tool, tools: [stryker], applies_when: [stryker-config], exec_project: true}
       - {id: RG-10.C7, title: "Java tests notice changes to the code (PIT)", method: tool, tools: [pitest], applies_when: [pitest-config], exec_project: true}
       - {id: RG-10.C8, title: "Python tests notice changes to the code (mutmut)", method: tool, tools: [mutmut], applies_when: [mutmut-config], exec_project: true}
+      - {id: RG-10.C9, title: "Files no test runs, from a coverage report", method: native, tools: [rg-coverage], applies_when: [coverage-report]}
 
   - id: RG-11
     slug: database
@@ -304,7 +314,7 @@ audits:
     domain: operations
     description: Containers, Kubernetes, Terraform, CI/CD pipelines, secrets handling, network exposure and deployment safety.
     scope: Dockerfiles, compose files, manifests, IaC and CI workflows.
-    applies_when: [containers, iac, kubernetes, ci]
+    applies_when: [containers, iac, kubernetes, ci, laravel-artisan]
     standards: [{standard: CIS Benchmarks, id: Docker, version: "1.7"}, {standard: OWASP Top 10, id: A02, version: "2025"}, {standard: NIST SSDF, id: PO.5, version: "1.1"}]
     success: No high-severity misconfiguration in containers, IaC or pipelines.
     failure: Privileged containers, exposed secrets, injectable workflows.
@@ -318,6 +328,7 @@ audits:
       - {id: RG-16.C6, title: "Deployment, rollback and branch protection reviewed", method: agent, applies_when: [ci]}
       - {id: RG-16.C7, title: "Kubernetes manifests and Helm charts lint (KubeLinter)", method: tool, tools: [kube-linter], applies_when: [kubernetes]}
       - {id: RG-16.C8, title: "Branch protection and code review on GitHub (Scorecard)", method: tool, tools: [scorecard], applies_when: [github-repo]}
+      - {id: RG-16.C9, title: "Laravel route, config and view caches build for deployment", method: tool, tools: [laravel], applies_when: [laravel-artisan], exec_project: true}
 
   - id: RG-17
     slug: reliability

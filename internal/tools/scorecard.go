@@ -16,6 +16,9 @@ import (
 // TraitGitHubRepo is set by the command line of the user, never by the content of the project.
 const TraitGitHubRepo = "github-repo"
 
+// TraitCoverage is set by --coverage, never by a report found in the project.
+const TraitCoverage = "coverage-report"
+
 const (
 	scorecardToken     = "GITHUB_AUTH_TOKEN" //nolint:gosec // the name of a variable
 	scorecardBest      = 10

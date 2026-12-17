@@ -39,6 +39,17 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 	if err := tools.CheckGitHubRepo(f.githubRepo, perms.Network == model.NetworkOff); err != nil {
 		return engine.Options{}, usageErr("%v", err)
 	}
+	if err := tools.CheckImage(f.image); err != nil {
+		return engine.Options{}, usageErr("%v", err)
+	}
+	var reports []string
+	for _, c := range f.coverage {
+		abs, err := filepath.Abs(c)
+		if info, statErr := os.Stat(abs); err != nil || statErr != nil || !info.Mode().IsRegular() {
+			return engine.Options{}, usageErr("--coverage %s: not a readable file", c)
+		}
+		reports = append(reports, abs)
+	}
 	release, err := f.release.Checked()
 	if err != nil {
 		return engine.Options{}, usageErr("%v", err)
@@ -54,6 +65,12 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 	}
 	if f.loadTest && len(f.targets) == 0 {
 		return engine.Options{}, usageErr("--load-test needs --target with the URL of the page")
+	}
+	if f.authEnv != "" && len(f.targets) == 0 {
+		return engine.Options{}, usageErr("--auth-header-env needs --target with the URL of a test environment")
+	}
+	if _, err := pentest.AuthHeader(f.authEnv); err != nil {
+		return engine.Options{}, usageErr("--auth-header-env: %v", err)
 	}
 	if len(f.targets) > 0 {
 		for _, t := range f.targets {
@@ -78,6 +95,9 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 			if f.loadTest {
 				fmt.Fprintf(a.Stderr, "Each target will also get %d GET requests per second for %d seconds. Do not use a service that other people depend on.\n", pentest.LoadRate, pentest.LoadSeconds)
 			}
+			if f.authEnv != "" {
+				fmt.Fprintf(a.Stderr, "Every request to the targets will carry the login header in $%s, so the tests act as that account and links that change data change them for it. Use a test account on a test environment.\n", f.authEnv)
+			}
 			fmt.Fprint(a.Stderr, "Type 'yes' to confirm: ")
 			line, _ := bufio.NewReader(a.Stdin).ReadString('\n')
 			if strings.TrimSpace(strings.ToLower(line)) != "yes" {
@@ -85,6 +105,7 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 			}
 		}
 		perms.ActiveTesting, perms.ActiveTargets, perms.FuzzAPI, perms.Browser, perms.Crawl, perms.LoadTest = true, f.targets, f.fuzzAPI, f.browser, f.crawl, f.loadTest
+		perms.AuthHeaderEnv = f.authEnv
 	}
 	if f.all {
 		selection = nil
@@ -92,7 +113,7 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 	managed, _ := toolman.BinDir()
 	opts := engine.Options{
 		Root: r, ConfigPath: g.config, Profile: f.profile, Selection: selection, Permissions: perms,
-		Concurrency: f.concurrency, Timeout: f.timeout, Baseline: f.baseline, ManagedDirs: []string{managed}, Release: release, GitHubRepo: f.githubRepo,
+		Concurrency: f.concurrency, Timeout: f.timeout, Baseline: f.baseline, ManagedDirs: []string{managed}, Release: release, GitHubRepo: f.githubRepo, Coverage: reports, Image: f.image,
 	}
 	if !g.quiet {
 		opts.Progress = func(e engine.Event) {

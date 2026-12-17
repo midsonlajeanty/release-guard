@@ -30,6 +30,8 @@ type Options struct {
 	ManagedDirs []string
 	Release     tools.ReleaseFiles
 	GitHubRepo  string
+	Coverage    []string
+	Image       string
 }
 
 type Event struct {
@@ -110,6 +112,12 @@ func BuildPlan(ctx context.Context, opts Options) (*Plan, error) {
 	}
 	if opts.Release.Dir != "" {
 		profile.Traits = append(profile.Traits, tools.TraitReleaseFiles)
+	}
+	if opts.Image != "" {
+		profile.Traits = append(profile.Traits, tools.TraitImage)
+	}
+	if len(opts.Coverage) > 0 {
+		profile.Traits = append(profile.Traits, tools.TraitCoverage)
 	}
 	if opts.GitHubRepo != "" {
 		profile.Traits = append(profile.Traits, tools.TraitGitHubRepo)

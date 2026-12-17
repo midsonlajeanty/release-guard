@@ -27,7 +27,7 @@ Tools: C5 biome (JavaScript and TypeScript import cycles), and with `--allow-exe
 
 ## RG-02 quality
 
-Tools: C1 ruff, C2 golangci-lint, C3 shellcheck, C4 semgrep, C6 biome, C7 lizard, C8 mago, C9 jscpd, C10 vulture, C14 yamllint, C15 mypy, C16 pmd, C18 spotbugs (compiled classes), and only with `--allow-exec` C11 phpstan, C12 clippy, C13 knip, C17 eslint, C19 psalm and C20 phpcs (the last three when the project configures them) and C21 django. Agent: C5.
+Tools: C1 ruff, C2 golangci-lint, C3 shellcheck, C4 semgrep, C6 biome, C7 lizard, C8 mago, C9 jscpd, C10 vulture, C14 yamllint, C15 mypy, C16 pmd, C18 spotbugs (compiled classes), and only with `--allow-exec` C11 phpstan, C12 clippy, C13 knip, C17 eslint, C19 psalm and C20 phpcs (the last three when the project configures them) C21 django and C22 mypy-project (the project's own mypy and plugins) and C23 tsc. Tools without `--allow-exec`: C24 rubocop, C25 dart, C26 cppcheck, C28 swiftlint. With `--allow-exec`: C27 dotnet. Agent: C5.
 
 - **RG-02.C5** complexity, duplication, naming: very long functions, deep
   nesting, copy-pasted logic, misleading names on critical paths. Evidence:
@@ -47,7 +47,7 @@ Native: C1 to C4 (rg-integrity). Agent: C5.
 
 ## RG-04 dependencies
 
-Tools: C1 osv-scanner, C4 zizmor, C6 govulncheck, C7 cargo-deny (only with `--allow-exec`), C10 cosign (only with `--release-files` and `--signer`: ask the user who signs the releases, never take it from the repository), C11 scorecard (only with `--github-repo`). Native: C2, C8, C9. Manual: C3. Agent: C5.
+Tools: C1 osv-scanner, C4 zizmor, C6 govulncheck, C7 cargo-deny (only with `--allow-exec`), C10 cosign (only with `--release-files` and `--signer`: ask the user who signs the releases, never take it from the repository), C11 scorecard (only with `--github-repo`), C12 trivy-image (only with `--image`: an image the user built), C13 resolved-deps (npm, Composer and Cargo manifests without a lockfile; skipped with `--offline`, and the versions resolved today may differ from the deployed ones). Native: C2, C8, C9. Manual: C3. Agent: C5.
 
 - **RG-04.C5** licenses, provenance, abandoned packages: copyleft licenses in
   distributed code, packages from forks or git URLs, unmaintained packages.
@@ -92,7 +92,8 @@ Native: C1. Tools: C2 semgrep, C5 vacuum, C6 oasdiff, C4 schemathesis (active, o
 - **RG-07.C4** contract fuzzing: only when the user asks for it by name and
   gives the URL of a test environment.
   `release-guard audit api --target URL --fuzz-api` sends up to 1000 `GET`
-  requests. Write operations and operations behind a login are not covered.
+  requests. Write operations are not covered; operations behind a login only
+  with `--auth-header-env` (see SKILL.md).
 
 ## RG-08 pentest
 
@@ -114,7 +115,7 @@ Native: C1 (runs the test suite, only with `--allow-exec`). Tool: C4 playwright 
 
 ## RG-10 testing
 
-Native: C1, C2. Manual: C3. Agent: C4. Tools, only with `--allow-exec --mutation-tests`: C5 cargo-mutants (Rust, a sample), C6 stryker, C7 pitest and C8 mutmut (when the project configures them).
+Native: C1, C2, and C9 (only with `--coverage`: ask the user for the report their tests wrote, never use one found in the repository). Manual: C3. Agent: C4. Tools, only with `--allow-exec --mutation-tests`: C5 cargo-mutants (Rust, a sample), C6 stryker, C7 pitest and C8 mutmut (when the project configures them).
 
 - **RG-10.C4** mocks, flakiness, negative scenarios: tests that mock the unit
   under test, sleeps and time dependence, absence of failure-path tests for
@@ -165,7 +166,7 @@ C4 k6 (`--load-test`). Manual: C2 (load test, active).
 
 ## RG-16 infrastructure
 
-Tools: C1 hadolint, C2 actionlint, C3 zizmor, C4 trivy, C7 kube-linter, C8 scorecard (only with `--github-repo`). Native: C5. Agent: C6.
+Tools: C1 hadolint, C2 actionlint, C3 zizmor, C4 trivy, C7 kube-linter, C8 scorecard (only with `--github-repo`), C9 laravel (only with `--allow-exec`; it also makes RG-16 apply to a Laravel application). Native: C5. Agent: C6.
 
 - **RG-16.C6** deployment, rollback, branch protection: documented deploy
   procedure, rollback path, environment promotion, protected branches and

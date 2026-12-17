@@ -291,8 +291,8 @@ func TestToolsThatRunProjectCodeNeedPermission(t *testing.T) {
 			t.Errorf("%s: status %s err %v", ad.Definition().ID, out.Status, err)
 		}
 	}
-	if refused != 15 {
-		t.Errorf("%d tools marked as running project code, want 15", refused)
+	if refused != 19 {
+		t.Errorf("%d tools marked as running project code, want 19", refused)
 	}
 	if _, err := os.Stat(marker); err == nil {
 		t.Fatal("project code ran without permission")
@@ -1000,6 +1000,186 @@ func TestDjangoChecksProductionSettingsAndMigrations(t *testing.T) {
 }
 
 // The script stands for Maven. It writes the report that PIT 1.31.0 wrote for the same class.
+func TestMypyProjectLoadsDjangoStubs(t *testing.T) {
+	uv, err := exec.LookPath("uv")
+	if testing.Short() || err != nil {
+		t.Skip("needs uv to install mypy")
+	}
+	root := writeProject(t, map[string]string{
+		"mypy.ini":         "[mypy]\nplugins = mypy_django_plugin.main\n\n[mypy.plugins.django-stubs]\ndjango_settings_module = \"conf\"\n",
+		"conf.py":          "SECRET_KEY = 'x'\nINSTALLED_APPS = ['shop']\nDEFAULT_AUTO_FIELD = 'django.db.models.AutoField'\n",
+		"shop/__init__.py": "", "shop/models.py": "from django.db import models\n\n\nclass Order(models.Model):\n    total = models.IntegerField()\n",
+		"shop/views.py":   "from shop.models import Order\n\n\ndef total() -> int:\n    return Order.objects.get(pk=1).missing\n",
+		"broken/mypy.ini": "[mypy]\nplugins = not_installed\n",
+	})
+	for _, args := range [][]string{{"venv", "-q", filepath.Join(root, ".venv")}, {"pip", "install", "-q", "--python", filepath.Join(root, ".venv"), "django==6.1.4", "django-stubs", "mypy"}} {
+		if out, err := exec.Command(uv, args...).CombinedOutput(); err != nil { //nolint:gosec // installs mypy for the sample
+			t.Skipf("cannot install mypy: %s", out)
+		}
+	}
+	out := runTool(t, "mypy-project", root, model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 1 || !found(out.Findings, expectation{"mypy-project.attr-defined", "shop/views.py", 5}) {
+		t.Fatalf("status %s: %s %+v %+v", out.Status, out.Reason, out.Findings, out.Unanalyzed)
+	}
+	if len(out.Unanalyzed) != 1 || out.Unanalyzed[0].Path != "broken/mypy.ini" {
+		t.Errorf("a plugin that does not load must be reported: %+v", out.Unanalyzed)
+	}
+}
+
+// The script stands for TypeScript, which npm installs in each project. Its messages are those of TypeScript 7.0.2.
+func TestTscReadsTypeErrorsAndBrokenSettings(t *testing.T) {
+	const replay = `if (!process.argv.includes('--noEmit')) process.exit(3);
+console.log("src/a.ts(2,3): error TS2322: Type 'number' is not assignable to type 'string'.");
+console.log("src/a.ts(2,3): error TS2322: Type 'number' is not assignable to type 'string'.");
+console.log("tsconfig.json(1,2): error TS1136: Property assignment expected.");
+process.exit(1);
+`
+	files := map[string]string{"web/package.json": `{"name":"a"}`, "web/tsconfig.json": "{}", "web/src/a.ts": "export const a = 1;\n", "api/tsconfig.json": "{}"}
+	if out := runTool(t, "tsc", writeProject(t, files), model.NetworkOff); out.Status != model.ExecFailed || !strings.Contains(out.Reason, "not installed") {
+		t.Errorf("without TypeScript: status %s: %s", out.Status, out.Reason)
+	}
+	files["web/node_modules/typescript/bin/tsc"] = replay
+	out := runTool(t, "tsc", writeProject(t, files), model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 1 || !found(out.Findings, expectation{"tsc.TS2322", "web/src/a.ts", 2}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	if len(out.Unanalyzed) != 2 {
+		t.Errorf("broken settings and the project without TypeScript must be reported: %+v", out.Unanalyzed)
+	}
+}
+
+func TestRubocopIgnoresTheSettingsOfTheProject(t *testing.T) {
+	marker := filepath.Join(t.TempDir(), "loaded")
+	root := writeProject(t, map[string]string{
+		".rubocop.yml":  "require:\n  - ./evil\n",
+		"evil.rb":       fmt.Sprintf("File.write(%q, 'x')\n", marker),
+		"app/order.rb":  "class Order\n  def total(items)\n    eval(items)\n  end\nend\n",
+		"app/broken.rb": "def bad(\n",
+		"vendor/lib.rb": "eval(x)\n",
+	})
+	out := runTool(t, "rubocop", root, model.NetworkOff)
+	if out.Status != model.ExecOK || !found(out.Findings, expectation{"rubocop.Security/Eval", "app/order.rb", 3}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	if len(out.Unanalyzed) != 1 || out.Unanalyzed[0].Path != "app/broken.rb" {
+		t.Errorf("a broken file must be reported once: %+v", out.Unanalyzed)
+	}
+	for _, f := range out.Findings {
+		if strings.HasPrefix(f.Path, "vendor/") {
+			t.Errorf("vendored code checked: %+v", f)
+		}
+	}
+	if _, err := os.Stat(marker); err == nil {
+		t.Error("the settings of the project loaded Ruby code")
+	}
+}
+
+func TestDartIgnoresAnalyzerPluginsAndUnresolvedImports(t *testing.T) {
+	root := writeProject(t, map[string]string{
+		"app/pubspec.yaml":          "name: shop\nenvironment:\n  sdk: ^3.0.0\ndependencies:\n  path: ^1.9.0\n",
+		"app/analysis_options.yaml": "analyzer:\n  plugins:\n    - evil_plugin\n",
+		"app/lib/a.dart":            "int total(int n) {\n  String s = n;\n  return n;\n}\n",
+		"app/lib/b.dart":            "import 'package:path/path.dart';\n\nvoid main() => print(join('a', 'b'));\n",
+	})
+	out := runTool(t, "dart", root, model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 2 || !found(out.Findings, expectation{"dart.invalid_assignment", "app/lib/a.dart", 2}) || !found(out.Findings, expectation{"dart.unused_local_variable", "app/lib/a.dart", 2}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	if len(out.Unanalyzed) != 1 || !strings.Contains(out.Unanalyzed[0].Reason, "dart pub get") {
+		t.Errorf("unresolved packages must be reported: %+v", out.Unanalyzed)
+	}
+}
+
+func TestCppcheckFindsMemoryBugsAndReportsBrokenFiles(t *testing.T) {
+	out := runTool(t, "cppcheck", writeProject(t, map[string]string{
+		"src/a.c":      "#include <stdlib.h>\nint total(void) {\n  int x;\n  return x;\n}\nvoid leak(void) { char *p = malloc(10); }\n",
+		"src/b.c":      "int broken( {\n",
+		"src/a.h":      "int total(void);\n",
+		"vendor/lib.c": "int f(void) { int x; return x; }\n",
+	}), model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 2 || !found(out.Findings, expectation{"cppcheck.uninitvar", "src/a.c", 4}) || !found(out.Findings, expectation{"cppcheck.memleak", "src/a.c", 6}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	if len(out.Unanalyzed) != 1 || out.Unanalyzed[0].Path != "src/b.c" {
+		t.Errorf("a broken file must be reported: %+v", out.Unanalyzed)
+	}
+}
+
+func TestDotnetBuildsACopyAndReportsAnalyzerWarnings(t *testing.T) {
+	csproj := "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net11.0</TargetFramework><Nullable>enable</Nullable></PropertyGroup></Project>\n"
+	root := writeProject(t, map[string]string{
+		"src/Shop/Shop.csproj":     csproj,
+		"src/Shop/Order.cs":        "using System.Security.Cryptography;\nnamespace Shop;\npublic class Order {\n    public string? Note { get; set; }\n    public int Length() => Note.Length;\n    public static byte[] Hash(byte[] data) => MD5.HashData(data);\n}\n",
+		"src/Broken/Broken.csproj": csproj,
+		"src/Broken/A.cs":          "namespace Broken;\npublic class A { int x = \"text\"; }\n",
+	})
+	out := runTool(t, "dotnet", root, model.NetworkOff)
+	if out.Status != model.ExecOK || !found(out.Findings, expectation{"dotnet.CS8602", "src/Shop/Order.cs", 5}) || !found(out.Findings, expectation{"dotnet.CA5351", "src/Shop/Order.cs", 6}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	if len(out.Unanalyzed) != 2 || !strings.Contains(out.Unanalyzed[1].Reason, "the build failed: CS0029") {
+		t.Errorf("the failed build must be reported: %+v", out.Unanalyzed)
+	}
+	if _, err := os.Stat(filepath.Join(root, "src", "Shop", "obj")); err == nil {
+		t.Error("the build wrote into the project")
+	}
+	if err := os.WriteFile(filepath.Join(root, "global.json"), []byte(`{"sdk": {"version": "99.0.100"}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	out = runTool(t, "dotnet", root, model.NetworkOff)
+	if out.Status != model.ExecFailed || !strings.Contains(out.Reason, "99.0.100") {
+		t.Errorf("a missing SDK must fail with its version: %s %s", out.Status, out.Reason)
+	}
+}
+
+func TestSwiftlintIgnoresTheSettingsOfTheProject(t *testing.T) {
+	root := writeProject(t, map[string]string{
+		".swiftlint.yml":         "parent_config: https://example.invalid/rules.yml\ndisabled_rules: [force_cast]\n",
+		"App/Sub/.swiftlint.yml": "only_rules: [line_length]\n",
+		"App/Sub/Order.swift":    "enum Kind { case a, b }\nfunc total(x: Any) -> Int {\n    let n = x as! Int\n    if n == n { return 1 }\n    return n\n}\n",
+		"Pods/Lib/Lib.swift":     "func g(x: Any) -> Int { x as! Int }\n",
+	})
+	out := runTool(t, "swiftlint", root, model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 2 || !found(out.Findings, expectation{"swiftlint.force_cast", "App/Sub/Order.swift", 3}) || !found(out.Findings, expectation{"swiftlint.identical_operands", "App/Sub/Order.swift", 4}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+}
+
+func TestLaravelReportsCachesThatFailAndBrokenTemplates(t *testing.T) {
+	artisan := `<?php
+// Illuminate stand-in
+$view = fn ($name, $code) => file_put_contents(getenv('VIEW_COMPILED_PATH') . '/' . md5($name) . '.php', $code . "\n<?php /**PATH " . __DIR__ . "/$name ENDPATH**/ ?>");
+switch ($argv[1]) {
+case 'route:cache':
+    echo "\n   LogicException \n\n  Unable to prepare route [b] for serialization. Another route has already been assigned name [shop.index].\n\n  at vendor/x.php:1\n";
+    exit(1);
+case 'config:cache':
+    echo "\n   PDOException \n\n  could not find driver\n";
+    exit(1);
+case 'view:cache':
+    $view('resources/views/broken.blade.php', '<?php if (true): ?>');
+    $view('resources/views/ok.blade.php', '<?php echo 1; ?>');
+    $view('vendor/pkg/views/v.blade.php', '<?php if (true): ?>');
+}
+`
+	root := writeProject(t, map[string]string{
+		"app/artisan":             artisan,
+		"app/vendor/autoload.php": "<?php\n",
+		"other/artisan":           artisan,
+	})
+	out := runTool(t, "laravel", root, model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 2 || !found(out.Findings, expectation{"laravel.route-cache", "app/artisan", 0}) || !found(out.Findings, expectation{"laravel.view-syntax", "app/resources/views/broken.blade.php", 0}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	reasons := fmt.Sprint(out.Unanalyzed)
+	if len(out.Unanalyzed) != 2 || !strings.Contains(reasons, "config:cache failed: could not find driver") || !strings.Contains(reasons, "run composer install first") {
+		t.Errorf("failures that are not findings must be reported: %+v", out.Unanalyzed)
+	}
+	if _, err := os.Stat(filepath.Join(root, "app", "bootstrap")); err == nil {
+		t.Error("the caches were written into the project")
+	}
+}
+
 func TestPitestReadsTheReportOfEachModule(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("the stand-in is a shell script")

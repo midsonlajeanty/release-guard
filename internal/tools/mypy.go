@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/midsonlajeanty/release-guard/internal/discovery"
 	"github.com/midsonlajeanty/release-guard/internal/model"
 )
 
@@ -130,4 +131,70 @@ func parseMypy(raw []byte) ([]mypyMessage, error) {
 		out = append(out, m)
 	}
 	return out, nil
+}
+
+type mypyProjectAdapter struct{}
+
+func (mypyProjectAdapter) Definition() Definition {
+	return Definition{
+		ID: "mypy-project", Name: "mypy (project version and settings)", Kind: "external", Binary: "python3", Homepage: "https://mypy-lang.org",
+		License: "MIT", Capabilities: []string{"python-types"}, Platforms: allPlatforms,
+		Install: []string{"add mypy, and plugins such as django-stubs, to the development dependencies of the project, installed in .venv or venv"}, Network: "whatever the plugins of the project do",
+		Risk: RiskExecProject, Timeout: 10 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"--version"},
+		Notes: "Requires --allow-exec: runs the mypy of the project's .venv or venv with its settings and plugins (django-stubs, pydantic), which load the code of the project. Finds what the plain mypy check cannot: wrong fields of Django models, third-party types. The version shown is the version of the system Python.",
+	}
+}
+
+func (mypyProjectAdapter) Applicable(p model.ProjectProfile) (bool, string) {
+	return has(p, discovery.GroupMypyConfig, "no mypy settings in the project")
+}
+
+func (mypyProjectAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
+	if !rc.Permissions.ExecProject {
+		return execRefused(), nil
+	}
+	combined := Output{Status: model.ExecOK}
+	ran := false
+	for i, pkg := range configDirs(rc.Profile, discovery.GroupMypyConfig) {
+		dir := filepath.Join(rc.Root, filepath.FromSlash(pkg))
+		config := configFile(rc.Profile, discovery.GroupMypyConfig, pkg)
+		python := projectPython(rc.Root, dir)
+		if python == "" {
+			combined.unanalyzed(config, 0, "no .venv or venv: install the development dependencies first")
+			continue
+		}
+		rc.Binary = python
+		out, err := run(ctx, rc, dir, nil, "-m", "mypy", "--config-file="+filepath.Base(config), "--cache-dir="+filepath.Join(rc.TempDir, fmt.Sprintf("mypy-%d", i)),
+			"--no-error-summary", "--output=json", ".")
+		if err != nil || out.Status != model.ExecOK {
+			return out, err
+		}
+		messages, parseErr := parseMypy(out.Raw)
+		text := strings.TrimSpace(string(out.Stderr) + "\n" + string(out.Raw))
+		switch {
+		case strings.Contains(text, "No module named mypy"):
+			combined.unanalyzed(config, 0, "mypy is not installed in the environment of the project")
+			continue
+		case parseErr != nil || out.ExitCode > mypyBlocked || (out.ExitCode != 0 && len(messages) == 0):
+			combined.unanalyzed(config, 0, "mypy failed: "+lastText(text))
+			continue
+		}
+		ran = true
+		combined.Command = out.Command
+		combined.Raw = append(combined.Raw, out.Raw...)
+		for _, m := range messages {
+			rel := path.Join(pkg, filepath.ToSlash(m.File))
+			switch {
+			case out.ExitCode == mypyBlocked || m.Code == "syntax":
+				combined.unanalyzed(rel, max(m.Line, 0), m.Message)
+			case m.Severity == "error" && m.Code != "var-annotated":
+				combined.Findings = append(combined.Findings, RawFinding{
+					RuleID: "mypy-project." + m.Code, Title: firstSentence(m.Message), Description: m.Message, Severity: model.SeverityLow, Confidence: model.ConfidenceHigh, Kind: model.KindDetected,
+					Path: rel, Line: m.Line, Column: m.Column + 1, ControlID: "RG-02.C22",
+					Recommendation: "Fix the type error or the annotation. See https://mypy.readthedocs.io/en/stable/error_code_list.html",
+				})
+			}
+		}
+	}
+	return combined.unlessAllFailed(ran), nil
 }

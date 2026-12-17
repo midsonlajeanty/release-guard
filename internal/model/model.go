@@ -372,6 +372,7 @@ type Permissions struct {
 	Browser       bool     `json:"browser,omitempty"`
 	Crawl         bool     `json:"crawl,omitempty"`
 	LoadTest      bool     `json:"load_test,omitempty"`
+	AuthHeaderEnv string   `json:"auth_header_env,omitempty"`
 }
 
 const (

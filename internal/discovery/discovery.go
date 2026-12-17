@@ -31,6 +31,12 @@ const (
 	GroupCompose    = "compose"
 	GroupHelm       = "helm"
 	GroupPython     = "python"
+	GroupRuby       = "ruby"
+	GroupPubspec    = "pubspec"
+	GroupCpp        = "c-cpp"
+	GroupDotnet     = "dotnet-project"
+	GroupSwift      = "swift"
+	GroupArtisan    = "laravel-artisan"
 	GroupSource     = "source"
 	GroupTest       = "test"
 	GroupOpenAPI    = "openapi"
@@ -46,6 +52,8 @@ const (
 	GroupProseRules  = "prose-rules"
 	GroupDjango      = "django-manage"
 	GroupMutmut      = "mutmut-config"
+	GroupMypyConfig  = "mypy-config"
+	GroupTSConfig    = "tsconfig"
 	GroupPitest      = "pitest-config"
 	GroupStryker     = "stryker-config"
 	GroupPlaywright  = "playwright-config"
@@ -154,6 +162,8 @@ var composeName = regexp.MustCompile(`^(docker-)?compose(\.[\w-]+)?\.ya?ml$`)
 
 var testNamePattern = regexp.MustCompile(`(?i)(^test_.*\.py$|_test\.(py|go|rb|exs)$|\.(test|spec)\.[cm]?[jt]sx?$|Tests?\.(java|kt|cs|php|swift)$|_spec\.rb$|_test\.dart$)`)
 
+func IsTestFile(rel string) bool { return isTestPath(rel, path.Base(rel)) }
+
 func isTestPath(rel, name string) bool {
 	if testNamePattern.MatchString(name) {
 		return true
@@ -182,6 +192,12 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 		switch lang {
 		case "Python":
 			d.files[GroupPython] = append(d.files[GroupPython], rel)
+		case "Swift":
+			d.files[GroupSwift] = append(d.files[GroupSwift], rel)
+		case "C", "C++":
+			d.files[GroupCpp] = append(d.files[GroupCpp], rel)
+		case "Ruby":
+			d.files[GroupRuby] = append(d.files[GroupRuby], rel)
 		case "Go":
 			d.files[GroupGo] = append(d.files[GroupGo], rel)
 		case "Shell":
@@ -236,6 +252,10 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 		d.add("infra", "helm")
 		d.traits["kubernetes"] = true
 	case name == ".importlinter" || name == "setup.cfg" || name == "pyproject.toml":
+		if name != ".importlinter" && mypyConfig.Match(readSmall(abs)) {
+			d.files[GroupMypyConfig] = append(d.files[GroupMypyConfig], rel)
+			d.traits[GroupMypyConfig] = true
+		}
 		if name != ".importlinter" && mutmutConfig.Match(readSmall(abs)) {
 			d.files[GroupMutmut] = append(d.files[GroupMutmut], rel)
 			d.traits[GroupMutmut] = true
@@ -244,6 +264,12 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 			d.files[GroupImportRules] = append(d.files[GroupImportRules], rel)
 			d.traits[GroupImportRules] = true
 		}
+	case name == "tsconfig.json":
+		d.files[GroupTSConfig] = append(d.files[GroupTSConfig], rel)
+		d.traits[GroupTSConfig] = true
+	case name == "mypy.ini" || name == ".mypy.ini":
+		d.files[GroupMypyConfig] = append(d.files[GroupMypyConfig], rel)
+		d.traits[GroupMypyConfig] = true
 	case name == "deptrac.yaml" || name == "deptrac.php":
 		d.files[GroupLayerRules] = append(d.files[GroupLayerRules], rel)
 		d.traits[GroupLayerRules] = true
@@ -256,6 +282,9 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 	case name == "phpcs.xml" || name == "phpcs.xml.dist" || name == ".phpcs.xml" || name == ".phpcs.xml.dist":
 		d.files[GroupPHPCS] = append(d.files[GroupPHPCS], rel)
 		d.traits[GroupPHPCS] = true
+	case name == "artisan" && bytes.Contains(readSmall(abs), []byte("Illuminate")):
+		d.files[GroupArtisan] = append(d.files[GroupArtisan], rel)
+		d.traits[GroupArtisan] = true
 	case name == "manage.py" && bytes.Contains(readSmall(abs), []byte("DJANGO_SETTINGS_MODULE")):
 		d.files[GroupDjango] = append(d.files[GroupDjango], rel)
 		d.traits[GroupDjango] = true
@@ -303,6 +332,7 @@ var (
 	postgresHint     = regexp.MustCompile(`(?im)(image:\s*["']?[\w./-]*(postgres|postgis|timescaledb)|provider\s*=\s*"postgres|DB_CONNECTION\s*=\s*"?pgsql|postgres(ql)?(\+\w+)?://)`)
 	strykerConfig    = regexp.MustCompile(`^\.?stryker\.conf(ig)?\.(json|[cm]?js)$`)
 	playwrightConfig = regexp.MustCompile(`^playwright\.config\.[cm]?[jt]s$`)
+	mypyConfig       = regexp.MustCompile(`(?m)^\s*\[(tool\.mypy|mypy)\]`)
 	mutmutConfig     = regexp.MustCompile(`(?m)^\s*\[(tool\.)?mutmut\]`)
 	importContracts  = regexp.MustCompile(`(?m)^\s*\[(tool\.)?importlinter\]`)
 	flywayMigration  = regexp.MustCompile(`^[VU]\d[\w.]*__.+\.sql$`)
@@ -460,10 +490,14 @@ func (d *discoverer) detectManifest(abs, rel, name string) {
 		deps = regexAll(readSmall(abs), `(?m)^\s*gem\s+["']([^"']+)["']`)
 	case "pubspec.yaml":
 		eco, pm = "pub", "pub"
+		d.files[GroupPubspec] = append(d.files[GroupPubspec], rel)
+		d.traits[GroupPubspec] = true
 		textMatch = readSmall(abs)
 		deps = regexAll(textMatch, `(?m)^  ([a-z_][a-z0-9_]*):`)
 	default:
 		if strings.HasSuffix(name, ".csproj") || strings.HasSuffix(name, ".fsproj") {
+			d.files[GroupDotnet] = append(d.files[GroupDotnet], rel)
+			d.traits[GroupDotnet] = true
 			eco, pm = "nuget", "dotnet"
 			textMatch = readSmall(abs)
 			deps = regexAll(textMatch, `PackageReference\s+Include="([^"]+)"`)

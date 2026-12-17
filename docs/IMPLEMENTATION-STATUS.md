@@ -18,7 +18,7 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 | Core engine (plan, worker pool, timeouts, cancellation, partial runs) | done | engine and CLI tests |
 | Project discovery | done | `discovery_test.go`, fixtures' expected discovery |
 | Audit registry (RG-01 to RG-20, 96 controls) | done | `catalog_test.go` |
-| Tool registry and adapters (50 external, 9 native, 1 active probe) | done | `external_test.go` and `unanalyzed_test.go` run the scanners for real; OSV-Scanner, its license mode and govulncheck through the networked benchmark |
+| Tool registry and adapters (60 external, 10 native, 1 active probe) | done | `external_test.go` and `unanalyzed_test.go` run the scanners for real; OSV-Scanner, its license mode and govulncheck through the networked benchmark |
 | Files a scanner could not analyze: reported, control WARNING, gate condition | done | `unanalyzed_test.go` runs nineteen scanners on broken files; engine and policy tests |
 | Verified tool installation | done | `toolman_test.go`; manual install of actionlint, Hadolint, ShellCheck with checksum verification |
 | Policy engine and gate | done | `policy_test.go` |
@@ -35,8 +35,19 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 | Active testing scope gate, passive probe, contract fuzzing, browser checks and crawl | done | `fuzz_test.go`, `page_test.go` and `crawl_test.go` run Schemathesis, Lighthouse and OWASP ZAP against local servers; `pentest_test.go` with `httptest` (budget, methods, findings, no exfiltration) and scope table |
 | Playwright (`--allow-exec`) | done | `unanalyzed_test.go` reads a recorded report: failed, unstable and skipped tests, missing browsers and reference images |
 | k6 (`--target --load-test`) | done | `load_test.go` runs it on a local server: healthy, slow, failing and private pages, and the request limit |
+| Dependencies without a lockfile | done | `resolve_test.go` (stand-in npm; real npm and Composer with `RG_TEST_NETWORK=1`); a Cargo crate with a hostile `.cargo/config.toml` resolved from crates.io and flagged RUSTSEC-2021-0003 |
+| Laravel caches | done | `unanalyzed_test.go` uses a stand-in artisan with the real `php -l`; on a fresh Laravel 13 app it finds a duplicate route name, a closure in config and two broken templates, and nothing once they are removed |
+| SwiftLint | done | `unanalyzed_test.go` checks that the settings of the project are ignored; verified install tried on Linux; same 78 findings as a direct run on Alamofire. Not installed in CI, so its test is skipped there |
+| dotnet build | done | `unanalyzed_test.go` builds a copy with the real SDK and checks that nothing is written in the project |
+| Cppcheck | done | `unanalyzed_test.go` runs it on planted bugs and a broken file; same findings as a direct run on cJSON, two of them merged as same line and CWE. Not installed by mise, so skipped in CI |
+| dart analyze | done | `unanalyzed_test.go` runs it and checks that analyzer plugins and unresolved packages are left out; same findings as a direct run on dart-lang/core args |
+| RuboCop | done | `unanalyzed_test.go` runs it and checks that a hostile .rubocop.yml is ignored; same 173 findings as a direct run on Sinatra |
+| Container images (`--image`) | done | `image_test.go` reads a report Trivy wrote for an Alpine 3.18.0 image; run on a real local image |
+| Coverage reports (`--coverage`) | done | `coverage_test.go` reads the four formats; figures checked against coverage.py, go tool cover and JaCoCo |
 | OpenSSF Scorecard (`--github-repo`) | partial | `scorecard_test.go` reads a report published by OpenSSF through a stand-in; not yet run against GitHub with a real token |
 | Cosign (`--release-files`, `--signer`) | done | `cosign_test.go` runs it without network on the signed checksums of SOPS 3.13.3: right and wrong signer, changed list, changed file, unsigned file |
+| tsc (`--allow-exec`) | done | `unanalyzed_test.go` reads messages recorded from TypeScript 7.0.2; broken settings are reported |
+| mypy with the project settings (`--allow-exec`) | done | `unanalyzed_test.go` installs mypy and django-stubs; a plugin that does not load is reported |
 | Django checks (`--allow-exec`) | done | `unanalyzed_test.go` installs Django and checks production settings, a model warning and a missing migration |
 | mutmut (`--allow-exec --mutation-tests`) | done | `unanalyzed_test.go` reads recorded results through a stand-in for mutmut |
 | PIT (`--allow-exec --mutation-tests`) | done for Maven | `unanalyzed_test.go` reads a recorded report through a stand-in for Maven |

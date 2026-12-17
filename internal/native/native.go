@@ -20,7 +20,7 @@ const (
 )
 
 func All() []tools.Adapter {
-	return []tools.Adapter{integrity{}, supply{}, binaries{}, configCheck{}, docs{}, testInventory{}, observability{}, a11y{}, testRun{}}
+	return []tools.Adapter{integrity{}, supply{}, binaries{}, configCheck{}, docs{}, testInventory{}, observability{}, a11y{}, testRun{}, coverage{}}
 }
 
 func define(id, name string, caps []string, status tools.Status, notes string) tools.Definition {

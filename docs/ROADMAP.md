@@ -19,10 +19,21 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 - mypy (Python types), PMD (Java likely bugs) and, with `--allow-exec`, the project's own ESLint.
 - SpotBugs with Find Security Bugs (compiled Java classes).
 - oasdiff (breaking OpenAPI changes since the last release).
-- With `--allow-exec`, the project's own browser tests (Playwright), and the deployment, model and migration checks of Django.
+- With `--allow-exec`, the project's own browser tests (Playwright), the deployment, model and migration checks of Django, the project's own mypy with its plugins, and TypeScript types (tsc).
+- With `--browser`, each page is checked at a mobile and a desktop width.
+- With `--auth-header-env`, active tests run behind a login: the local gate adds an Authorization or Cookie header read from the environment.
 - With `--target --load-test`, a small load test of a page (k6).
 - With `--release-files` and `--signer`, the Sigstore signatures of the files to publish (Cosign).
 - With `--github-repo` and a token, the branch protection, reviews and signed releases of the GitHub repository (OpenSSF Scorecard).
+- With `--coverage`, a coverage report from Cobertura, LCOV, JaCoCo or Go: files that no test runs.
+- Manifests without a lockfile: npm, Composer and Cargo versions resolved today and checked with OSV-Scanner.
+- With `--allow-exec`, Laravel route, config and view caches are built in a copy, as at deployment.
+- SwiftLint for Swift: likely crashes and bugs only, with settings of Release Guard.
+- With `--allow-exec`, .NET projects are built in a copy and their compiler and analyzer warnings reported.
+- Cppcheck for C and C++: likely memory and pointer bugs.
+- dart analyze for Dart and Flutter: errors and warnings, without the analyzer plugins of the project.
+- RuboCop for Ruby: likely bugs and security cops, with settings of Release Guard.
+- With `--image`, the packages of a container image built on this machine (Trivy).
 - With `--allow-exec`, the project's own Psalm and PHP_CodeSniffer settings (PHP).
 - With `--allow-exec --mutation-tests`, mutation tests: cargo-mutants (Rust) and the project's own Stryker (JavaScript, TypeScript), PIT (Java, Maven) and mutmut (Python).
 - With `--allow-exec`, architecture rules declared by the project: Import Linter (Python) and Deptrac (PHP).
@@ -39,10 +50,7 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 
 ## 0.6: rendered and runtime checks
 
-- OWASP ZAP behind a login, on a test environment.
-- Playwright: pages behind a login and several screen widths for RG-12 and RG-14.
-- Schemathesis with credentials and write operations, on a test environment the operator declares disposable.
-- Coverage import (LCOV, Cobertura, Go cover profiles) for RG-10.
+- Schemathesis write operations, on a test environment the operator declares disposable.
 
 ## 0.7: architecture and incremental runs
 

@@ -15,8 +15,11 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | cargo-mutants | external | tested | MIT | executes-project-code | downloads the crates of Cargo.lock when network=metadata | 27.1.0 (`tools install`) | mutation-testing |
 | Clippy | external | tested | MIT OR Apache-2.0 | executes-project-code | downloads the crates of Cargo.lock when network=metadata | - | rust-lint |
 | Cosign | external | tested | Apache-2.0 | passive | downloads the public keys of Sigstore when network=metadata | 3.1.6 (`tools install`) | release-signatures |
+| Cppcheck | external | tested | GPL-3.0 | passive | none | - | c-cpp-analysis |
+| Dart analyzer | external | tested | BSD-3-Clause | passive | none | - | dart-analysis |
 | Deptrac (project version) | external | tested | MIT | executes-project-code | none | - | php-architecture |
 | Django checks (project version) | external | tested | BSD-3-Clause | executes-project-code | whatever the settings of the project do | - | django-deployment, django-migrations |
+| .NET build analyzers (project version) | external | tested | MIT | executes-project-code | NuGet restores the packages of the project when network=metadata | - | dotnet-analysis |
 | ESLint (project version) | external | tested | MIT | executes-project-code | none | - | javascript-lint, typescript-lint |
 | Gitleaks | external | tested | MIT | passive | none | 8.30.1 (`tools install`) | secrets |
 | golangci-lint | external | tested | GPL-3.0 (invoked as a separate program, never linked or redistributed) | loads-project-config | none (GOTOOLCHAIN=local, GOFLAGS=-mod=readonly, GOPROXY=off when offline) | - | go-lint, go-sast |
@@ -27,6 +30,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | k6 | external | tested | AGPL-3.0 | active-network-testing | connects only to authorized targets | 2.4.0 (`tools install`) | load-testing |
 | Knip | external | tested | ISC | executes-project-code | none | - | dead-code |
 | KubeLinter | external | tested | Apache-2.0 | passive | none | 0.8.3 (`tools install`) | kubernetes-lint, helm-lint |
+| Laravel deployment caches (project version) | external | tested | MIT | executes-project-code | whatever the service providers of the project do | - | laravel-deployment |
 | Lighthouse | external | tested | Apache-2.0 | active-network-testing | connects only to authorized targets | - | rendered-accessibility, page-performance |
 | Lizard | external | tested | MIT | passive | none | - | complexity |
 | lychee | external | tested | MIT OR Apache-2.0 | passive | none | 0.24.2 (`tools install`) | link-check |
@@ -34,6 +38,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | markdownlint | external | tested | MIT | passive | none | - | markdown-lint |
 | mutmut (project version) | external | tested | BSD-3-Clause | executes-project-code | whatever the tests of the project do | - | mutation-testing |
 | mypy | external | tested | MIT | passive | none | - | python-types |
+| mypy (project version and settings) | external | tested | MIT | executes-project-code | whatever the plugins of the project do | - | python-types |
 | oasdiff | external | tested | Apache-2.0 | passive | none (remote references are not followed) | 1.45.0 (`tools install`) | api-breaking-changes |
 | OSV-Scanner (licenses) | external | tested | Apache-2.0 | passive | sends package names and versions to api.osv.dev and deps.dev when network=metadata; does not run offline | - | dependency-licenses |
 | OSV-Scanner | external | tested | Apache-2.0 | passive | sends package names and versions to api.osv.dev when network=metadata; offline mode needs a previously downloaded database | 2.7.1 (`tools install`) | dependency-vulnerabilities, sbom |
@@ -43,9 +48,11 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Playwright (project version) | external | tested | Apache-2.0 | executes-project-code | whatever the tests of the project do | - | browser-tests |
 | PMD | external | tested | BSD-4-Clause AND Apache-2.0 | passive | none | - | java-lint |
 | Psalm (project version) | external | tested | MIT | executes-project-code | none | - | php-types |
+| Dependencies resolved without a lockfile (OSV-Scanner) | external | tested | Apache-2.0 | passive | asks the package registries for versions and sends package names and versions to api.osv.dev; skipped offline | - | dependency-vulnerabilities |
 | Release Guard static markup accessibility | native | tested | Apache-2.0 | passive | none | - | img-alt, html-lang, positive-tabindex, click-handlers |
 | Release Guard committed executables | native | tested | Apache-2.0 | passive | none | - | committed-binaries |
 | Release Guard configuration checks | native | tested | Apache-2.0 | passive | none | - | env-files, container-defaults |
+| Release Guard coverage report reader | native | tested | Apache-2.0 | passive | none | - | test-coverage |
 | Release Guard documentation checks | native | tested | Apache-2.0 | passive | none | - | readme, license, security-policy, changelog, env-vars, api-contract |
 | Release Guard passive HTTP probe | native | tested | Apache-2.0 | active-network-testing | connects only to authorized targets | - | security-headers, cookie-flags, cors, exposed-files |
 | Release Guard integrity heuristics | native | tested | Apache-2.0 | passive | none | - | stubs, placeholders, swallowed-errors, assertion-free-tests, fake-auth |
@@ -53,6 +60,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Release Guard supply chain hygiene | native | tested | Apache-2.0 | passive | none | - | lockfiles, pinning, update-tool |
 | Project test suite execution | native | tested | Apache-2.0 | executes-project-code | none | - | test-execution |
 | Release Guard test inventory | native | tested | Apache-2.0 | passive | none | - | test-presence |
+| RuboCop | external | tested | MIT | passive | none | - | ruby-lint |
 | Ruff | external | tested | MIT | passive | none | - | python-lint |
 | Schemathesis | external | tested | MIT | active-network-testing | connects only to authorized targets | - | api-contract-fuzzing |
 | OpenSSF Scorecard | external | implemented | Apache-2.0 | passive | asks the GitHub API about the repository named by --github-repo | 5.7.0 (`tools install`) | repository-settings |
@@ -61,7 +69,10 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | SpotBugs + Find Security Bugs | external | tested | LGPL-2.1 AND LGPL-3.0 | passive | none | - | java-bugs, sast |
 | Squawk | external | tested | Apache-2.0 | passive | none | 2.75.0 (`tools install`) | sql-migration-safety |
 | StrykerJS (project version) | external | tested | Apache-2.0 | executes-project-code | none | - | mutation-testing |
+| SwiftLint | external | tested | MIT | passive | none | 0.65.1 (`tools install`) | swift-lint |
 | Trivy (config scanning) | external | tested | Apache-2.0 | passive | downloads the misconfiguration check bundle when network=metadata | 0.77.0 (`tools install`) | iac-misconfiguration, dockerfile, kubernetes, terraform, helm |
+| Trivy (container image) | external | tested | Apache-2.0 | passive | downloads the vulnerability database of Trivy when network=metadata | - | container-image-vulnerabilities |
+| TypeScript compiler (project version) | external | tested | Apache-2.0 | executes-project-code | none | - | typescript-types |
 | vacuum | external | tested | MIT | passive | none (remote references and update checks disabled) | 0.43.0 (`tools install`) | openapi-lint |
 | Vale | external | tested | MIT | passive | none | 3.31.0 (`tools install`) | prose-lint |
 | Vulture | external | tested | MIT | passive | none | - | dead-code |
@@ -76,8 +87,11 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **cargo-mutants**: Requires --allow-exec and --mutation-tests: it builds the project and runs its tests once per change. Works on a copy in a temporary directory. Tests about 30 changes per workspace, spread over the code; the project's .cargo/mutants.toml applies. Needs a committed Cargo.lock and tests that pass without git history.
 - **Clippy**: Requires --allow-exec: it compiles the project, which runs build scripts and procedural macros. Needs a committed Cargo.lock; builds outside the project.
 - **Cosign**: Needs --release-files and --signer. Checks the *.sigstore.json signature next to each file of the folder, then the files listed in a signed SHA-256 list. Nothing is sent: only the keys of Sigstore are downloaded, and kept for --offline. Subfolders, PGP signatures, signatures made with a key, attestations and container images are not checked.
+- **Cppcheck**: Checks the C and C++ files for likely bugs: buffer overruns, leaks, uninitialized variables, null pointers. Headers are read through the files that include them. Without the include paths and macros of the build, some code is skipped; those files are reported.
+- **Dart analyzer**: Reads a copy that holds the Dart files, the pubspec.yaml files and the package lists written by dart pub get, without the analysis_options.yaml of the project, which can load analyzer plugins. Reports errors and warnings, not the lints of the project. Without dart pub get, imports of packages are not checked.
 - **Deptrac (project version)**: Requires --allow-exec: it runs the Deptrac found in the project's vendor folder with the project's configuration, which can be a PHP file. Checks only the layers the project declares in deptrac.yaml or deptrac.php. The version shown is the version of PHP.
 - **Django checks (project version)**: Requires --allow-exec: it loads the settings and models of the project with the Python of its .venv or venv. Runs manage.py check --deploy with the settings named by DJANGO_SETTINGS_MODULE, or else the production settings when it finds them, or else the default ones. Runs manage.py makemigrations --check --dry-run with the default settings: nothing is written, but Django reads the migration history of the database when it can reach it. The version shown is the version of the system Python.
+- **.NET build analyzers (project version)**: Requires --allow-exec: builds a temporary copy of each project with MSBuild, which runs the targets of the project. Reports the compiler warnings and the analyzers the project enables, plus all security rules. No build server is left running.
 - **ESLint (project version)**: Requires --allow-exec: it runs the ESLint found in the project's node_modules with the project's configuration and plugins, which are programs. The project's settings decide what is reported. The version shown is the version of Node.js.
 - **Gitleaks**: Runs with --redact: secret values never reach Release Guard evidence.
 - **golangci-lint**: Runs with --no-config and a fixed linter set: a repository .golangci.yml could otherwise load plugins.
@@ -87,13 +101,15 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **k6**: Needs --target and --load-test. Sends 20 GET requests per second to the exact URL of each target for 30 seconds, through a local gate of Release Guard that refuses other methods and destinations and stops after 600 requests. Stops early when half of the answers are errors. This is a smoke test: it finds pages that fail or slow down under a small load, not the capacity of the service. Run it alone (audit performance), as other active checks share the target. The usage report of k6 is off.
 - **Knip**: Requires --allow-exec: it loads the project's configuration files (Vite, webpack, ESLint and others), which run code. Uses the project's own Knip settings, so they can hide results. Needs the npm dependencies installed.
 - **KubeLinter**: Static checks on manifests and rendered Helm charts, never on a cluster. The project's .kube-linter.yaml is ignored. Findings have no line number.
-- **Lighthouse**: Needs --target, --browser and an installed Chrome or Chromium (CHROME_PATH selects one). Opens each target in a headless browser, which runs the scripts of the page, and checks it with axe-core. All traffic of the browser goes through a local gate of Release Guard that only reaches the origin of the target: fonts, styles and APIs served elsewhere are blocked and reported. Checks one page per target, without login. Speed comes from one simulated mobile load.
+- **Laravel deployment caches (project version)**: Requires --allow-exec: boots the application in a temporary copy with its vendor directory and .env, and runs route:cache, config:cache and view:cache as php artisan optimize does at deployment, then checks the PHP syntax of each compiled template of the project. Reports duplicate route names, config values that cannot be cached and broken Blade templates.
+- **Lighthouse**: Needs --target, --browser and an installed Chrome or Chromium (CHROME_PATH selects one). Opens each target in a headless browser, which runs the scripts of the page, and checks it with axe-core. All traffic of the browser goes through a local gate of Release Guard that only reaches the origin of the target: fonts, styles and APIs served elsewhere are blocked and reported. Checks one page per target; with --auth-header-env, logged in on http targets only. Each page is loaded twice, at a mobile and at a desktop width; findings seen only at the desktop width say so. Speed comes from simulated loads.
 - **Lizard**: Cyclomatic complexity per function: above 20 is low severity, above 50 medium. Tolerates broken syntax without reporting it.
 - **lychee**: Checks links between files of the project and their anchors, always offline: web links are never requested. Links that start with / or leave the project are not judged. The project's lychee.toml and .lycheeignore are ignored.
 - **Mago**: Lint only, with Release Guard's own configuration and external extensions disabled: the project's mago.toml is ignored. Style rules are not reported.
 - **markdownlint**: Reports only Markdown that renders wrong: broken headings, reversed or empty links, undefined references, uneven tables. Style rules are off. Reads a copy of the .md files, because it would run configuration scripts found in the project.
 - **mutmut (project version)**: Requires --allow-exec and --mutation-tests: it runs the tests of the project again for each change, on a temporary copy, with the mutmut found in its .venv or venv. Only for projects that configure mutmut. The version shown is the version of the system Python.
 - **mypy**: Reads a copy that holds only the Python files, so the project's mypy settings, which can load plugins, are ignored. Third-party packages are not resolved and functions without type annotations are not checked. "mypy:" comments are honored.
+- **mypy (project version and settings)**: Requires --allow-exec: runs the mypy of the project's .venv or venv with its settings and plugins (django-stubs, pydantic), which load the code of the project. Finds what the plain mypy check cannot: wrong fields of Django models, third-party types. The version shown is the version of the system Python.
 - **oasdiff**: Compares each OpenAPI 3 document with the same path in the last release: the closest earlier git tag that holds a version number, pre-releases left out. Needs the tags and history of the repository. A document that was added, moved or deleted since that tag is not compared.
 - **OSV-Scanner (licenses)**: Flags copyleft and unknown licenses for review. Whether a license fits depends on how the project is distributed: not legal advice.
 - **PHP_CodeSniffer (project version)**: Requires --allow-exec: it runs the PHP_CodeSniffer found in the project's vendor folder, and coding standards are PHP programs. Checks the rules and files of the project's phpcs.xml, one finding per rule; does not check the syntax. Report files that phpcs.xml asks for are written, as in a normal run. The version shown is the version of PHP.
@@ -102,13 +118,16 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **Playwright (project version)**: Requires --allow-exec: it runs the browser tests of the project with the Playwright found in its node_modules, and the server its configuration starts. The tests decide which addresses they reach: read them first if they can use a shared environment. Runs with CI=1; missing reference images are not created. The version shown is the version of Node.js.
 - **PMD**: Runs 26 Java rules that point to likely bugs, chosen by Release Guard; style rules and the project's own rulesets are not used. Reads source code only, without the project's libraries. NOPMD comments and @SuppressWarnings are honored.
 - **Psalm (project version)**: Requires --allow-exec: it runs the Psalm found in the project's vendor folder, with the project's autoloader and Psalm plugins. The project's psalm.xml decides what is reported, and issues accepted in its baseline are not. Statistics are never sent to Shepherd. The version shown is the version of PHP.
+- **Dependencies resolved without a lockfile (OSV-Scanner)**: For npm, Composer and Cargo manifests without a lockfile, resolves the versions a fresh install would pick today in a temporary copy, without scripts, plugins or the project's npm and Cargo settings, and checks them with OSV-Scanner. Nothing is installed. The versions found may differ from the ones deployed.
 - **Release Guard static markup accessibility**: Static template checks only; rendered-page tools (axe-core, Lighthouse) and manual checks cover the rest of WCAG.
 - **Release Guard committed executables**: Reads the first bytes of the files git tracks: programs, libraries, Java and WebAssembly classes. Build wrappers of Gradle and Maven, testdata and fixtures are left out. Needs git.
+- **Release Guard coverage report reader**: Needs --coverage with a report the tests wrote: Cobertura (pytest-cov, coverage.py, PHPUnit), LCOV (Jest, Vitest, c8), JaCoCo XML or a Go cover profile. Reports found in the repository are never read: a committed report proves nothing. Lists the source files that no test runs; the overall figure is shown, not judged.
 - **Release Guard passive HTTP probe**: GET, HEAD and OPTIONS only; request budget, rate limit and destination pinning enforced by the engine.
 - **Release Guard integrity heuristics**: Heuristic signals of incomplete or simulated implementations. Never asserts authorship.
 - **Release Guard observability signals**: Presence signals only; alerting and incident handling need review.
 - **Project test suite execution**: Executes the project's own test command. Requires --allow-exec: the command runs repository code.
 - **Release Guard test inventory**: Counts test files per component; never treats volume as proof of quality.
+- **RuboCop**: Runs only the Lint and Security cops, with settings of Release Guard: the .rubocop.yml of the project is ignored, as its require entries load Ruby code. Style is not checked.
 - **Ruff**: Honors the project's Ruff configuration, which cannot load code.
 - **Schemathesis**: Needs --target and --fuzz-api. Sends generated GET requests and compares the answers with the OpenAPI document. Every request goes through a local gate of Release Guard that refuses other methods and destinations, follows no redirect and stops after 1000 requests. No credentials are sent. The target must include the base path of the API.
 - **OpenSSF Scorecard**: Needs --github-repo OWNER/NAME and a read-only token in GITHUB_AUTH_TOKEN, which is only given to Scorecard. Runs the three checks that the files of the project cannot answer: branch protection, code review and signed releases. Reads what is on GitHub, not the local copy. Nothing of the project is sent except its name. Not yet run with a real token by the authors.
@@ -116,12 +135,15 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **SpotBugs + Find Security Bugs**: Reads the classes of the last Maven or Gradle build and never builds the project: without classes the controls are not executed, and sources changed since the build are listed as not analyzed. Reports correctness, concurrency and security bugs in Java main code. The project's libraries are not read. @SuppressFBWarnings is honored.
 - **Squawk**: PostgreSQL only. Reads plain SQL migrations, not the ones written in application code. Style and timeout rules are not reported.
 - **StrykerJS (project version)**: Requires --allow-exec and --mutation-tests: it runs the Stryker found in the project's node_modules, with the project's configuration, which is a program. Release Guard keeps the report local, whatever the project configures: the dashboard reporter would send the source code to a service. The sources are never changed in place. There is no sample: the project chooses the files with mutate, and a large project can exceed the time limit (--timeout). On Windows, needs the right to create symbolic links. The version shown is the version of Node.js.
+- **SwiftLint**: Runs only rules that point at likely crashes and bugs (force casts, force try, duplicate cases, identical operands, retain cycles), with settings of Release Guard: the .swiftlint.yml files of the project are ignored, as they can fetch remote settings. Style is not checked. SwiftLint does not report files it cannot parse.
 - **Trivy (config scanning)**: Only `trivy config` is used; dependency vulnerabilities come from OSV-Scanner to avoid duplicate findings.
+- **Trivy (container image)**: Needs --image with an image built on this machine: it is read from the local Docker or Podman, never pulled from a registry. Checks the packages of the operating system of the image; the dependencies of the project come from OSV-Scanner. With --offline, the database Trivy downloaded before is used.
+- **TypeScript compiler (project version)**: Requires --allow-exec: runs the TypeScript found in the project's node_modules with --noEmit on each tsconfig.json, so nothing is written. The version shown is the version of Node.js.
 - **vacuum**: Never follows http references, and ignores the project's vacuum.conf.yaml. Local references are followed, including outside the project. Style remarks are grouped in one informational finding.
 - **Vale**: Checks the .md files with the writing rules the project chose in .vale.ini; Release Guard brings no rule of its own. Style packages are never downloaded: run vale sync before the audit when the project does not commit them. Runs without access to other programs, because the configuration can start converters. Suggestions are not reported. Configurations below testdata and fixtures are not used.
 - **Vulture**: Unreachable code is reported line by line. Names that look unused are grouped in one informational finding, since frameworks call code Vulture cannot see. The project's pyproject.toml settings are ignored.
 - **yamllint**: Reports syntax errors (YAML 1.1 parser) and duplicate keys only; style rules are off. Helm templates and lockfiles are left out. The project's .yamllint is ignored, "yamllint disable" comments are honored.
-- **OWASP ZAP**: Needs --target, --crawl, Java 17 and zap.sh on the PATH. Follows the links of the target and reads the answers with the passive rules of ZAP: no attack is sent, no form is filled in. Every request goes through a local gate of Release Guard that only reaches the origin of the target and stops after 300 requests. Pages behind a login and links built by scripts are not found. The version is not shown, because asking ZAP for it writes to the home directory.
+- **OWASP ZAP**: Needs --target, --crawl, Java 17 and zap.sh on the PATH. Follows the links of the target and reads the answers with the passive rules of ZAP: no attack is sent, no form is filled in. Every request goes through a local gate of Release Guard that only reaches the origin of the target and stops after 300 requests. Links built by scripts are not found. With --auth-header-env, the gate adds a login header to each request, so pages behind that login are reached; a logout link ends a cookie session. The version is not shown, because asking ZAP for it writes to the home directory.
 
 ## Planned and evaluated tools
 
@@ -143,6 +165,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Detekt | Lint (Kotlin) | evaluated | external install | Version 1.23.8 skips files with syntax errors without a warning, and without a build its likely-bug rules gave one finding in 623 files of okio and nowinandroid. |
 | Pylint / Pyright | Lint (Python) | evaluated | external install | Pylint overlaps with Ruff, Pyright with mypy. |
 | Locust / JMeter | Load testing | evaluated | external install | k6 covers the small load test; longer scenarios of the project stay with the project (RG-15.C2). |
+| Atlas migrate lint | Migrations (MySQL) | evaluated | dev database | Since 0.38 the official binaries run migrate lint only for Atlas Pro accounts, and every run needs a disposable database, usually a Docker container. It reads SQL migration files only, not Laravel or Django migrations. The other MySQL linters found are young projects with one maintainer. The database-auditor agent reviews MySQL migrations (RG-11). |
 | SonarQube | Quality | evaluated | server | Requires a running server; out of scope for the local-first core. |
 | CodeQL | SAST | not planned | license or account | CodeQL CLI terms restrict use on private code without GitHub Code Security; Semgrep covers the open-source path. |
 | DevSkim | SAST | evaluated | external install | Overlaps with Semgrep rules; low priority. |

@@ -108,6 +108,8 @@ type Options struct {
 	GitleaksHistory bool
 	Release         ReleaseFiles
 	GitHubRepo      string
+	Coverage        []string
+	Image           string
 	TestCommand     []string
 	Targets         []string
 	MaxRequests     int

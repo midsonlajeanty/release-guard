@@ -72,6 +72,13 @@ Static quality signals per language - lint defects, complexity, error handling, 
 | RG-02.C19 Project's own Psalm settings pass (Psalm) | tool | psalm | psalm-config | executes project code |
 | RG-02.C20 Project's own PHP coding standard followed (PHP_CodeSniffer) | tool | phpcs | phpcs-config | executes project code |
 | RG-02.C21 Django system checks on models and settings | tool | django | django-manage | executes project code |
+| RG-02.C22 Project's own mypy settings and plugins pass (mypy) | tool | mypy-project | mypy-config | executes project code |
+| RG-02.C23 TypeScript types checked (tsc) | tool | tsc | tsconfig | executes project code |
+| RG-02.C24 Ruby likely bugs and security cops (RuboCop) | tool | rubocop | lang:Ruby | - |
+| RG-02.C25 Dart errors and warnings (dart analyze) | tool | dart | pubspec | - |
+| RG-02.C26 C and C++ likely bugs (Cppcheck) | tool | cppcheck | lang:C, lang:C++ | - |
+| RG-02.C27 .NET compiler warnings and analyzers, with all security rules (dotnet build) | tool | dotnet | dotnet-project | executes project code |
+| RG-02.C28 Swift likely crashes and bugs (SwiftLint) | tool | swiftlint | lang:Swift | - |
 
 ## RG-03 AI-Generated Code Integrity Audit (`ai-integrity`)
 
@@ -118,6 +125,8 @@ Known vulnerabilities in direct and transitive dependencies, lockfile hygiene, p
 | RG-04.C9 Dependency update tool configured | native | rg-supply | dependencies | - |
 | RG-04.C10 Release files signed by the expected signer (Cosign) | tool | cosign | release-files | - |
 | RG-04.C11 Releases signed on GitHub (Scorecard) | tool | scorecard | github-repo | - |
+| RG-04.C12 Known vulnerabilities in the packages of the container image (Trivy) | tool | trivy-image | container-image | - |
+| RG-04.C13 Known vulnerabilities in the versions a manifest without a lockfile resolves to today | tool | resolved-deps | - | - |
 
 ## RG-05 Application Security Audit (`security`)
 
@@ -241,6 +250,7 @@ Presence and depth of automated tests, assertion quality, negative scenarios. Hi
 | RG-10.C6 JavaScript tests notice changes to the code (Stryker) | tool | stryker | stryker-config | executes project code |
 | RG-10.C7 Java tests notice changes to the code (PIT) | tool | pitest | pitest-config | executes project code |
 | RG-10.C8 Python tests notice changes to the code (mutmut) | tool | mutmut | mutmut-config | executes project code |
+| RG-10.C9 Files no test runs, from a coverage report | native | rg-coverage | coverage-report | - |
 
 ## RG-11 Database and Data Integrity Audit (`database`)
 
@@ -342,7 +352,7 @@ Containers, Kubernetes, Terraform, CI/CD pipelines, secrets handling, network ex
 - Domain: operations
 - Scope: Dockerfiles, compose files, manifests, IaC and CI workflows.
 - Execution risk: passive
-- Applies when the project has: containers, iac, kubernetes, ci
+- Applies when the project has: containers, iac, kubernetes, ci, laravel-artisan
 - Standards: CIS Benchmarks Docker (1.7); OWASP Top 10 A02 (2025); NIST SSDF PO.5 (1.1)
 - Success: No high-severity misconfiguration in containers, IaC or pipelines.
 - Failure: Privileged containers, exposed secrets, injectable workflows.
@@ -358,6 +368,7 @@ Containers, Kubernetes, Terraform, CI/CD pipelines, secrets handling, network ex
 | RG-16.C6 Deployment, rollback and branch protection reviewed | agent | - | ci | - |
 | RG-16.C7 Kubernetes manifests and Helm charts lint (KubeLinter) | tool | kube-linter | kubernetes | - |
 | RG-16.C8 Branch protection and code review on GitHub (Scorecard) | tool | scorecard | github-repo | - |
+| RG-16.C9 Laravel route, config and view caches build for deployment | tool | laravel | laravel-artisan | executes project code |
 
 ## RG-17 Reliability and Disaster Recovery Audit (`reliability`)
 
