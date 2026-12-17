@@ -185,6 +185,17 @@ var releases = []Release{
 		},
 	},
 	{
+		Tool: "swiftlint", Version: "0.65.1", License: "MIT",
+		ChecksumSource: "SHA-256 digests GitHub computed for the upstream release assets, read on 2026-12-17; the Linux binary is the static build",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "realm/SwiftLint/releases/download/0.65.1/swiftlint_linux_amd64.zip", "caeed6f4a679c35539ffaf124f6c4ab4a8416917f7d8796279dc52b74026059d", "zip", "swiftlint-static"},
+			"linux/arm64":   {gh + "realm/SwiftLint/releases/download/0.65.1/swiftlint_linux_arm64.zip", "9ffa52f478e6d8eb485d37d14715ffac90abc81c58f3370d598bf75be05605f8", "zip", "swiftlint-static"},
+			"darwin/amd64":  {gh + "realm/SwiftLint/releases/download/0.65.1/portable_swiftlint.zip", "c1e429b0599cf1b516f369a2d9ec04eaf0e436f3c12b637df8851fa52ff694d0", "zip", "swiftlint"},
+			"darwin/arm64":  {gh + "realm/SwiftLint/releases/download/0.65.1/portable_swiftlint.zip", "c1e429b0599cf1b516f369a2d9ec04eaf0e436f3c12b637df8851fa52ff694d0", "zip", "swiftlint"},
+			"windows/amd64": {gh + "realm/SwiftLint/releases/download/0.65.1/SwiftLint.amd64.zip", "7bc65a2eb0829cb16c358ec1725577b9dbd2bb987e924193f1e12f45b458e074", "zip", "swiftlint.exe"},
+		},
+	},
+	{
 		Tool: "scorecard", Version: "5.7.0", License: "Apache-2.0",
 		ChecksumSource: "SHA-256 digests GitHub computed for the upstream release assets, read on 2026-12-16",
 		Assets: map[string]Asset{

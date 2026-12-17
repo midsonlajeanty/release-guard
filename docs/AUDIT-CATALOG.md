@@ -78,6 +78,7 @@ Static quality signals per language - lint defects, complexity, error handling, 
 | RG-02.C25 Dart errors and warnings (dart analyze) | tool | dart | pubspec | - |
 | RG-02.C26 C and C++ likely bugs (Cppcheck) | tool | cppcheck | lang:C, lang:C++ | - |
 | RG-02.C27 .NET compiler warnings and analyzers, with all security rules (dotnet build) | tool | dotnet | dotnet-project | executes project code |
+| RG-02.C28 Swift likely crashes and bugs (SwiftLint) | tool | swiftlint | lang:Swift | - |
 
 ## RG-03 AI-Generated Code Integrity Audit (`ai-integrity`)
 

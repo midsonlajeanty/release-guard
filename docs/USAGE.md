@@ -59,7 +59,7 @@ release-guard tools list             # adapters, licenses, risk level, install h
 release-guard tools install gitleaks osv-scanner --yes
 ```
 
-`tools install` downloads pinned releases over HTTPS from the upstream GitHub release, verifies the SHA-256 recorded in Release Guard before extracting a single declared file, and installs into a user directory. It never runs install scripts and never uses `sudo`. Verified builds exist for Gitleaks, OSV-Scanner, actionlint, Trivy, Hadolint, ShellCheck, Biome, Squawk, Mago, vacuum, oasdiff, KubeLinter, jscpd, lychee and cargo-deny (no macOS Intel build). Semgrep, zizmor, Bandit, Lizard, Vulture, yamllint, mypy, Import Linter (pipx), markdownlint-cli2, Knip (npm), PMD, SpotBugs and Find Security Bugs (need Java), PHPStan (Composer), Clippy (rustup), Ruff, govulncheck and golangci-lint are installed with their own package managers; `release-guard doctor` prints the commands.
+`tools install` downloads pinned releases over HTTPS from the upstream GitHub release, verifies the SHA-256 recorded in Release Guard before extracting a single declared file, and installs into a user directory. It never runs install scripts and never uses `sudo`. Verified builds exist for Gitleaks, OSV-Scanner, actionlint, Trivy, Hadolint, ShellCheck, Biome, Squawk, Mago, vacuum, oasdiff, KubeLinter, jscpd, lychee, SwiftLint and cargo-deny (no macOS Intel build). Semgrep, zizmor, Bandit, Lizard, Vulture, yamllint, mypy, Import Linter (pipx), markdownlint-cli2, Knip (npm), PMD, SpotBugs and Find Security Bugs (need Java), PHPStan (Composer), Clippy (rustup), Ruff, govulncheck and golangci-lint are installed with their own package managers; `release-guard doctor` prints the commands.
 
 ## Permissions and safety
 

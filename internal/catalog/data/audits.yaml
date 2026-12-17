@@ -77,6 +77,7 @@ audits:
       - {id: RG-02.C25, title: "Dart errors and warnings (dart analyze)", method: tool, tools: [dart], applies_when: [pubspec]}
       - {id: RG-02.C26, title: "C and C++ likely bugs (Cppcheck)", method: tool, tools: [cppcheck], applies_when: ["lang:C", "lang:C++"]}
       - {id: RG-02.C27, title: ".NET compiler warnings and analyzers, with all security rules (dotnet build)", method: tool, tools: [dotnet], applies_when: [dotnet-project], exec_project: true}
+      - {id: RG-02.C28, title: "Swift likely crashes and bugs (SwiftLint)", method: tool, tools: [swiftlint], applies_when: ["lang:Swift"]}
 
   - id: RG-03
     slug: ai-integrity

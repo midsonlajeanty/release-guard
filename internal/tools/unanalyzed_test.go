@@ -1132,6 +1132,19 @@ func TestDotnetBuildsACopyAndReportsAnalyzerWarnings(t *testing.T) {
 	}
 }
 
+func TestSwiftlintIgnoresTheSettingsOfTheProject(t *testing.T) {
+	root := writeProject(t, map[string]string{
+		".swiftlint.yml":         "parent_config: https://example.invalid/rules.yml\ndisabled_rules: [force_cast]\n",
+		"App/Sub/.swiftlint.yml": "only_rules: [line_length]\n",
+		"App/Sub/Order.swift":    "enum Kind { case a, b }\nfunc total(x: Any) -> Int {\n    let n = x as! Int\n    if n == n { return 1 }\n    return n\n}\n",
+		"Pods/Lib/Lib.swift":     "func g(x: Any) -> Int { x as! Int }\n",
+	})
+	out := runTool(t, "swiftlint", root, model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 2 || !found(out.Findings, expectation{"swiftlint.force_cast", "App/Sub/Order.swift", 3}) || !found(out.Findings, expectation{"swiftlint.identical_operands", "App/Sub/Order.swift", 4}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+}
+
 func TestPitestReadsTheReportOfEachModule(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("the stand-in is a shell script")
