@@ -32,6 +32,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | lychee | external | tested | MIT OR Apache-2.0 | passive | none | 0.24.2 (`tools install`) | link-check |
 | Mago | external | tested | MIT OR Apache-2.0 | passive | none | 1.66.3 (`tools install`) | php-lint |
 | markdownlint | external | tested | MIT | passive | none | - | markdown-lint |
+| mutmut (project version) | external | tested | BSD-3-Clause | executes-project-code | whatever the tests of the project do | - | mutation-testing |
 | mypy | external | tested | MIT | passive | none | - | python-types |
 | oasdiff | external | tested | Apache-2.0 | passive | none (remote references are not followed) | 1.45.0 (`tools install`) | api-breaking-changes |
 | OSV-Scanner (licenses) | external | tested | Apache-2.0 | passive | sends package names and versions to api.osv.dev and deps.dev when network=metadata; does not run offline | - | dependency-licenses |
@@ -90,6 +91,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **lychee**: Checks links between files of the project and their anchors, always offline: web links are never requested. Links that start with / or leave the project are not judged. The project's lychee.toml and .lycheeignore are ignored.
 - **Mago**: Lint only, with Release Guard's own configuration and external extensions disabled: the project's mago.toml is ignored. Style rules are not reported.
 - **markdownlint**: Reports only Markdown that renders wrong: broken headings, reversed or empty links, undefined references, uneven tables. Style rules are off. Reads a copy of the .md files, because it would run configuration scripts found in the project.
+- **mutmut (project version)**: Requires --allow-exec and --mutation-tests: it runs the tests of the project again for each change, on a temporary copy, with the mutmut found in its .venv or venv. Only for projects that configure mutmut. The version shown is the version of the system Python.
 - **mypy**: Reads a copy that holds only the Python files, so the project's mypy settings, which can load plugins, are ignored. Third-party packages are not resolved and functions without type annotations are not checked. "mypy:" comments are honored.
 - **oasdiff**: Compares each OpenAPI 3 document with the same path in the last release: the closest earlier git tag that holds a version number, pre-releases left out. Needs the tags and history of the repository. A document that was added, moved or deleted since that tag is not compared.
 - **OSV-Scanner (licenses)**: Flags copyleft and unknown licenses for review. Whether a license fits depends on how the project is distributed: not legal advice.

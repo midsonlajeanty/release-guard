@@ -59,7 +59,7 @@ func (pitestAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	var summaries []string
 	for i, pkg := range topDirs(configDirs(rc.Profile, discovery.GroupPitest)) {
 		dir := filepath.Join(rc.TempDir, fmt.Sprintf("pitest-%d", i))
-		if err := copyMavenProject(filepath.Join(rc.Root, filepath.FromSlash(pkg)), dir); err != nil {
+		if err := copyProject(filepath.Join(rc.Root, filepath.FromSlash(pkg)), dir); err != nil {
 			return Output{}, err
 		}
 		out, err := run(ctx, rc, dir, env, args...)
@@ -102,7 +102,7 @@ func topDirs(dirs []string) []string {
 	})
 }
 
-func copyMavenProject(from, to string) error {
+func copyProject(from, to string) error {
 	return filepath.WalkDir(from, func(p string, e fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -113,7 +113,7 @@ func copyMavenProject(from, to string) error {
 		}
 		dst := filepath.Join(to, rel)
 		switch {
-		case e.IsDir() && slices.Contains([]string{".git", ".release-guard", "target", "node_modules"}, e.Name()) && rel != ".":
+		case e.IsDir() && slices.Contains([]string{".git", ".release-guard", "target", "node_modules", ".venv", "venv", "mutants"}, e.Name()) && rel != ".":
 			return filepath.SkipDir
 		case e.IsDir():
 			return os.MkdirAll(dst, 0o700)

@@ -291,8 +291,8 @@ func TestToolsThatRunProjectCodeNeedPermission(t *testing.T) {
 			t.Errorf("%s: status %s err %v", ad.Definition().ID, out.Status, err)
 		}
 	}
-	if refused != 14 {
-		t.Errorf("%d tools marked as running project code, want 14", refused)
+	if refused != 15 {
+		t.Errorf("%d tools marked as running project code, want 15", refused)
 	}
 	if _, err := os.Stat(marker); err == nil {
 		t.Fatal("project code ran without permission")
@@ -915,6 +915,44 @@ process.exit(1);
 	}
 }
 
+// The package stands for mutmut, which each project installs. Its results have the shape recorded from mutmut 3.10.0.
+func TestMutmutReadsItsResults(t *testing.T) {
+	python, err := exec.LookPath("python3")
+	if err != nil || runtime.GOOS == "windows" {
+		t.Skip("needs python3")
+	}
+	const replay = `import json, os, sys
+if sys.argv[1] == "show":
+    print("--- shop/price.py\n+++ shop/price.py\n-    return 5\n+    return 6")
+    sys.exit()
+os.makedirs("mutants/shop")
+json.dump({"exit_code_by_key": {"shop.x_a__mutmut_10": 33, "shop.x_a__mutmut_2": 0, "shop.x_a__mutmut_3": 1, "shop.x_a__mutmut_4": 34, "shop.x_a__mutmut_5": None},
+  "source_span_by_key": {"shop.x_a__mutmut_10": [9, 1, 9, 2], "shop.x_a__mutmut_2": [2, 11, 2, 12]}}, open("mutants/shop/price.py.meta", "w"))
+`
+	files := map[string]string{"pyproject.toml": "[tool.mutmut]\nsource_paths = ['shop']\n", "shop/price.py": "def a():\n    return 5\n"}
+	if out := runTool(t, "mutmut", writeProject(t, files), model.NetworkOff); out.Status != model.ExecFailed || !strings.Contains(out.Reason, "no .venv") {
+		t.Errorf("without mutmut: status %s: %s", out.Status, out.Reason)
+	}
+	root := writeProject(t, files)
+	if out, err := exec.Command(python, "-m", "venv", "--without-pip", filepath.Join(root, ".venv")).CombinedOutput(); err != nil { //nolint:gosec // an empty environment for the sample
+		t.Fatalf("%s", out)
+	}
+	packages, _ := filepath.Glob(filepath.Join(root, ".venv", "lib", "python3*", "site-packages"))
+	if len(packages) != 1 {
+		t.Fatalf("site-packages: %v", packages)
+	}
+	if err := os.WriteFile(filepath.Join(packages[0], "mutmut.py"), []byte(replay), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	out := runTool(t, "mutmut", root, model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 1 || !found(out.Findings, expectation{"mutmut.unnoticed-change", "shop/price.py", 2}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	if f := out.Findings[0]; !strings.Contains(f.Title, "2 of 3") || !strings.Contains(f.Description, "line 2: became return 6") {
+		t.Errorf("%q %q", f.Title, f.Description)
+	}
+}
+
 func TestRuffFindsDjangoFormsThatExposeEveryField(t *testing.T) {
 	out := runTool(t, "ruff", writeProject(t, map[string]string{
 		"manage.py": "DJANGO_SETTINGS_MODULE = 'a'\n",
@@ -1000,7 +1038,7 @@ exit 1
 }
 
 func TestMutationTestsNeedTheirOwnPermission(t *testing.T) {
-	for _, id := range []string{"cargo-mutants", "stryker", "pitest"} {
+	for _, id := range []string{"cargo-mutants", "stryker", "pitest", "mutmut"} {
 		adapter, _ := tools.NewRegistry(tools.External()...).Get(id)
 		out, err := adapter.Run(context.Background(), tools.RunContext{Root: t.TempDir(), TempDir: t.TempDir(), Permissions: model.Permissions{ExecProject: true}})
 		if err != nil || out.Status != model.ExecSkipped || !strings.Contains(out.Reason, "--mutation-tests") {

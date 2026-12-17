@@ -53,7 +53,7 @@ Notes:
 | RG-07 API | contract presence, vacuum, oasdiff (breaking changes since the last tag), Semgrep, Schemathesis (read operations, with `--target` and `--fuzz-api`) | authorization |
 | RG-08 Penetration testing | passive HTTP probe on authorized targets, OWASP ZAP passive rules on the linked pages (with `--target` and `--crawl`) | attacks, pages behind a login |
 | RG-09 Functional | test suite and Playwright browser tests with `--allow-exec` | business rules |
-| RG-10 Tests | test inventory, assertion quality; with `--allow-exec --mutation-tests`, cargo-mutants (Rust) and the project's Stryker (JavaScript, TypeScript) and PIT (Java, Maven) | coverage, mocks |
+| RG-10 Tests | test inventory, assertion quality; with `--allow-exec --mutation-tests`, cargo-mutants (Rust) and the project's Stryker (JavaScript, TypeScript), PIT (Java, Maven) and mutmut (Python) | coverage, mocks |
 | RG-11 Database | Semgrep SQL rules, Squawk | constraints, migrations in application code |
 | RG-12 UI design | none | yes |
 | RG-13 UX | none | yes |

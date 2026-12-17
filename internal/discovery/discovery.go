@@ -45,6 +45,7 @@ const (
 	GroupLayerRules  = "layer-rules"
 	GroupProseRules  = "prose-rules"
 	GroupDjango      = "django-manage"
+	GroupMutmut      = "mutmut-config"
 	GroupPitest      = "pitest-config"
 	GroupStryker     = "stryker-config"
 	GroupPlaywright  = "playwright-config"
@@ -235,6 +236,10 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 		d.add("infra", "helm")
 		d.traits["kubernetes"] = true
 	case name == ".importlinter" || name == "setup.cfg" || name == "pyproject.toml":
+		if name != ".importlinter" && mutmutConfig.Match(readSmall(abs)) {
+			d.files[GroupMutmut] = append(d.files[GroupMutmut], rel)
+			d.traits[GroupMutmut] = true
+		}
 		if importContracts.Match(readSmall(abs)) {
 			d.files[GroupImportRules] = append(d.files[GroupImportRules], rel)
 			d.traits[GroupImportRules] = true
@@ -298,6 +303,7 @@ var (
 	postgresHint     = regexp.MustCompile(`(?im)(image:\s*["']?[\w./-]*(postgres|postgis|timescaledb)|provider\s*=\s*"postgres|DB_CONNECTION\s*=\s*"?pgsql|postgres(ql)?(\+\w+)?://)`)
 	strykerConfig    = regexp.MustCompile(`^\.?stryker\.conf(ig)?\.(json|[cm]?js)$`)
 	playwrightConfig = regexp.MustCompile(`^playwright\.config\.[cm]?[jt]s$`)
+	mutmutConfig     = regexp.MustCompile(`(?m)^\s*\[(tool\.)?mutmut\]`)
 	importContracts  = regexp.MustCompile(`(?m)^\s*\[(tool\.)?importlinter\]`)
 	flywayMigration  = regexp.MustCompile(`^[VU]\d[\w.]*__.+\.sql$`)
 )

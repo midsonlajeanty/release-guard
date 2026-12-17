@@ -37,7 +37,7 @@ A malicious `release-guard.yaml` enables network access, project code execution 
 
 Some scanners execute or load project code or configuration: build scripts, linter plugins, test runners.
 
-- Adapters that would execute project code (`rg-test-run`, PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter, Deptrac, Psalm, PHP_CodeSniffer, Playwright, Django manage.py, cargo-mutants, Stryker, PIT) are marked `executes-project-code` and need `--allow-exec`; the adapter checks the permission itself as well as the planner.
+- Adapters that would execute project code (`rg-test-run`, PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter, Deptrac, Psalm, PHP_CodeSniffer, Playwright, Django manage.py, cargo-mutants, Stryker, PIT, mutmut) are marked `executes-project-code` and need `--allow-exec`; the adapter checks the permission itself as well as the planner.
 - golangci-lint runs with `--no-config` (a repository config can load plugins), `GOTOOLCHAIN=local`, `GOFLAGS=-mod=readonly` so it cannot edit go.mod, and `GOPROXY=off` when offline. govulncheck uses the same environment.
 - Biome runs with Release Guard's own configuration, so a `biome.json` in the repository cannot load plugins or turn rules off. Lizard starts outside the repository because it reads `whitelizer.txt` from its working directory.
 - Squawk, Mago, vacuum, KubeLinter and jscpd also start outside the repository with Release Guard's own configuration. Mago runs with external extensions disabled, since a `mago.toml` can declare programs to load.
