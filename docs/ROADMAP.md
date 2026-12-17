@@ -35,7 +35,6 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 ## 0.5: depth where decisions need it
 
 - Dependency checks without lockfiles: resolve manifests for npm, Composer and Cargo (or require and generate a lockfile in a sandbox).
-- OpenSSF Scorecard for the hosting account: branch protection, reviews, signed releases (opt-in, token).
 - Real-project benchmark: run on a corpus of open-source projects, triage, publish precision per rule.
 
 ## 0.6: rendered and runtime checks

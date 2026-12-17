@@ -60,8 +60,8 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 
 | Item | Status |
 |---|---|
-| `ci.yml` (lint, cross-platform build and short tests, integration with real scanners, benchmark, self-audit) | written, actionlint and zizmor clean, not yet run on GitHub |
-| `security.yml` (Semgrep CE, Gitleaks, OSV-Scanner, zizmor) | written, not yet run on GitHub |
+| `ci.yml` (lint, cross-platform build and short tests, integration with real scanners, benchmark, self-audit) | run on GitHub, green on pull request #7 |
+| `security.yml` (Semgrep CE, Gitleaks, OSV-Scanner, zizmor) | run on GitHub, green on pull request #7 |
 | `release-please.yml`, reusable `release.yml`, GoReleaser with checksums and SBOM | run for v0.2.0; archives, checksums and `go install` verified on Linux amd64 |
 | Dependabot, lefthook hooks | written |
 | Composite GitHub Action, GitLab and Jenkins templates | written; the action is not yet exercised in a workflow |
@@ -70,7 +70,6 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 
 - Repository location and module path: `github.com/midsonlajeanty/release-guard`. The source repository is public and releases are published on GitHub since v0.2.0; no package registry or marketplace listing has been published.
 - JavaScript, PHP and Rust dependency vulnerabilities need a committed lockfile.
-- No adapter yet for the tools in the planned section of TOOL-REGISTRY.md.
 - RG-01, RG-12, RG-13, RG-15 rely on contextual reviews only.
 - Windows: child processes of a timed-out scanner may survive.
 - Trivy Sigstore signatures are not verified by `tools install`; ShellCheck checksums were computed by the maintainers because upstream publishes none.
