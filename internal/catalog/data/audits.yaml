@@ -113,6 +113,7 @@ audits:
       - {id: RG-04.C9, title: "Dependency update tool configured", method: native, tools: [rg-supply], applies_when: [dependencies]}
       - {id: RG-04.C10, title: "Release files signed by the expected signer (Cosign)", method: tool, tools: [cosign], applies_when: [release-files]}
       - {id: RG-04.C11, title: "Releases signed on GitHub (Scorecard)", method: tool, tools: [scorecard], applies_when: [github-repo]}
+      - {id: RG-04.C12, title: "Known vulnerabilities in the packages of the container image (Trivy)", method: tool, tools: [trivy-image], applies_when: [container-image]}
 
   - id: RG-05
     slug: security

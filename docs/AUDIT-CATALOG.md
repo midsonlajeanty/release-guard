@@ -120,6 +120,7 @@ Known vulnerabilities in direct and transitive dependencies, lockfile hygiene, p
 | RG-04.C9 Dependency update tool configured | native | rg-supply | dependencies | - |
 | RG-04.C10 Release files signed by the expected signer (Cosign) | tool | cosign | release-files | - |
 | RG-04.C11 Releases signed on GitHub (Scorecard) | tool | scorecard | github-repo | - |
+| RG-04.C12 Known vulnerabilities in the packages of the container image (Trivy) | tool | trivy-image | container-image | - |
 
 ## RG-05 Application Security Audit (`security`)
 

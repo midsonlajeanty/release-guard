@@ -176,7 +176,7 @@ func (p *Plan) runOne(ctx context.Context, t PlannedTool, tmp, runDir string, ru
 		Root: p.Root, Profile: p.Project, Binary: t.Path, Version: t.Version, Permissions: p.Permissions,
 		Timeout: timeout, Exclude: p.Config.Exclude, TempDir: toolTmp,
 		Options: tools.Options{
-			SemgrepRulesets: p.Config.Tools.Semgrep.RegistryRulesets, GitleaksHistory: p.Config.Tools.Gitleaks.History, Release: p.opts.Release, GitHubRepo: p.opts.GitHubRepo, Coverage: p.opts.Coverage,
+			SemgrepRulesets: p.Config.Tools.Semgrep.RegistryRulesets, GitleaksHistory: p.Config.Tools.Gitleaks.History, Release: p.opts.Release, GitHubRepo: p.opts.GitHubRepo, Coverage: p.opts.Coverage, Image: p.opts.Image,
 			TestCommand: p.Config.TestCommand, Targets: p.Permissions.ActiveTargets,
 		},
 	}
