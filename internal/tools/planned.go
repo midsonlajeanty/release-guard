@@ -38,6 +38,7 @@ func Planned() []PlannedTool {
 		{"ArchUnit", "Architecture", "evaluated", "Java tests", "Rules are unit tests of the project: RG-09.C1 runs them with its test suite."},
 		{"Locust / JMeter", "Load testing", "evaluated", external, "k6 covers the small load test; longer scenarios of the project stay with the project (RG-15.C2)."},
 		{"Checkov", "IaC", "evaluated", external, "Overlaps with Trivy config scanning."},
+		{"Atlas migrate lint", "Migrations (MySQL)", "evaluated", "dev database", "Since 0.38 the official binaries run migrate lint only for Atlas Pro accounts, and every run needs a disposable database, usually a Docker container. It reads SQL migration files only, not Laravel or Django migrations. The other MySQL linters found are young projects with one maintainer. The database-auditor agent reviews MySQL migrations (RG-11)."},
 		{"kube-bench", "Kubernetes", "evaluated", external, "Runs as root on a Kubernetes node and hangs elsewhere. Release Guard audits a project, not a node, and never asks for root. KubeLinter and Trivy check the manifests."},
 	}
 }

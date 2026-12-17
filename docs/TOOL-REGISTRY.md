@@ -163,6 +163,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Detekt | Lint (Kotlin) | evaluated | external install | Version 1.23.8 skips files with syntax errors without a warning, and without a build its likely-bug rules gave one finding in 623 files of okio and nowinandroid. |
 | Pylint / Pyright | Lint (Python) | evaluated | external install | Pylint overlaps with Ruff, Pyright with mypy. |
 | Locust / JMeter | Load testing | evaluated | external install | k6 covers the small load test; longer scenarios of the project stay with the project (RG-15.C2). |
+| Atlas migrate lint | Migrations (MySQL) | evaluated | dev database | Since 0.38 the official binaries run migrate lint only for Atlas Pro accounts, and every run needs a disposable database, usually a Docker container. It reads SQL migration files only, not Laravel or Django migrations. The other MySQL linters found are young projects with one maintainer. The database-auditor agent reviews MySQL migrations (RG-11). |
 | SonarQube | Quality | evaluated | server | Requires a running server; out of scope for the local-first core. |
 | CodeQL | SAST | not planned | license or account | CodeQL CLI terms restrict use on private code without GitHub Code Security; Semgrep covers the open-source path. |
 | DevSkim | SAST | evaluated | external install | Overlaps with Semgrep rules; low priority. |
