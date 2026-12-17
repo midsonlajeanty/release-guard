@@ -11,7 +11,7 @@ scope you examined.
 
 ## RG-01 architecture
 
-Tools: C5 biome (JavaScript and TypeScript import cycles). Agent: C1, C2, C3 (backend only), C4.
+Tools: C5 biome (JavaScript and TypeScript import cycles), and with `--allow-exec` the rules the project declares: C6 import-linter, C7 deptrac. Agent: C1, C2, C3 (backend only), C4.
 
 - **RG-01.C1** dependency graph and import cycles: map package or module
   imports; look for cycles and modules imported by nearly everything.
@@ -27,7 +27,7 @@ Tools: C5 biome (JavaScript and TypeScript import cycles). Agent: C1, C2, C3 (ba
 
 ## RG-02 quality
 
-Tools: C1 ruff, C2 golangci-lint, C3 shellcheck, C4 semgrep, C6 biome, C7 lizard, C8 mago, C9 jscpd, C10 vulture, C14 yamllint, and only with `--allow-exec` C11 phpstan, C12 clippy and C13 knip. Agent: C5.
+Tools: C1 ruff, C2 golangci-lint, C3 shellcheck, C4 semgrep, C6 biome, C7 lizard, C8 mago, C9 jscpd, C10 vulture, C14 yamllint, C15 mypy, C16 pmd, C18 spotbugs (compiled classes), and only with `--allow-exec` C11 phpstan, C12 clippy, C13 knip and C17 eslint. Agent: C5.
 
 - **RG-02.C5** complexity, duplication, naming: very long functions, deep
   nesting, copy-pasted logic, misleading names on critical paths. Evidence:
@@ -57,7 +57,7 @@ Tools: C1 osv-scanner, C4 zizmor, C6 govulncheck, C7 cargo-deny (only with `--al
 
 ## RG-05 security
 
-Tools: C1 gitleaks, C2 semgrep, C3 bandit. Native: C4. Agent: C5.
+Tools: C1 gitleaks, C2 semgrep, C3 bandit, C6 spotbugs (compiled Java classes). Native: C4. Agent: C5.
 
 - **RG-05.C5** injection, SSRF, deserialization, crypto: trace untrusted
   input (request params, headers, files, messages) to SQL, shell, template,
@@ -83,7 +83,7 @@ Tools: C1 semgrep. Agent: C2, C3, C4.
 
 ## RG-07 api
 
-Native: C1. Tools: C2 semgrep, C5 vacuum. Agent: C3. Manual: C4.
+Native: C1. Tools: C2 semgrep, C5 vacuum, C6 oasdiff. Agent: C3. Manual: C4.
 
 - **RG-07.C3** per endpoint: authentication, authorization, response fields
   (no internal ids, hashes, secrets), input validation, rate limiting on

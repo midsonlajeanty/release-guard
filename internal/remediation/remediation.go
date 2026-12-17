@@ -232,10 +232,13 @@ func Verify(base, current *model.AuditRun) Verification {
 			present[o.Fingerprint] = true
 		}
 	}
-	ranOK := map[string]bool{}
+	ranOK, unread := map[string]bool{}, map[string]bool{}
 	for _, e := range current.Executions {
 		if e.Status == model.ExecOK {
 			ranOK[e.Tool] = true
+		}
+		for _, u := range e.Unanalyzed {
+			unread[e.Tool+"|"+u.Path] = true
 		}
 	}
 	for _, f := range base.Findings {
@@ -251,10 +254,13 @@ func Verify(base, current *model.AuditRun) Verification {
 		for _, occ := range f.Occurrences {
 			still = still || present[occ.Fingerprint]
 		}
-		allRan := true
+		allRan, allRead := true, true
 		for _, occ := range f.Occurrences {
 			if !ranOK[occ.Tool] {
 				allRan = false
+			}
+			if unread[occ.Tool+"|"+occ.Location.Path] {
+				allRead = false
 			}
 		}
 		switch {
@@ -266,6 +272,9 @@ func Verify(base, current *model.AuditRun) Verification {
 			v.Unverified++
 		case !allRan:
 			o.Status, o.Reason = "unverified", "the tool that reported it did not run successfully"
+			v.Unverified++
+		case !allRead:
+			o.Status, o.Reason = "unverified", "the tool that reported it can no longer read the file"
 			v.Unverified++
 		default:
 			o.Status = "verified"

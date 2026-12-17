@@ -4,16 +4,15 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
-	"sort"
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/discovery"
 	"github.com/midsonlajeanty/release-guard/internal/model"
 )
 
@@ -125,8 +124,12 @@ func (biomeAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 		out.Findings = append(out.Findings, f)
 	}
 	cycles, err := biomeCycles(ctx, rc)
-	if err != nil || cycles.Status != model.ExecOK {
-		return cycles, err
+	if err != nil {
+		return failed(out, "import cycles: "+err.Error())
+	}
+	if cycles.Status != model.ExecOK {
+		out.Status, out.Reason = cycles.Status, "import cycles: "+cycles.Reason
+		return out, nil
 	}
 	out.Raw = append(append(out.Raw, '\n'), cycles.Raw...)
 	out.Findings = append(out.Findings, cycles.Findings...)
@@ -139,11 +142,9 @@ var typeDeclaration = regexp.MustCompile(`\.d\.[cm]?ts$`)
 func biomeCycles(ctx context.Context, rc RunContext) (Output, error) {
 	dir := filepath.Join(rc.TempDir, "biome-cycles")
 	var files []string
-	for _, group := range []string{discovery.GroupSource, discovery.GroupTest} {
-		for _, f := range rc.Profile.FilesOf(group) {
-			if slices.Contains(biomeExtensions, strings.ToLower(path.Ext(f))) && !typeDeclaration.MatchString(f) && !isIgnoredPath(f) {
-				files = append(files, f)
-			}
+	for _, f := range sourceFiles(rc.Profile, biomeExtensions...) {
+		if !typeDeclaration.MatchString(f) {
+			files = append(files, f)
 		}
 	}
 	for _, c := range rc.Profile.Components {
@@ -184,20 +185,20 @@ func biomeCycles(ctx context.Context, rc RunContext) (Output, error) {
 	if err := json.Unmarshal(out.Raw, &doc); err != nil || doc.Summary == nil || out.ExitCode > 1 {
 		return failed(out, fmt.Sprintf("biome exited with %d while looking for import cycles: %s", out.ExitCode, out.Reason))
 	}
-	var imports []string
+	lines := map[string][]int{}
 	for _, d := range doc.Diagnostics {
 		if d.Category == "lint/suspicious/noImportCycles" {
-			imports = append(imports, fmt.Sprintf("%s:%d", filepath.ToSlash(d.Location.Path), d.Location.Start.Line))
+			file := filepath.ToSlash(d.Location.Path)
+			lines[file] = append(lines[file], d.Location.Start.Line)
 		}
 	}
-	if len(imports) > 0 {
-		sort.Strings(imports)
-		first, _, _ := strings.Cut(imports[0], ":")
+	for _, file := range slices.Sorted(maps.Keys(lines)) {
+		at := lines[file]
 		out.Findings = append(out.Findings, RawFinding{
-			RuleID: "biome.noImportCycles", Title: fmt.Sprintf("%d import(s) are part of a cycle", len(imports)),
-			Description: "Modules that import each other can read values before they are defined. Imports: " + strings.Join(imports[:min(len(imports), maxListedNames)], "; ") + ".",
-			Severity:    model.SeverityLow, Confidence: model.ConfidenceHigh, Kind: model.KindDetected, Path: first, ControlID: "RG-01.C5", Related: []string{"RG-01.C1"},
-			Fingerprint: "biome:import-cycles", Recommendation: "Move the shared code to a module that imports neither side.",
+			RuleID: "biome.noImportCycles", Title: fmt.Sprintf("%d import(s) of this file are part of a cycle", len(at)),
+			Description: "Modules that import each other can read values before they are defined.",
+			Severity:    model.SeverityLow, Confidence: model.ConfidenceHigh, Kind: model.KindDetected, Path: file, Line: slices.Min(at), ControlID: "RG-01.C5", Related: []string{"RG-01.C1"},
+			Fingerprint: "biome:import-cycles:" + file, Recommendation: "Move the shared code to a module that imports neither side.",
 		})
 	}
 	return out, nil

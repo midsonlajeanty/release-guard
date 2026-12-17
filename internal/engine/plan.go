@@ -2,12 +2,7 @@ package engine
 
 import (
 	"context"
-	"crypto/sha256"
-	"encoding/hex"
 	"fmt"
-	"io/fs"
-	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
@@ -15,7 +10,6 @@ import (
 	"github.com/midsonlajeanty/release-guard/internal/catalog"
 	"github.com/midsonlajeanty/release-guard/internal/config"
 	"github.com/midsonlajeanty/release-guard/internal/discovery"
-	"github.com/midsonlajeanty/release-guard/internal/execx"
 	"github.com/midsonlajeanty/release-guard/internal/model"
 	"github.com/midsonlajeanty/release-guard/internal/native"
 	"github.com/midsonlajeanty/release-guard/internal/pentest"
@@ -176,18 +170,11 @@ func isSelected(a catalog.Audit, selection []string, eff policy.Effective, cfg *
 		}
 		return false, "not selected for this run"
 	}
-	for _, e := range cfg.Audits.Exclude {
-		if e == a.Slug || e == a.ID {
-			return false, "excluded by release-guard.yaml"
-		}
+	if why := cfg.Audits.LeavesOut(a); why != "" {
+		return false, why
 	}
 	if len(cfg.Audits.Include) > 0 {
-		for _, i := range cfg.Audits.Include {
-			if i == a.Slug || i == a.ID {
-				return true, ""
-			}
-		}
-		return false, "not included by release-guard.yaml"
+		return true, ""
 	}
 	if !eff.Includes(a.Slug) && !eff.IsMandatory(a.Slug) {
 		return false, "not part of the " + eff.Name + " profile"
@@ -260,70 +247,4 @@ func (p *Plan) planControl(ctx context.Context, pc *PlannedControl, profile mode
 	default:
 		pc.State, pc.Reason = model.StateNotApplicable, strings.Join(inapplicable, "; ")
 	}
-}
-
-func Revision(ctx context.Context, root string) model.Revision {
-	gitPath, err := exec.LookPath("git")
-	if err != nil {
-		return model.Revision{Tree: treeFingerprint(root)}
-	}
-	if _, err := os.Stat(filepath.Join(root, ".git")); err != nil {
-		if out := git(ctx, gitPath, root, "rev-parse", "--is-inside-work-tree"); out != "true" {
-			return model.Revision{Tree: treeFingerprint(root)}
-		}
-	}
-	r := model.Revision{VCS: "git"}
-	r.Commit = git(ctx, gitPath, root, "rev-parse", "HEAD")
-	r.Branch = git(ctx, gitPath, root, "rev-parse", "--abbrev-ref", "HEAD")
-	r.Tag = git(ctx, gitPath, root, "describe", "--tags", "--exact-match")
-	status := git(ctx, gitPath, root, "status", "--porcelain", "--untracked-files=all")
-	r.Dirty = status != ""
-	if r.Dirty {
-		abs, _ := filepath.Abs(gitPath)
-		res, err := execx.Run(ctx, execx.Command{Path: abs, Args: []string{"-C", root, "diff", "HEAD", "--binary"}, Timeout: time.Minute})
-		sum := sha256.New()
-		sum.Write([]byte(status))
-		if err == nil {
-			sum.Write(res.Stdout)
-		}
-		r.Tree = hex.EncodeToString(sum.Sum(nil))[:16]
-	}
-	return r
-}
-
-func treeFingerprint(root string) string {
-	sum := sha256.New()
-	_ = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return nil
-		}
-		if d.IsDir() && p != root && discovery.InIgnoredDir(filepath.ToSlash(mustRel(root, p))+"/") {
-			return filepath.SkipDir
-		}
-		if !d.Type().IsRegular() {
-			return nil
-		}
-		if fi, err := d.Info(); err == nil {
-			fmt.Fprintf(sum, "%s\x00%d\x00%d\n", mustRel(root, p), fi.Size(), fi.ModTime().UnixNano())
-		}
-		return nil
-	})
-	return hex.EncodeToString(sum.Sum(nil))[:16]
-}
-
-func mustRel(root, p string) string {
-	rel, err := filepath.Rel(root, p)
-	if err != nil {
-		return p
-	}
-	return rel
-}
-
-func git(ctx context.Context, gitPath, dir string, args ...string) string {
-	abs, _ := filepath.Abs(gitPath)
-	res, err := execx.Run(ctx, execx.Command{Path: abs, Args: append([]string{"-C", dir}, args...), Timeout: 10 * time.Second, MaxOutput: 1 << 16})
-	if err != nil || res.ExitCode != 0 {
-		return ""
-	}
-	return strings.TrimSpace(string(res.Stdout))
 }

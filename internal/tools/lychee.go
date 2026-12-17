@@ -36,6 +36,9 @@ const (
 )
 
 func (lycheeAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
+	if strings.ContainsAny(filepath.ToSlash(rc.Root), globCharacters) {
+		return Output{Status: model.ExecNoInput, Reason: "lychee reads the project path as a pattern: move the project to a path without * ? [ ] { }"}, nil
+	}
 	cfg, list := filepath.Join(rc.TempDir, "lychee.toml"), filepath.Join(rc.TempDir, "lychee-files.txt")
 	if err := os.WriteFile(cfg, nil, 0o600); err != nil {
 		return Output{}, err

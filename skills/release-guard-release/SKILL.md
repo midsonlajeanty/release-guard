@@ -27,7 +27,7 @@ release-guard gate --format json
 - Missing scanners leave mandatory controls NOT_EXECUTED, which blocks. Offer
   `release-guard tools install <tool>`; never install with sudo.
 - `--allow-exec` runs project code (test suite for RG-09.C1, PHPStan, Clippy,
-  cargo-deny, Knip): only with the user's explicit consent.
+  cargo-deny, Knip, ESLint, Import Linter, Deptrac): only with the user's explicit consent.
 - Use `--gate` (and `--strict` if the user wants conditions to fail) when the
   exit code matters, for example in CI.
 

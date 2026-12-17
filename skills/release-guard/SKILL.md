@@ -32,7 +32,7 @@ Never call it `rg`: that is ripgrep.
 6. **No active testing without explicit authorization.** Only
    `release-guard audit pentest --target URL` with a URL the user gave and
    owns or is authorized to test. Never add `--yes` unless the user said so.
-   `--allow-exec` runs project code (test suite, PHPStan, Clippy, cargo-deny, Knip) and
+   `--allow-exec` runs project code (test suite, PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter, Deptrac) and
    also needs explicit consent.
 7. **Nothing leaves the machine.** Never send code or secrets to external
    services. Never install tools with sudo: suggest

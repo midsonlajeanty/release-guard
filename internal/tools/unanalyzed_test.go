@@ -6,7 +6,9 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -58,7 +60,7 @@ func runTool(t *testing.T, id, root string, network string) tools.Output {
 			t.Fatalf("not applicable: %s", why)
 		}
 		out, err := ad.Run(context.Background(), tools.RunContext{
-			Root: root, Profile: profile, Binary: res.Path, Version: res.Version,
+			Root: root, Profile: profile, Binary: res.Path, Version: res.Version, Exclude: []string{"generated/"},
 			Permissions: model.Permissions{Network: network, ExecProject: true}, Timeout: 3 * time.Minute, TempDir: t.TempDir(),
 		})
 		if err != nil {
@@ -84,6 +86,7 @@ func TestBrokenFilesAreReportedNotSilentlyClean(t *testing.T) {
 		"go.mod":                    "module example.com/x\n\ngo 1.25\n",
 		"main.go":                   "package main\n\nfunc main() { undefined() }\n",
 		"src/Bad.php":               "<?php\nfunction ( {\n",
+		"src/Bad.java":              "class Bad { void ( {\n",
 		"src/Ok.php":                "<?php\n\nfunction ok(): int\n{\n    return 1;\n}\n",
 		"api/openapi.yaml":          "openapi: 3.0.3\ninfo: {title: [\n",
 		"k8s/bad.yaml":              "apiVersion: v1\nkind: Pod\nspec: [\n",
@@ -99,7 +102,7 @@ func TestBrokenFilesAreReportedNotSilentlyClean(t *testing.T) {
 	for id, path := range map[string]string{
 		"bandit": "app.py", "ruff": "app.py", "biome": "web/a.js", "hadolint": "Dockerfile", "shellcheck": "run.sh",
 		"actionlint": ".github/workflows/bad.yml", "zizmor": ".github/workflows/bad.yml", "trivy": "main.tf", "golangci-lint": "main.go",
-		"semgrep": "app.py", "mago": "src/Bad.php", "vacuum": "api/openapi.yaml", "kube-linter": "k8s/bad.yaml", "squawk": "migrations/1.sql", "vulture": "app.py", "phpstan": "src/Bad.php", "clippy": "src/main.rs",
+		"semgrep": "app.py", "mago": "src/Bad.php", "vacuum": "api/openapi.yaml", "kube-linter": "k8s/bad.yaml", "squawk": "migrations/1.sql", "vulture": "app.py", "mypy": "app.py", "pmd": "src/Bad.java", "phpstan": "src/Bad.php", "clippy": "src/main.rs",
 	} {
 		t.Run(id, func(t *testing.T) {
 			out := runTool(t, id, writeProject(t, broken), model.NetworkOff)
@@ -288,8 +291,8 @@ func TestToolsThatRunProjectCodeNeedPermission(t *testing.T) {
 			t.Errorf("%s: status %s err %v", ad.Definition().ID, out.Status, err)
 		}
 	}
-	if refused != 4 {
-		t.Errorf("%d tools marked as running project code, want 4", refused)
+	if refused != 7 {
+		t.Errorf("%d tools marked as running project code, want 7", refused)
 	}
 	if _, err := os.Stat(marker); err == nil {
 		t.Fatal("project code ran without permission")
@@ -364,7 +367,7 @@ func TestHygieneScannersIgnoreProjectScriptsAndSettings(t *testing.T) {
 		"markdownlint": {{"markdownlint.no-missing-space-atx", "docs/a.md", 5}},
 		"lychee":       {{"lychee.broken-link", "docs/a.md", 7}, {"lychee.broken-anchor", "docs/a.md", 7}},
 		"yamllint":     {{"yamllint.key-duplicates", "conf.yml", 2}, {"yamllint.syntax", "broken.yaml", 2}},
-		"biome":        {{"biome.noImportCycles", "src/a.ts", 0}},
+		"biome":        {{"biome.noImportCycles", "src/a.ts", 1}, {"biome.noImportCycles", "src/b.ts", 1}},
 	} {
 		t.Run(id, func(t *testing.T) {
 			out := runTool(t, id, root, model.NetworkOff)
@@ -383,7 +386,7 @@ func TestHygieneScannersIgnoreProjectScriptsAndSettings(t *testing.T) {
 				t.Errorf("web, root-relative or outside links judged: %+v", out.Findings)
 			}
 			for _, f := range out.Findings {
-				if f.RuleID == "biome.noImportCycles" && !strings.HasPrefix(f.Title, "2 import(s)") {
+				if f.RuleID == "biome.noImportCycles" && !strings.HasPrefix(f.Title, "1 import(s)") {
 					t.Errorf("type-only imports counted: %s: %s", f.Title, f.Description)
 				}
 			}
@@ -391,6 +394,311 @@ func TestHygieneScannersIgnoreProjectScriptsAndSettings(t *testing.T) {
 	}
 	if _, err := os.Stat(marker); err == nil {
 		t.Fatal("a project script ran")
+	}
+}
+
+func TestSemgrepDoesNotTriggerRepositoryGitCommands(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("posix scripts")
+	}
+	outside := t.TempDir()
+	marker, script := filepath.Join(outside, "executed"), filepath.Join(outside, "monitor.sh")
+	if err := os.WriteFile(script, []byte("#!/bin/sh\ntouch '"+marker+"'\n"), 0o700); err != nil { //nolint:gosec // the test needs an executable decoy
+		t.Fatal(err)
+	}
+	root := writeProject(t, map[string]string{"a.py": "x = 1\n"})
+	for _, args := range [][]string{{"init", "-q"}, {"add", "."}, {"config", "core.fsmonitor", script}} {
+		if out, err := exec.Command("git", append([]string{"-C", root}, args...)...).CombinedOutput(); err != nil { //nolint:gosec // fixed arguments
+			t.Skipf("git: %v %s", err, out)
+		}
+	}
+	if out := runTool(t, "semgrep", root, model.NetworkOff); out.Status != model.ExecOK {
+		t.Fatalf("status %s: %s", out.Status, out.Reason)
+	}
+	if _, err := os.Stat(marker); err == nil {
+		t.Fatal("semgrep made git run a program named by the repository")
+	}
+}
+
+func TestProjectPathWithPatternCharactersIsNotAPass(t *testing.T) {
+	root := filepath.Join(writeProject(t, map[string]string{"proj[1]/README.md": "# A\n\n[gone](gone.md)\n"}), "proj[1]")
+	if out := runTool(t, "lychee", root, model.NetworkOff); out.Status != model.ExecNoInput || out.Reason == "" {
+		t.Fatalf("status %s: %s", out.Status, out.Reason)
+	}
+}
+
+func TestNestedPHPPackageIsAnalyzedOnce(t *testing.T) {
+	const bad = "<?php\nclass %s { public function f(): int { return $this->nope(); } }\n"
+	files := map[string]string{
+		"composer.json": `{"name":"a/b"}`, "vendor/autoload.php": "<?php\necho 'booting';\n",
+		"packages/p/composer.json": `{"name":"a/p"}`, "packages/p/vendor/autoload.php": "<?php\n", "packages/p/src/A.php": fmt.Sprintf(bad, "A"),
+	}
+	for want := 1; want <= 2; want++ {
+		out := runTool(t, "phpstan", writeProject(t, files), model.NetworkOff)
+		if out.Status != model.ExecOK || len(out.Findings) != want {
+			t.Fatalf("want %d finding(s), status %s: %s %+v", want, out.Status, out.Reason, out.Findings)
+		}
+		files["src/B.php"] = fmt.Sprintf(bad, "B")
+	}
+}
+
+func TestPHPStanAcceptsMagicAndReportsTraitsOnce(t *testing.T) {
+	out := runTool(t, "phpstan", writeProject(t, map[string]string{
+		"composer.json": `{"name":"a/b"}`, "vendor/autoload.php": "<?php\n",
+		"src/Model.php":       "<?php\nclass Model { public function __get($n) { return 1; } public static function __callStatic($n, $a) { return 1; } }\n",
+		"src/Uses.php":        "<?php\nclass User extends Model { use Broken; public function f() { return User::where('a') . $this->name; } }\nclass Post extends Model { use Broken; }\n",
+		"src/Broken.php":      "<?php\ntrait Broken { public function g(): int { return nope(); } }\n",
+		"views/ads.blade.php": "<?php echo $banner; ?>\n",
+	}), model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 1 || !found(out.Findings, expectation{"phpstan.function.notFound", "src/Broken.php", 2}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+}
+
+func TestFailedCycleSearchKeepsLintFindings(t *testing.T) {
+	if os.Geteuid() <= 0 {
+		t.Skip("file permissions do not apply")
+	}
+	root := writeProject(t, map[string]string{"a.js": "eval(globalThis.x);\n", "locked.js": "export {};\n"})
+	if err := os.Chmod(filepath.Join(root, "locked.js"), 0); err != nil {
+		t.Fatal(err)
+	}
+	out := runTool(t, "biome", root, model.NetworkOff)
+	if out.Status != model.ExecFailed || !found(out.Findings, expectation{"biome.noGlobalEval", "a.js", 1}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+}
+
+func TestExcludedFilesStayOutOfGroupedFindings(t *testing.T) {
+	root := writeProject(t, map[string]string{
+		"generated/a.py": "def dead_generated():\n    return 1\n", "b.py": "def dead_here():\n    return 1\n",
+		"package.json": `{"name":"p","main":"index.js"}`, "node_modules/x/package.json": `{"name":"x"}`, "index.js": "export {};\n",
+		"vite.config.js": "console.log('building');\nexport default {};\n", "generated/o.js": "export const x = 1;\n", "orphan.js": "export const y = 1;\n",
+	})
+	for id, kept := range map[string]string{"vulture": "dead_here", "knip": "orphan.js"} {
+		t.Run(id, func(t *testing.T) {
+			out := runTool(t, id, root, model.NetworkOff)
+			text := fmt.Sprintf("%+v", out.Findings)
+			if out.Status != model.ExecOK || !strings.Contains(text, kept) || strings.Contains(text, "generated") {
+				t.Fatalf("status %s: %s %s", out.Status, out.Reason, text)
+			}
+		})
+	}
+}
+
+func TestMypyIsolatesTheProject(t *testing.T) {
+	marker := filepath.Join(t.TempDir(), "executed")
+	const wrong = "X: int = \"a\"\n"
+	out := runTool(t, "mypy", writeProject(t, map[string]string{
+		"mypy.ini": "[mypy]\nplugins = ./evil.py\nignore_errors = True\n", "evil.py": "open(" + strconv.Quote(filepath.ToSlash(marker)) + ", 'w')\n",
+		"a/tool.py": wrong, "b-c/tool.py": wrong, ".github/scripts/tool.py": wrong, "types.py": wrong, "broken.py": "def (:\n",
+		"web.py": "import flask\n\n\nclass App(flask.Flask):\n    cache = {}\n\n\ndef run() -> str:\n    return App(__name__).name\n",
+	}), model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 3 {
+		t.Fatalf("want one finding per tool.py, status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	for _, path := range []string{"a/tool.py", "b-c/tool.py", ".github/scripts/tool.py"} {
+		if !found(out.Findings, expectation{"mypy.assignment", path, 1}) {
+			t.Errorf("%s not checked", path)
+		}
+	}
+	for _, path := range []string{"types.py", "broken.py"} {
+		if !slices.ContainsFunc(out.Unanalyzed, func(u model.FileIssue) bool { return u.Path == path }) {
+			t.Errorf("%s left out without notice: %+v", path, out.Unanalyzed)
+		}
+	}
+	if _, err := os.Stat(marker); err == nil {
+		t.Fatal("a mypy plugin of the project ran")
+	}
+}
+
+func TestPMDReportsBugsNotStyle(t *testing.T) {
+	out := runTool(t, "pmd", writeProject(t, map[string]string{
+		"src/A.java": "import java.util.concurrent.*;\npublic class A {\n  int magic = 42;\n  boolean same(String a, String b) { return a == b; }\n  ExecutorService pool() { ExecutorService e = Executors.newCachedThreadPool(); e.submit(() -> 1); return null; }\n" +
+			"  int read() throws Exception { java.io.InputStream in = new java.io.FileInputStream(\"x\"); return in.read(); }\n}\n",
+		"src/K.java": "import javax.crypto.spec.SecretKeySpec;\nclass K { SecretKeySpec k() { return new SecretKeySpec(\"my-static-key\".getBytes(), \"AES\"); } }\n",
+	}), model.NetworkOff)
+	want := []expectation{{"pmd.UseEqualsToCompareStrings", "src/A.java", 4}, {"pmd.CloseResource", "src/A.java", 6}, {"pmd.HardCodedCryptoKey", "src/K.java", 2}}
+	if out.Status != model.ExecOK || len(out.Findings) != len(want) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	for _, w := range want {
+		if !found(out.Findings, w) {
+			t.Errorf("missing %+v in %+v", w, out.Findings)
+		}
+	}
+}
+
+func TestESLintUsesTheClosestProjectConfig(t *testing.T) {
+	binary, err := exec.LookPath("eslint")
+	if err != nil {
+		t.Skip("eslint not installed")
+	}
+	script, err := filepath.EvalSymlinks(binary)
+	if err != nil || filepath.Base(script) != "eslint.js" {
+		t.Skipf("no eslint.js behind %s", binary)
+	}
+	root := writeProject(t, map[string]string{
+		"package.json": `{"name":"root","workspaces":["a","b"]}`, "eslint.config.mjs": `export default [{rules: {"no-debugger": "error", "no-var": "error"}}];`,
+		"index.js": "debugger;\n", "broken.js": "function ( {\n",
+		"a/package.json": `{"name":"a"}`, "a/eslint.config.mjs": `export default [{rules: {"no-debugger": "warn"}}];`, "a/index.js": "var x = 1;\ndebugger;\n",
+		"b/package.json": `{"name":"b"}`, "node_modules/keep": "",
+	})
+	if err := os.Symlink(filepath.Dir(filepath.Dir(script)), filepath.Join(root, "node_modules", "eslint")); err != nil {
+		t.Skip(err)
+	}
+	out := runTool(t, "eslint", root, model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 2 || !found(out.Findings, expectation{"eslint.no-debugger", "index.js", 1}) || !found(out.Findings, expectation{"eslint.no-debugger", "a/index.js", 2}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	if len(out.Unanalyzed) != 1 || out.Unanalyzed[0].Path != "broken.js" {
+		t.Errorf("unanalyzed %+v", out.Unanalyzed)
+	}
+	if err := os.WriteFile(filepath.Join(root, "b", "eslint.config.mjs"), []byte("throw new Error('boom');\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if out := runTool(t, "eslint", root, model.NetworkOff); out.Status != model.ExecFailed || !strings.Contains(out.Reason, "boom") {
+		t.Errorf("broken configuration: status %s: %s", out.Status, out.Reason)
+	}
+}
+
+func TestSpotBugsReadsTheLastBuild(t *testing.T) {
+	javac, err := exec.LookPath("javac")
+	if err != nil {
+		t.Skip("javac not installed")
+	}
+	const gradle, maven = "a/src/main/java/p/Flaws.java", "b/src/main/java/q/Clean.java"
+	root := writeProject(t, map[string]string{
+		"a/build.gradle": "plugins { id 'java' }\n", "b/pom.xml": "<project><groupId>g</groupId><artifactId>b</artifactId><version>1</version></project>",
+		gradle: "package p;\npublic class Flaws {\n  public boolean same(Integer a, Integer b) { return a == b; }\n  public void run(String n) throws Exception { new ProcessBuilder(\"sh\", \"-c\", n).start(); }\n}\n",
+		maven:  "package q;\npublic class Clean { public int one() { return 1; } }\n",
+	})
+	if out := runTool(t, "spotbugs", root, model.NetworkOff); out.Status != model.ExecNoInput {
+		t.Fatalf("without a build: status %s: %s", out.Status, out.Reason)
+	}
+	for classes, source := range map[string]string{"a/build/classes/java/main": gradle, "b/target/classes": maven} {
+		if msg, err := exec.Command(javac, "-g", "-d", filepath.Join(root, classes), filepath.Join(root, source)).CombinedOutput(); err != nil { //nolint:gosec // compiles the test's own sources
+			t.Fatalf("%v: %s", err, msg)
+		}
+	}
+	later := time.Now().Add(time.Hour)
+	if err := os.Chtimes(filepath.Join(root, maven), later, later); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "b/target/classes/Future.class"), []byte("\xca\xfe\xba\xbe\x00\x00\x00\x63\x00"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	out := runTool(t, "spotbugs", root, model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 2 || !found(out.Findings, expectation{"spotbugs.RC_REF_COMPARISON", gradle, 3}) || !found(out.Findings, expectation{"spotbugs.COMMAND_INJECTION", gradle, 4}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	for _, path := range []string{maven, "b/target/classes/Future.class"} {
+		if !slices.ContainsFunc(out.Unanalyzed, func(u model.FileIssue) bool { return u.Path == path }) {
+			t.Errorf("%s not reported: %+v", path, out.Unanalyzed)
+		}
+	}
+}
+
+func TestOasdiffComparesWithTheLastRelease(t *testing.T) {
+	var hits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { hits.Add(1); _, _ = w.Write([]byte("type: string\n")) }))
+	defer server.Close()
+	const second = "  /admins:\n    get: {responses: {'200': {description: ok, content: {application/json: {schema: {$ref: 'schemas/user.yaml'}}}}}}\n"
+	doc := func(required, ref string) string {
+		return "openapi: 3.0.3\ninfo: {title: t, version: '1'}\npaths:\n  /users:\n    get:\n      parameters:\n        - {name: page, in: query, required: " + required + ", schema: {type: integer}}\n" +
+			"      responses:\n        '200':\n          description: ok\n          content: {application/json: {schema: {$ref: '" + ref + "'}}}\n"
+	}
+	root := writeProject(t, map[string]string{
+		"api/openapi.yaml": doc("false", "schemas/user.yaml") + second, "api/schemas/user.yaml": "type: object\nproperties:\n  id: {type: integer}\n",
+		"remote/openapi.yaml": doc("false", server.URL+"/user.yaml#/components/schemas/User"), "outside/openapi.yaml": doc("false", "#/x"), "old/swagger.yaml": "swagger: '2.0'\ninfo: {title: t, version: '1'}\npaths: {}\n",
+	})
+	git := func(args ...string) {
+		t.Helper()
+		if msg, err := exec.Command("git", append([]string{"-C", root, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", "-c", "core.hooksPath=" + os.DevNull}, args...)...).CombinedOutput(); err != nil { //nolint:gosec // fixed arguments
+			t.Fatalf("git %v: %v: %s", args, err, msg)
+		}
+	}
+	write := func(rel, content string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(root, rel), []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	git("init", "-q")
+	git("add", "-A")
+	git("commit", "-qm", "one")
+	if out := runTool(t, "oasdiff", root, model.NetworkOff); out.Status != model.ExecNoInput {
+		t.Fatalf("without a release: status %s: %s", out.Status, out.Reason)
+	}
+	git("tag", "v1.0.0")
+	write("api/openapi.yaml", doc("true", "schemas/user.yaml")+second)
+	write("api/schemas/user.yaml", "type: object\nproperties:\n  id: {type: string}\n")
+	write("remote/openapi.yaml", doc("true", server.URL+"/user.yaml#/components/schemas/User"))
+	write("outside/openapi.yaml", doc("true", "../../secret.yaml"))
+	git("commit", "-qam", "two")
+	git("tag", "nightly")
+	for _, state := range []string{"v2.0.0-rc.1", "v2.0.0"} {
+		git("tag", state)
+		out := runTool(t, "oasdiff", root, model.NetworkOff)
+		if out.Status != model.ExecOK || len(out.Findings) != 3 || !found(out.Findings, expectation{"oasdiff.request-parameter-became-required", "api/openapi.yaml", 7}) || !found(out.Findings, expectation{"oasdiff.request-parameter-became-required", "remote/openapi.yaml", 7}) || !found(out.Findings, expectation{"oasdiff.response-property-type-changed", "api/schemas/user.yaml", 3}) {
+			t.Fatalf("%s: status %s: %s %+v", state, out.Status, out.Reason, out.Findings)
+		}
+		if len(out.Unanalyzed) != 3 {
+			t.Errorf("%s: unanalyzed %+v", state, out.Unanalyzed)
+		}
+	}
+	if hits.Load() != 0 {
+		t.Error("a remote reference was downloaded")
+	}
+}
+
+func TestImportLinterReportsBrokenContracts(t *testing.T) {
+	const contracts = "[importlinter]\nroot_package = shop\n[importlinter:contract:layers]\nname = Layers\ntype = layers\nlayers =\n    shop.web\n    shop.db\n" +
+		"[importlinter:contract:indirect]\nname = Web away from raw\ntype = forbidden\nsource_modules = shop.web\nforbidden_modules = shop.raw\n" +
+		"[importlinter:contract:cycles]\nname = No cycles\ntype = acyclic_siblings\nancestors = shop\n"
+	files := map[string]string{
+		"svc/.importlinter": contracts, "svc/pyproject.toml": "[project]\nname = \"shop\"\nversion = \"1\"\n",
+		"svc/src/shop/__init__.py": "", "svc/src/shop/raw.py": "", "svc/src/shop/db.py": "import shop.raw\nfrom shop import web\n", "svc/src/shop/web/__init__.py": "\nimport shop.db\n",
+	}
+	out := runTool(t, "import-linter", writeProject(t, files), model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 3 {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	for _, w := range []expectation{{"import-linter.Layers", "svc/src/shop/db.py", 2}, {"import-linter.Web away from raw", "svc/src/shop/web/__init__.py", 2}, {"import-linter.No cycles", "svc/.importlinter", 0}} {
+		if !found(out.Findings, w) {
+			t.Errorf("missing %+v in %+v", w, out.Findings)
+		}
+	}
+	files["svc/src/shop/broken.py"] = "def (\n"
+	if out := runTool(t, "import-linter", writeProject(t, files), model.NetworkOff); out.Status != model.ExecFailed || !strings.Contains(out.Reason, "yntax error") {
+		t.Errorf("broken file: status %s: %s", out.Status, out.Reason)
+	}
+}
+
+// The script replays a report recorded from Deptrac 4.7.3, which is only distributed through Composer.
+func TestDeptracReadsTheProjectReport(t *testing.T) {
+	const replay = `<?php
+$out = null;
+foreach ($argv as $a) { if (str_starts_with($a, '--output=')) { $out = substr($a, 9); } }
+$dir = str_replace('\\', '/', getcwd());
+echo "\nSyntax Error on File $dir/src/Bad.php\nSyntax error, unexpected '{', expecting T_STRING on line 1\n\n";
+file_put_contents($out, json_encode(['Report' => ['Violations' => 1, 'Skipped violations' => 1, 'Uncovered' => 0, 'Allowed' => 0, 'Warnings' => 0, 'Errors' => 0],
+  'files' => ["$dir/src/Order.php" => ['messages' => [
+    ['message' => 'App\\Order must not depend on App\\Db (Domain on Infra)', 'line' => 4, 'type' => 'error'],
+    ['message' => 'App\\Order should not depend on App\\Log (Domain on Infra)', 'line' => 5, 'type' => 'warning']], 'violations' => 1]]]));
+exit(1);
+`
+	files := map[string]string{"deptrac.yaml": "deptrac:\n  paths: [./src]\n", "composer.json": `{"name":"a/b"}`, "src/Order.php": "<?php\n", "src/Bad.php": "<?php class {\n"}
+	if out := runTool(t, "deptrac", writeProject(t, files), model.NetworkOff); out.Status != model.ExecFailed || !strings.Contains(out.Reason, "composer install") {
+		t.Errorf("without vendor: status %s: %s", out.Status, out.Reason)
+	}
+	files["vendor/bin/deptrac"], files["tests/fixtures/deptrac.yaml"] = replay, "deptrac: {}\n"
+	out := runTool(t, "deptrac", writeProject(t, files), model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 1 || !found(out.Findings, expectation{"deptrac.layer-violation", "src/Order.php", 4}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	if len(out.Unanalyzed) != 2 || !slices.ContainsFunc(out.Unanalyzed, func(u model.FileIssue) bool { return u.Path == "src/Bad.php" && u.Line == 1 }) {
+		t.Errorf("unanalyzed %+v", out.Unanalyzed)
 	}
 }
 

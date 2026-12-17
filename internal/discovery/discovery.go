@@ -39,6 +39,9 @@ const (
 	GroupYAML       = "yaml"
 	GroupGo         = "go"
 	GroupMigration  = "sql-migration"
+
+	GroupImportRules = "import-contracts"
+	GroupLayerRules  = "layer-rules"
 )
 
 type Options struct {
@@ -223,6 +226,14 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 		d.files[GroupHelm] = append(d.files[GroupHelm], rel)
 		d.add("infra", "helm")
 		d.traits["kubernetes"] = true
+	case name == ".importlinter" || name == "setup.cfg" || name == "pyproject.toml":
+		if importContracts.Match(readSmall(abs)) {
+			d.files[GroupImportRules] = append(d.files[GroupImportRules], rel)
+			d.traits[GroupImportRules] = true
+		}
+	case name == "deptrac.yaml" || name == "deptrac.php":
+		d.files[GroupLayerRules] = append(d.files[GroupLayerRules], rel)
+		d.traits[GroupLayerRules] = true
 	case lowerName == "schema.prisma":
 		d.add("databases", "prisma")
 		d.traits["database"] = true
@@ -259,6 +270,7 @@ const postgresClient = "PostgreSQL client"
 
 var (
 	postgresHint    = regexp.MustCompile(`(?im)(image:\s*["']?[\w./-]*(postgres|postgis|timescaledb)|provider\s*=\s*"postgres|DB_CONNECTION\s*=\s*"?pgsql|postgres(ql)?(\+\w+)?://)`)
+	importContracts = regexp.MustCompile(`(?m)^\s*\[(tool\.)?importlinter\]`)
 	flywayMigration = regexp.MustCompile(`^[VU]\d[\w.]*__.+\.sql$`)
 )
 

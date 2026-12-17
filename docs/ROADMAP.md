@@ -16,12 +16,15 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 - Squawk (PostgreSQL migrations), Mago (PHP), vacuum (OpenAPI), KubeLinter and jscpd (duplication) adapters.
 - Vulture (Python dead code), and with `--allow-exec` PHPStan, Clippy and cargo-deny (crate sources and versions).
 - yamllint, markdownlint and lychee (local links), import cycles through Biome, and Knip with `--allow-exec`.
+- mypy (Python types), PMD (Java likely bugs) and, with `--allow-exec`, the project's own ESLint.
+- SpotBugs with Find Security Bugs (compiled Java classes).
+- oasdiff (breaking OpenAPI changes since the last release).
+- With `--allow-exec`, architecture rules declared by the project: Import Linter (Python) and Deptrac (PHP).
 
 ## 0.5: depth where decisions need it
 
 - Dependency checks without lockfiles: resolve manifests for npm, Composer and Cargo (or require and generate a lockfile in a sandbox).
 - OpenSSF Scorecard (opt-in, token).
-- ESLint adapter (with `--allow-exec`, configs execute code).
 - Real-project benchmark: run on a corpus of open-source projects, triage, publish precision per rule.
 
 ## 0.6: rendered and runtime checks
@@ -33,7 +36,6 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 
 ## 0.7: architecture and incremental runs
 
-- Rule-based architecture checks for RG-01 when the project declares boundaries (Import Linter, Deptrac, ArchUnit).
 - Incremental mode: scan only files changed since the baseline revision where the tool supports it; cache tool results by input hash.
 - Resume an interrupted run.
 

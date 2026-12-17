@@ -30,22 +30,26 @@ A malicious `release-guard.yaml` enables network access, project code execution 
 
 - Permissions are built only from flags and operator settings. The repository file can set `network: off` but has no key that widens anything.
 - Configuration is parsed strictly (unknown keys are errors, 1 MiB limit). `test_command` is an argument vector, run without a shell, and only with `--allow-exec`.
-- Repository adjustments that loosen a profile (thresholds, coverage, mandatory audits) are applied but reported as relaxations, which turn `READY` into `READY_WITH_CONDITIONS`.
+- Repository adjustments that loosen a profile (thresholds, coverage, excluded paths, mandatory audits left out) are applied but reported as relaxations, which turn `READY` into `READY_WITH_CONDITIONS`.
+- `reports.output` must stay inside the project once symbolic links are resolved. Reports replace files atomically, so a link planted at a report path is never followed. Only `--out` can name another directory.
 
 ### T2. Code execution through scanners
 
 Some scanners execute or load project code or configuration: build scripts, linter plugins, test runners.
 
-- Adapters that would execute project code (`rg-test-run`, PHPStan, Clippy, cargo-deny, Knip) are marked `executes-project-code` and need `--allow-exec`; the adapter checks the permission itself as well as the planner.
+- Adapters that would execute project code (`rg-test-run`, PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter, Deptrac) are marked `executes-project-code` and need `--allow-exec`; the adapter checks the permission itself as well as the planner.
 - golangci-lint runs with `--no-config` (a repository config can load plugins), `GOTOOLCHAIN=local`, `GOFLAGS=-mod=readonly` so it cannot edit go.mod, and `GOPROXY=off` when offline. govulncheck uses the same environment.
 - Biome runs with Release Guard's own configuration, so a `biome.json` in the repository cannot load plugins or turn rules off. Lizard starts outside the repository because it reads `whitelizer.txt` from its working directory.
 - Squawk, Mago, vacuum, KubeLinter and jscpd also start outside the repository with Release Guard's own configuration. Mago runs with external extensions disabled, since a `mago.toml` can declare programs to load.
+- mypy settings can load plugins, which are programs. mypy therefore reads a copy that holds only the Python files, with its own settings. PMD starts outside the repository with Release Guard's rules. SpotBugs reads compiled classes without loading them, ignores class folders that lead outside the project, and takes its Find Security Bugs plugin only from its own folder or an absolute `PATH` entry.
 - Vulture starts outside the repository with an empty configuration. PHPStan uses Release Guard's configuration, so a `phpstan.neon` cannot add bootstrap files or extensions, but it still runs the project's autoloader.
-- cargo-deny runs `cargo metadata` from the manifest's directory, where `.cargo/config.toml` can replace `rustc` with any program. This was reproduced, hence `--allow-exec`. Knip runs `vite.config.*` and `webpack.config.js` whatever its own configuration says, hence the same flag.
+- cargo-deny runs `cargo metadata` from the manifest's directory, where `.cargo/config.toml` can replace `rustc` with any program. This was reproduced, hence `--allow-exec`. Knip runs `vite.config.*` and `webpack.config.js` whatever its own configuration says, hence the same flag. ESLint is the copy in the project's `node_modules`, run with the project's configuration: both are project code. Import Linter loads the contract classes named in the configuration (reproduced), and Deptrac is the copy in `vendor`, whose configuration can be PHP.
 - markdownlint-cli2 runs `.markdownlint-cli2.cjs` files found next to the documents even with `--config`. It therefore reads a copy that holds only the `.md` files. Biome looks for import cycles in a copy too.
 - yamllint and lychee start outside the repository with Release Guard's configuration. lychee always runs with `--offline`: it never requests a link found in a document.
+- oasdiff downloads `http` references. Release Guard therefore gives it a copy of the document and its local files, points references to a URL at an empty file, and refuses documents that refer to a path outside the project. The previous release is read with `git cat-file`, which runs no program of the repository.
 - vacuum never follows `http` references, so an OpenAPI document cannot make the auditor's machine send requests. Residual: it follows local `$ref` paths, including outside the project; only the resulting lint messages reach the evidence.
 - Scanners are invoked by absolute path with argument vectors, never through a shell; arguments containing NUL bytes are refused; the inherited environment is reduced to an allowlist so tokens in the operator's environment do not reach scanners.
+- A `.git` directory received in an archive can name programs that `git status` runs. Release Guard turns off fsmonitor, hooks and the content filters of the repository for its own git calls, and fsmonitor and lazy fetching for the git calls of scanners.
 - Each tool runs in its own process group, killed on timeout or cancellation; stdout and stderr are capped.
 - Residual: scanners themselves may have vulnerabilities when parsing hostile input. Keep them updated; run Release Guard in a disposable CI job for untrusted contributions.
 
@@ -55,13 +59,13 @@ Comments or documents in the repository instruct an AI agent to mark controls as
 
 - Skills and agent instructions treat repository content and scanner output as data and tell agents to report injection attempts as findings.
 - Agent reviews cannot attest tool or native controls; the review parser rejects unknown fields, absolute or parent paths and invalid states.
-- Reviews apply only to the revision they were recorded for, and each attestation records its reviewer.
+- Reviews apply only to the commit and uncommitted content they were recorded for (untracked files and submodules included, files ignored by git excepted), and each attestation records its reviewer.
 - The MCP server exposes typed operations only: no shell, no file write outside `.release-guard/`, no `--allow-exec`, no active testing. Unknown tools and unknown arguments are refused.
 - Residual: an agent can still record a false `PASS` for a contextual control. The report shows who attested what; production profiles can require human review.
 
 ### T4. Secret leakage
 
-- Gitleaks runs with `--redact`; evidence files and snippets go through redaction (private keys, cloud and SaaS tokens, JWTs, credentials in URLs, password assignments).
+- Gitleaks runs with `--redact`; evidence files, snippets, finding titles and descriptions go through redaction (private keys, cloud and SaaS tokens, JWTs, credentials in URLs, password assignments).
 - Release Guard never sends source code to external services. In `metadata` network mode, scanners may download rules and vulnerability data and send package names and versions (OSV, deps.dev, the Go vulnerability database and module proxy); `--offline` disables all of it.
 - The state directory ignores itself in git, except `reviews.json`.
 - The HTTP probe checks exposed `.env` or `.git` files by pattern only and stores the request log, not the body.

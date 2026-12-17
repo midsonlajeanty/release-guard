@@ -36,6 +36,8 @@ audits:
       - {id: RG-01.C3, title: "Single points of failure in distributed design identified", method: agent, applies_when: [backend]}
       - {id: RG-01.C4, title: "Architecture documentation consistent with code", method: agent}
       - {id: RG-01.C5, title: "JavaScript and TypeScript import cycles detected (Biome)", method: tool, tools: [biome], applies_when: ["lang:JavaScript", "lang:TypeScript"]}
+      - {id: RG-01.C6, title: "Project's own Python import contracts hold (Import Linter)", method: tool, tools: [import-linter], applies_when: [import-contracts], exec_project: true}
+      - {id: RG-01.C7, title: "Project's own PHP layer rules hold (Deptrac)", method: tool, tools: [deptrac], applies_when: [layer-rules], exec_project: true}
 
   - id: RG-02
     slug: quality
@@ -62,6 +64,10 @@ audits:
       - {id: RG-02.C12, title: "Rust lint (Clippy)", method: tool, tools: [clippy], applies_when: ["lang:Rust"], exec_project: true}
       - {id: RG-02.C13, title: "JavaScript and TypeScript dead code and undeclared packages (Knip)", method: tool, tools: [knip], applies_when: ["lang:JavaScript", "lang:TypeScript"], exec_project: true}
       - {id: RG-02.C14, title: "YAML files parse and have no duplicate keys (yamllint)", method: tool, tools: [yamllint]}
+      - {id: RG-02.C15, title: "Python types checked (mypy)", method: tool, tools: [mypy], applies_when: ["lang:Python"]}
+      - {id: RG-02.C16, title: "Java likely bugs detected (PMD)", method: tool, tools: [pmd], applies_when: ["lang:Java"]}
+      - {id: RG-02.C17, title: "Project's own ESLint rules pass (ESLint)", method: tool, tools: [eslint], applies_when: ["lang:JavaScript", "lang:TypeScript"], exec_project: true}
+      - {id: RG-02.C18, title: "Java correctness and concurrency bugs in compiled classes (SpotBugs)", method: tool, tools: [spotbugs], applies_when: ["lang:Java"]}
 
   - id: RG-03
     slug: ai-integrity
@@ -115,6 +121,7 @@ audits:
       - {id: RG-05.C3, title: "Python security linter (Bandit)", method: tool, tools: [bandit], applies_when: [lang:Python]}
       - {id: RG-05.C4, title: "Dangerous production configuration", method: native, tools: [rg-config]}
       - {id: RG-05.C5, title: "Contextual review of injection, SSRF, deserialization and crypto", method: agent, applies_when: [source]}
+      - {id: RG-05.C6, title: "Java security patterns in compiled classes (Find Security Bugs)", method: tool, tools: [spotbugs], applies_when: ["lang:Java"]}
 
   - id: RG-06
     slug: auth
@@ -150,6 +157,7 @@ audits:
       - {id: RG-07.C3, title: "Authorization, exposure and rate limiting reviewed per endpoint", method: agent}
       - {id: RG-07.C4, title: "Contract fuzzing against an authorized environment (Schemathesis)", method: manual}
       - {id: RG-07.C5, title: "OpenAPI document valid and consistent (vacuum)", method: tool, tools: [vacuum]}
+      - {id: RG-07.C6, title: "No breaking API change since the last release (oasdiff)", method: tool, tools: [oasdiff]}
 
   - id: RG-08
     slug: pentest

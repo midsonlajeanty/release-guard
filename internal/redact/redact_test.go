@@ -1,6 +1,7 @@
 package redact
 
 import (
+	"encoding/json"
 	"strings"
 	"testing"
 )
@@ -19,6 +20,15 @@ func TestStringMasksKnownSecretShapes(t *testing.T) {
 		if !strings.Contains(got, Mask) {
 			t.Errorf("not redacted: %q -> %q", c, got)
 		}
+	}
+}
+
+func TestSecretsInsideEncodedJSONAreMaskedAndStayValid(t *testing.T) {
+	in, _ := json.Marshal(map[string]string{"code": `password = "hunter2secret"`, "nested": `{"api_key":"hunter2secret"}`})
+	in, _ = json.Marshal(string(in))
+	got := String(string(in))
+	if strings.Contains(got, "hunter2secret") || !json.Valid([]byte(got)) {
+		t.Fatalf("got %s", got)
 	}
 }
 

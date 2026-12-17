@@ -59,7 +59,7 @@ release-guard tools list             # adapters, licenses, risk level, install h
 release-guard tools install gitleaks osv-scanner --yes
 ```
 
-`tools install` downloads pinned releases over HTTPS from the upstream GitHub release, verifies the SHA-256 recorded in Release Guard before extracting a single declared file, and installs into a user directory. It never runs install scripts and never uses `sudo`. Verified builds exist for Gitleaks, OSV-Scanner, actionlint, Trivy, Hadolint, ShellCheck, Biome, Squawk, Mago, vacuum, KubeLinter, jscpd, lychee and cargo-deny (no macOS Intel build). Semgrep, zizmor, Bandit, Lizard, Vulture, yamllint (pipx), markdownlint-cli2, Knip (npm), PHPStan (Composer), Clippy (rustup), Ruff, govulncheck and golangci-lint are installed with their own package managers; `release-guard doctor` prints the commands.
+`tools install` downloads pinned releases over HTTPS from the upstream GitHub release, verifies the SHA-256 recorded in Release Guard before extracting a single declared file, and installs into a user directory. It never runs install scripts and never uses `sudo`. Verified builds exist for Gitleaks, OSV-Scanner, actionlint, Trivy, Hadolint, ShellCheck, Biome, Squawk, Mago, vacuum, oasdiff, KubeLinter, jscpd, lychee and cargo-deny (no macOS Intel build). Semgrep, zizmor, Bandit, Lizard, Vulture, yamllint, mypy, Import Linter (pipx), markdownlint-cli2, Knip (npm), PMD, SpotBugs and Find Security Bugs (need Java), PHPStan (Composer), Clippy (rustup), Ruff, govulncheck and golangci-lint are installed with their own package managers; `release-guard doctor` prints the commands.
 
 ## Permissions and safety
 
@@ -67,7 +67,9 @@ Release Guard treats the audited repository, its comments, its documentation and
 
 - Permissions come only from the command line and from the operator's settings (`settings.yaml` in the user configuration directory, for example `~/.config/release-guard/` on Linux, or `$RELEASE_GUARD_HOME`). `release-guard.yaml` in a repository can restrict the engine (for example `network: off`) but cannot grant anything.
 - Network: by default scanners may download rules and vulnerability data and send package coordinates (never source code) to api.osv.dev, deps.dev (licenses) and vuln.go.dev; govulncheck may fetch missing modules from the Go proxy. `--offline` forbids all network access; `release-guard tools update-db` caches vulnerability databases for offline use.
-- Project code runs only with `--allow-exec`: the test suite, PHPStan (loads `vendor/autoload.php`), Clippy (runs build scripts and procedural macros) cargo-deny (calls cargo, whose project configuration can name programs to run) and Knip (loads Vite, webpack and similar configuration files). One flag authorizes all of them. PHPStan needs the Composer dependencies installed, Knip the npm dependencies, Clippy and cargo-deny a committed `Cargo.lock`. Scanners that load project configuration are run with configuration loading disabled where the tool allows it, for example golangci-lint with `--no-config`.
+- oasdiff compares OpenAPI 3 documents with the last release tag. In CI, fetch the tags and history (`fetch-depth: 0` with `actions/checkout`), otherwise the control is not executed.
+- SpotBugs reads the classes of the last Maven or Gradle build. Build the project before the audit; Release Guard never builds it.
+- Project code runs only with `--allow-exec`: the test suite, PHPStan (loads `vendor/autoload.php`), Clippy (runs build scripts and procedural macros), cargo-deny (calls cargo, whose project configuration can name programs to run), Knip (loads Vite, webpack and similar configuration files), ESLint (the version in `node_modules`, with the project's configuration), Import Linter (can load contract classes of the project) and Deptrac (the version in `vendor`). One flag authorizes all of them. PHPStan and Deptrac need the Composer dependencies installed, Knip and ESLint the npm dependencies, Clippy and cargo-deny a committed `Cargo.lock`. Scanners that load project configuration are run with configuration loading disabled where the tool allows it, for example golangci-lint with `--no-config`.
 - Active testing (RG-08) needs `--target URL` and a confirmation. Targets must resolve to loopback or private addresses, or be listed by the operator in the settings file with a justification and an expiry. Link-local and cloud metadata ranges are always refused. The built-in probe sends at most 20 `GET`, `HEAD` or `OPTIONS` requests, pins the resolved addresses, follows redirects only on the same host, logs every request and never reads exposed files beyond a pattern check.
 - Evidence and reports are redacted (private keys, tokens, credentials in URLs, password assignments). Gitleaks runs with `--redact`.
 - Suppression files committed in the repository (`.gitleaks.toml`, `.semgrepignore`, `.trivyignore` and similar) are honored by the scanners and listed in the decision's limits.
@@ -93,7 +95,7 @@ exceptions:
     expires: 2027-03-31
 ```
 
-The file is validated strictly (unknown keys are errors). Every exception needs a justification, an owner and an expiry date; expired exceptions stop applying, and accepted high or critical risks are listed as conditions of the decision. JSON Schema: [schemas/release-guard.schema.json](../schemas/release-guard.schema.json).
+The file is validated strictly (unknown keys are errors). Every exception needs a justification, an owner and an expiry date; expired exceptions stop applying. When several tools report the same line, the merged finding is accepted only if every rule behind it is accepted, or if an exception names its fingerprint. Accepted high or critical risks are listed as conditions of the decision. Paths under `exclude` and mandatory audits left out are conditions of the decision too. `reports.output` must stay inside the project; use `--out` for another directory. JSON Schema: [schemas/release-guard.schema.json](../schemas/release-guard.schema.json).
 
 ## Reports
 
@@ -111,7 +113,7 @@ With network access, RG-19.C3 reads the license of each production dependency fr
 
 ## Measured detection
 
-`go test ./internal/benchmark -run TestFixtures -v` audits six synthetic projects with planted flaws (Python, TypeScript, PHP, Go, Rust, Java). On 2026-12-15 with all scanners installed: 98/98 planted flaws detected offline (network-dependent expectations excluded), 106/106 with network metadata, and 0 of 27 clean probes flagged. These fixtures measure regressions, not real-world precision.
+`go test ./internal/benchmark -run TestFixtures -v` audits six synthetic projects with planted flaws (Python, TypeScript, PHP, Go, Rust, Java). On 2026-12-15 with all scanners installed: 101/101 planted flaws detected offline (network-dependent expectations excluded), 109/109 with network metadata, and 0 of 29 clean probes flagged. These fixtures measure regressions, not real-world precision.
 
 ## Standards
 

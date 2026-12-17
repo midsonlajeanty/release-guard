@@ -34,6 +34,8 @@ Structure, modularity, coupling, layering and architectural debt, judged against
 | RG-01.C3 Single points of failure in distributed design identified | agent | - | backend | - |
 | RG-01.C4 Architecture documentation consistent with code | agent | - | - | - |
 | RG-01.C5 JavaScript and TypeScript import cycles detected (Biome) | tool | biome | lang:JavaScript, lang:TypeScript | - |
+| RG-01.C6 Project's own Python import contracts hold (Import Linter) | tool | import-linter | import-contracts | executes project code |
+| RG-01.C7 Project's own PHP layer rules hold (Deptrac) | tool | deptrac | layer-rules | executes project code |
 
 ## RG-02 Code Quality Audit (`quality`)
 
@@ -63,6 +65,10 @@ Static quality signals per language - lint defects, complexity, error handling, 
 | RG-02.C12 Rust lint (Clippy) | tool | clippy | lang:Rust | executes project code |
 | RG-02.C13 JavaScript and TypeScript dead code and undeclared packages (Knip) | tool | knip | lang:JavaScript, lang:TypeScript | executes project code |
 | RG-02.C14 YAML files parse and have no duplicate keys (yamllint) | tool | yamllint | - | - |
+| RG-02.C15 Python types checked (mypy) | tool | mypy | lang:Python | - |
+| RG-02.C16 Java likely bugs detected (PMD) | tool | pmd | lang:Java | - |
+| RG-02.C17 Project's own ESLint rules pass (ESLint) | tool | eslint | lang:JavaScript, lang:TypeScript | executes project code |
+| RG-02.C18 Java correctness and concurrency bugs in compiled classes (SpotBugs) | tool | spotbugs | lang:Java | - |
 
 ## RG-03 AI-Generated Code Integrity Audit (`ai-integrity`)
 
@@ -125,6 +131,7 @@ Static application security testing, secret detection and contextual review of i
 | RG-05.C3 Python security linter (Bandit) | tool | bandit | lang:Python | - |
 | RG-05.C4 Dangerous production configuration | native | rg-config | - | - |
 | RG-05.C5 Contextual review of injection, SSRF, deserialization and crypto | agent | - | source | - |
+| RG-05.C6 Java security patterns in compiled classes (Find Security Bugs) | tool | spotbugs | lang:Java | - |
 
 ## RG-06 Authentication and Authorization Audit (`auth`)
 
@@ -166,6 +173,7 @@ API contracts, input validation, exposure, rate limiting, CORS, idempotency, web
 | RG-07.C3 Authorization, exposure and rate limiting reviewed per endpoint | agent | - | - | - |
 | RG-07.C4 Contract fuzzing against an authorized environment (Schemathesis) | manual | - | - | - |
 | RG-07.C5 OpenAPI document valid and consistent (vacuum) | tool | vacuum | - | - |
+| RG-07.C6 No breaking API change since the last release (oasdiff) | tool | oasdiff | - | - |
 
 ## RG-08 Authorized Penetration Testing (`pentest`)
 

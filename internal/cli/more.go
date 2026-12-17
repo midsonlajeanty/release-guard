@@ -197,11 +197,15 @@ func cmdVerify(ctx context.Context, a *App, g *globals, args []string) error {
 		printPlan(a, plan)
 		return nil
 	}
+	out, err := reportDir(plan, f.out)
+	if err != nil {
+		return err
+	}
 	run, err := engine.Execute(ctx, plan)
 	if err != nil {
 		return err
 	}
-	if _, err := writeReports(plan, run, f); err != nil {
+	if _, err := writeReports(plan, run, f, out); err != nil {
 		return err
 	}
 	v := remediation.Verify(base, run)

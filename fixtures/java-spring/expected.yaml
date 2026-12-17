@@ -19,7 +19,10 @@ expect:
   - {rule: actionlint.untrusted-input, path: .github/workflows/build.yml, line: 9}
   - {rule: rg.docs.missing-license}
   - {rule: "osv.*", path: pom.xml, network: true}
+  - {rule: pmd.UseEqualsToCompareStrings, path: src/main/java/com/example/demo/InvoiceStatus.java, line: 11}
+  - {rule: pmd.CloseResource, path: src/main/java/com/example/demo/AccountRepository.java, line: 16}
 forbid:
+  - {rule: pmd.UseEqualsToCompareStrings, path: src/main/java/com/example/demo/AccountRepository.java}
   - {rule: rg.java.sql-concat, path: src/main/java/com/example/demo/AccountRepository.java}
   - {rule: "rg.integrity.*", path: src/main/java/com/example/demo/AccountRepository.java}
   - {rule: "rg.integrity.*", path: README.md}
