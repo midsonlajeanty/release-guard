@@ -24,6 +24,7 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 - With `--release-files` and `--signer`, the Sigstore signatures of the files to publish (Cosign).
 - With `--github-repo` and a token, the branch protection, reviews and signed releases of the GitHub repository (OpenSSF Scorecard).
 - With `--coverage`, a coverage report from Cobertura, LCOV, JaCoCo or Go: files that no test runs.
+- RuboCop for Ruby: likely bugs and security cops, with settings of Release Guard.
 - With `--image`, the packages of a container image built on this machine (Trivy).
 - With `--allow-exec`, the project's own Psalm and PHP_CodeSniffer settings (PHP).
 - With `--allow-exec --mutation-tests`, mutation tests: cargo-mutants (Rust) and the project's own Stryker (JavaScript, TypeScript), PIT (Java, Maven) and mutmut (Python).

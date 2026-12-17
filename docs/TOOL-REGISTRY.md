@@ -55,6 +55,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Release Guard supply chain hygiene | native | tested | Apache-2.0 | passive | none | - | lockfiles, pinning, update-tool |
 | Project test suite execution | native | tested | Apache-2.0 | executes-project-code | none | - | test-execution |
 | Release Guard test inventory | native | tested | Apache-2.0 | passive | none | - | test-presence |
+| RuboCop | external | tested | MIT | passive | none | - | ruby-lint |
 | Ruff | external | tested | MIT | passive | none | - | python-lint |
 | Schemathesis | external | tested | MIT | active-network-testing | connects only to authorized targets | - | api-contract-fuzzing |
 | OpenSSF Scorecard | external | implemented | Apache-2.0 | passive | asks the GitHub API about the repository named by --github-repo | 5.7.0 (`tools install`) | repository-settings |
@@ -115,6 +116,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **Release Guard observability signals**: Presence signals only; alerting and incident handling need review.
 - **Project test suite execution**: Executes the project's own test command. Requires --allow-exec: the command runs repository code.
 - **Release Guard test inventory**: Counts test files per component; never treats volume as proof of quality.
+- **RuboCop**: Runs only the Lint and Security cops, with settings of Release Guard: the .rubocop.yml of the project is ignored, as its require entries load Ruby code. Style is not checked.
 - **Ruff**: Honors the project's Ruff configuration, which cannot load code.
 - **Schemathesis**: Needs --target and --fuzz-api. Sends generated GET requests and compares the answers with the OpenAPI document. Every request goes through a local gate of Release Guard that refuses other methods and destinations, follows no redirect and stops after 1000 requests. No credentials are sent. The target must include the base path of the API.
 - **OpenSSF Scorecard**: Needs --github-repo OWNER/NAME and a read-only token in GITHUB_AUTH_TOKEN, which is only given to Scorecard. Runs the three checks that the files of the project cannot answer: branch protection, code review and signed releases. Reads what is on GitHub, not the local copy. Nothing of the project is sent except its name. Not yet run with a real token by the authors.

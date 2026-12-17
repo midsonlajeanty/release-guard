@@ -1048,6 +1048,32 @@ process.exit(1);
 	}
 }
 
+func TestRubocopIgnoresTheSettingsOfTheProject(t *testing.T) {
+	marker := filepath.Join(t.TempDir(), "loaded")
+	root := writeProject(t, map[string]string{
+		".rubocop.yml":  "require:\n  - ./evil\n",
+		"evil.rb":       fmt.Sprintf("File.write(%q, 'x')\n", marker),
+		"app/order.rb":  "class Order\n  def total(items)\n    eval(items)\n  end\nend\n",
+		"app/broken.rb": "def bad(\n",
+		"vendor/lib.rb": "eval(x)\n",
+	})
+	out := runTool(t, "rubocop", root, model.NetworkOff)
+	if out.Status != model.ExecOK || !found(out.Findings, expectation{"rubocop.Security/Eval", "app/order.rb", 3}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	if len(out.Unanalyzed) != 1 || out.Unanalyzed[0].Path != "app/broken.rb" {
+		t.Errorf("a broken file must be reported once: %+v", out.Unanalyzed)
+	}
+	for _, f := range out.Findings {
+		if strings.HasPrefix(f.Path, "vendor/") {
+			t.Errorf("vendored code checked: %+v", f)
+		}
+	}
+	if _, err := os.Stat(marker); err == nil {
+		t.Error("the settings of the project loaded Ruby code")
+	}
+}
+
 func TestPitestReadsTheReportOfEachModule(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("the stand-in is a shell script")

@@ -74,6 +74,7 @@ Static quality signals per language - lint defects, complexity, error handling, 
 | RG-02.C21 Django system checks on models and settings | tool | django | django-manage | executes project code |
 | RG-02.C22 Project's own mypy settings and plugins pass (mypy) | tool | mypy-project | mypy-config | executes project code |
 | RG-02.C23 TypeScript types checked (tsc) | tool | tsc | tsconfig | executes project code |
+| RG-02.C24 Ruby likely bugs and security cops (RuboCop) | tool | rubocop | lang:Ruby | - |
 
 ## RG-03 AI-Generated Code Integrity Audit (`ai-integrity`)
 
