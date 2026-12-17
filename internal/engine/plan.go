@@ -29,6 +29,7 @@ type Options struct {
 	Progress    func(Event)
 	ManagedDirs []string
 	Release     tools.ReleaseFiles
+	GitHubRepo  string
 }
 
 type Event struct {
@@ -109,6 +110,9 @@ func BuildPlan(ctx context.Context, opts Options) (*Plan, error) {
 	}
 	if opts.Release.Dir != "" {
 		profile.Traits = append(profile.Traits, tools.TraitReleaseFiles)
+	}
+	if opts.GitHubRepo != "" {
+		profile.Traits = append(profile.Traits, tools.TraitGitHubRepo)
 	}
 	cat, err := catalog.Load()
 	if err != nil {

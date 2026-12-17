@@ -17,6 +17,7 @@ import (
 	"github.com/midsonlajeanty/release-guard/internal/policy"
 	"github.com/midsonlajeanty/release-guard/internal/report"
 	"github.com/midsonlajeanty/release-guard/internal/toolman"
+	"github.com/midsonlajeanty/release-guard/internal/tools"
 )
 
 func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection []string) (engine.Options, error) {
@@ -34,6 +35,9 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 	}
 	if f.mutation && !f.allowExec {
 		return engine.Options{}, usageErr("--mutation-tests needs --allow-exec: it runs the tests of the project many times")
+	}
+	if err := tools.CheckGitHubRepo(f.githubRepo, perms.Network == model.NetworkOff); err != nil {
+		return engine.Options{}, usageErr("%v", err)
 	}
 	release, err := f.release.Checked()
 	if err != nil {
@@ -88,7 +92,7 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 	managed, _ := toolman.BinDir()
 	opts := engine.Options{
 		Root: r, ConfigPath: g.config, Profile: f.profile, Selection: selection, Permissions: perms,
-		Concurrency: f.concurrency, Timeout: f.timeout, Baseline: f.baseline, ManagedDirs: []string{managed}, Release: release,
+		Concurrency: f.concurrency, Timeout: f.timeout, Baseline: f.baseline, ManagedDirs: []string{managed}, Release: release, GitHubRepo: f.githubRepo,
 	}
 	if !g.quiet {
 		opts.Progress = func(e engine.Event) {

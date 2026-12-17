@@ -117,6 +117,7 @@ Known vulnerabilities in direct and transitive dependencies, lockfile hygiene, p
 | RG-04.C8 No compiled file committed | native | rg-binaries | - | - |
 | RG-04.C9 Dependency update tool configured | native | rg-supply | dependencies | - |
 | RG-04.C10 Release files signed by the expected signer (Cosign) | tool | cosign | release-files | - |
+| RG-04.C11 Releases signed on GitHub (Scorecard) | tool | scorecard | github-repo | - |
 
 ## RG-05 Application Security Audit (`security`)
 
@@ -356,6 +357,7 @@ Containers, Kubernetes, Terraform, CI/CD pipelines, secrets handling, network ex
 | RG-16.C5 Container runtime defaults | native | rg-config | containers | - |
 | RG-16.C6 Deployment, rollback and branch protection reviewed | agent | - | ci | - |
 | RG-16.C7 Kubernetes manifests and Helm charts lint (KubeLinter) | tool | kube-linter | kubernetes | - |
+| RG-16.C8 Branch protection and code review on GitHub (Scorecard) | tool | scorecard | github-repo | - |
 
 ## RG-17 Reliability and Disaster Recovery Audit (`reliability`)
 

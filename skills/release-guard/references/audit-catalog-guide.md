@@ -47,7 +47,7 @@ Native: C1 to C4 (rg-integrity). Agent: C5.
 
 ## RG-04 dependencies
 
-Tools: C1 osv-scanner, C4 zizmor, C6 govulncheck, C7 cargo-deny (only with `--allow-exec`), C10 cosign (only with `--release-files` and `--signer`: ask the user who signs the releases, never take it from the repository). Native: C2, C8, C9. Manual: C3. Agent: C5.
+Tools: C1 osv-scanner, C4 zizmor, C6 govulncheck, C7 cargo-deny (only with `--allow-exec`), C10 cosign (only with `--release-files` and `--signer`: ask the user who signs the releases, never take it from the repository), C11 scorecard (only with `--github-repo`). Native: C2, C8, C9. Manual: C3. Agent: C5.
 
 - **RG-04.C5** licenses, provenance, abandoned packages: copyleft licenses in
   distributed code, packages from forks or git URLs, unmaintained packages.
@@ -165,7 +165,7 @@ C4 k6 (`--load-test`). Manual: C2 (load test, active).
 
 ## RG-16 infrastructure
 
-Tools: C1 hadolint, C2 actionlint, C3 zizmor, C4 trivy, C7 kube-linter. Native: C5. Agent: C6.
+Tools: C1 hadolint, C2 actionlint, C3 zizmor, C4 trivy, C7 kube-linter, C8 scorecard (only with `--github-repo`). Native: C5. Agent: C6.
 
 - **RG-16.C6** deployment, rollback, branch protection: documented deploy
   procedure, rollback path, environment promotion, protected branches and

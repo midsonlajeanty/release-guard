@@ -41,7 +41,8 @@ Never call it `rg`: that is ripgrep.
    also needs explicit consent. `--mutation-tests` runs the tests again for each
    small change to a copy of the code (cargo-mutants, Stryker, PIT, mutmut), up to 30 minutes
    per tool: same rule.
-7. **Nothing leaves the machine.** Never send code or secrets to external
+7. **Nothing leaves the machine.** `--github-repo` asks GitHub with the token of
+   the user: only when the user asked for it. Never send code or secrets to external
    services. Never install tools with sudo: suggest
    `release-guard tools install <tool>` (checksum verified) or the system
    package manager.

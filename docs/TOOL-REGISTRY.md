@@ -55,6 +55,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Release Guard test inventory | native | tested | Apache-2.0 | passive | none | - | test-presence |
 | Ruff | external | tested | MIT | passive | none | - | python-lint |
 | Schemathesis | external | tested | MIT | active-network-testing | connects only to authorized targets | - | api-contract-fuzzing |
+| OpenSSF Scorecard | external | implemented | Apache-2.0 | passive | asks the GitHub API about the repository named by --github-repo | 5.7.0 (`tools install`) | repository-settings |
 | Semgrep Community Edition | external | tested | LGPL-2.1 (engine); registry rules under the Semgrep Rules License | passive | rule download from the Semgrep registry when network=metadata; bundled Release Guard rules offline. Metrics disabled. | - | sast, code-smells, iac |
 | ShellCheck | external | tested | GPL-3.0 (invoked as a separate program, never linked or redistributed) | passive | none | 0.11.0 (`tools install`) | shell-lint |
 | SpotBugs + Find Security Bugs | external | tested | LGPL-2.1 AND LGPL-3.0 | passive | none | - | java-bugs, sast |
@@ -110,6 +111,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **Release Guard test inventory**: Counts test files per component; never treats volume as proof of quality.
 - **Ruff**: Honors the project's Ruff configuration, which cannot load code.
 - **Schemathesis**: Needs --target and --fuzz-api. Sends generated GET requests and compares the answers with the OpenAPI document. Every request goes through a local gate of Release Guard that refuses other methods and destinations, follows no redirect and stops after 1000 requests. No credentials are sent. The target must include the base path of the API.
+- **OpenSSF Scorecard**: Needs --github-repo OWNER/NAME and a read-only token in GITHUB_AUTH_TOKEN, which is only given to Scorecard. Runs the three checks that the files of the project cannot answer: branch protection, code review and signed releases. Reads what is on GitHub, not the local copy. Nothing of the project is sent except its name. Not yet run with a real token by the authors.
 - **Semgrep Community Edition**: Release Guard ships its own Apache-2.0 rules; registry rules are fetched, never redistributed.
 - **SpotBugs + Find Security Bugs**: Reads the classes of the last Maven or Gradle build and never builds the project: without classes the controls are not executed, and sources changed since the build are listed as not analyzed. Reports correctness, concurrency and security bugs in Java main code. The project's libraries are not read. @SuppressFBWarnings is honored.
 - **Squawk**: PostgreSQL only. Reads plain SQL migrations, not the ones written in application code. Style and timeout rules are not reported.
@@ -149,4 +151,3 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Syft | SBOM | evaluated | external install | SBOM is generated through OSV-Scanner (`release-guard sbom`); Syft for images later. |
 | TruffleHog | Secrets | evaluated | external install | Verification mode contacts third-party APIs; only with --no-verification under privacy-first policy. Gitleaks is the default. |
 | detect-secrets | Secrets | evaluated | external install | Duplicate of Gitleaks; baseline workflow may be offered later. |
-| OpenSSF Scorecard | Supply chain | planned | GitHub token | Only the checks of the hosting account are missing (branch protection, reviews, signed releases); they need network and a token, opt-in only. Local mode is not used: one invalid Dockerfile or outside link stops it, and it reports no vulnerability when it is offline. |

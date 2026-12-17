@@ -18,7 +18,7 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 | Core engine (plan, worker pool, timeouts, cancellation, partial runs) | done | engine and CLI tests |
 | Project discovery | done | `discovery_test.go`, fixtures' expected discovery |
 | Audit registry (RG-01 to RG-20, 96 controls) | done | `catalog_test.go` |
-| Tool registry and adapters (49 external, 9 native, 1 active probe) | done | `external_test.go` and `unanalyzed_test.go` run the scanners for real; OSV-Scanner, its license mode and govulncheck through the networked benchmark |
+| Tool registry and adapters (50 external, 9 native, 1 active probe) | done | `external_test.go` and `unanalyzed_test.go` run the scanners for real; OSV-Scanner, its license mode and govulncheck through the networked benchmark |
 | Files a scanner could not analyze: reported, control WARNING, gate condition | done | `unanalyzed_test.go` runs nineteen scanners on broken files; engine and policy tests |
 | Verified tool installation | done | `toolman_test.go`; manual install of actionlint, Hadolint, ShellCheck with checksum verification |
 | Policy engine and gate | done | `policy_test.go` |
@@ -35,6 +35,7 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 | Active testing scope gate, passive probe, contract fuzzing, browser checks and crawl | done | `fuzz_test.go`, `page_test.go` and `crawl_test.go` run Schemathesis, Lighthouse and OWASP ZAP against local servers; `pentest_test.go` with `httptest` (budget, methods, findings, no exfiltration) and scope table |
 | Playwright (`--allow-exec`) | done | `unanalyzed_test.go` reads a recorded report: failed, unstable and skipped tests, missing browsers and reference images |
 | k6 (`--target --load-test`) | done | `load_test.go` runs it on a local server: healthy, slow, failing and private pages, and the request limit |
+| OpenSSF Scorecard (`--github-repo`) | partial | `scorecard_test.go` reads a report published by OpenSSF through a stand-in; not yet run against GitHub with a real token |
 | Cosign (`--release-files`, `--signer`) | done | `cosign_test.go` runs it without network on the signed checksums of SOPS 3.13.3: right and wrong signer, changed list, changed file, unsigned file |
 | Django checks (`--allow-exec`) | done | `unanalyzed_test.go` installs Django and checks production settings, a model warning and a missing migration |
 | mutmut (`--allow-exec --mutation-tests`) | done | `unanalyzed_test.go` reads recorded results through a stand-in for mutmut |

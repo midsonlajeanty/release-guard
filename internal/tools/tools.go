@@ -107,6 +107,7 @@ type Options struct {
 	SemgrepRulesets []string
 	GitleaksHistory bool
 	Release         ReleaseFiles
+	GitHubRepo      string
 	TestCommand     []string
 	Targets         []string
 	MaxRequests     int
