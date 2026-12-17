@@ -40,7 +40,7 @@ Never call it `rg`: that is ripgrep.
    as the account whose header is in that environment variable: only when the
    user asks for it, sets the variable, and names a test account on a test
    environment. Never read, print or store the value.
-   `--allow-exec` runs project code (test suite, PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter, Deptrac, Psalm, PHP_CodeSniffer, Playwright, Django checks, the mypy of the project, tsc) and
+   `--allow-exec` runs project code (test suite, PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter, Deptrac, Psalm, PHP_CodeSniffer, Playwright, Django checks, the mypy of the project, tsc, .NET builds, Laravel caches) and
    also needs explicit consent. `--mutation-tests` runs the tests again for each
    small change to a copy of the code (cargo-mutants, Stryker, PIT, mutmut), up to 30 minutes
    per tool: same rule.
