@@ -47,6 +47,7 @@ const (
 	GroupDjango      = "django-manage"
 	GroupMutmut      = "mutmut-config"
 	GroupMypyConfig  = "mypy-config"
+	GroupTSConfig    = "tsconfig"
 	GroupPitest      = "pitest-config"
 	GroupStryker     = "stryker-config"
 	GroupPlaywright  = "playwright-config"
@@ -251,6 +252,9 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 			d.files[GroupImportRules] = append(d.files[GroupImportRules], rel)
 			d.traits[GroupImportRules] = true
 		}
+	case name == "tsconfig.json":
+		d.files[GroupTSConfig] = append(d.files[GroupTSConfig], rel)
+		d.traits[GroupTSConfig] = true
 	case name == "mypy.ini" || name == ".mypy.ini":
 		d.files[GroupMypyConfig] = append(d.files[GroupMypyConfig], rel)
 		d.traits[GroupMypyConfig] = true

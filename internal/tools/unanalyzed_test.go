@@ -291,8 +291,8 @@ func TestToolsThatRunProjectCodeNeedPermission(t *testing.T) {
 			t.Errorf("%s: status %s err %v", ad.Definition().ID, out.Status, err)
 		}
 	}
-	if refused != 16 {
-		t.Errorf("%d tools marked as running project code, want 16", refused)
+	if refused != 17 {
+		t.Errorf("%d tools marked as running project code, want 17", refused)
 	}
 	if _, err := os.Stat(marker); err == nil {
 		t.Fatal("project code ran without permission")
@@ -1023,6 +1023,28 @@ func TestMypyProjectLoadsDjangoStubs(t *testing.T) {
 	}
 	if len(out.Unanalyzed) != 1 || out.Unanalyzed[0].Path != "broken/mypy.ini" {
 		t.Errorf("a plugin that does not load must be reported: %+v", out.Unanalyzed)
+	}
+}
+
+// The script stands for TypeScript, which npm installs in each project. Its messages are those of TypeScript 7.0.2.
+func TestTscReadsTypeErrorsAndBrokenSettings(t *testing.T) {
+	const replay = `if (!process.argv.includes('--noEmit')) process.exit(3);
+console.log("src/a.ts(2,3): error TS2322: Type 'number' is not assignable to type 'string'.");
+console.log("src/a.ts(2,3): error TS2322: Type 'number' is not assignable to type 'string'.");
+console.log("tsconfig.json(1,2): error TS1136: Property assignment expected.");
+process.exit(1);
+`
+	files := map[string]string{"web/package.json": `{"name":"a"}`, "web/tsconfig.json": "{}", "web/src/a.ts": "export const a = 1;\n", "api/tsconfig.json": "{}"}
+	if out := runTool(t, "tsc", writeProject(t, files), model.NetworkOff); out.Status != model.ExecFailed || !strings.Contains(out.Reason, "not installed") {
+		t.Errorf("without TypeScript: status %s: %s", out.Status, out.Reason)
+	}
+	files["web/node_modules/typescript/bin/tsc"] = replay
+	out := runTool(t, "tsc", writeProject(t, files), model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 1 || !found(out.Findings, expectation{"tsc.TS2322", "web/src/a.ts", 2}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	if len(out.Unanalyzed) != 2 {
+		t.Errorf("broken settings and the project without TypeScript must be reported: %+v", out.Unanalyzed)
 	}
 }
 

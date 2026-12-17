@@ -19,7 +19,7 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 - mypy (Python types), PMD (Java likely bugs) and, with `--allow-exec`, the project's own ESLint.
 - SpotBugs with Find Security Bugs (compiled Java classes).
 - oasdiff (breaking OpenAPI changes since the last release).
-- With `--allow-exec`, the project's own browser tests (Playwright), the deployment, model and migration checks of Django, and the project's own mypy with its plugins.
+- With `--allow-exec`, the project's own browser tests (Playwright), the deployment, model and migration checks of Django, the project's own mypy with its plugins, and TypeScript types (tsc).
 - With `--target --load-test`, a small load test of a page (k6).
 - With `--release-files` and `--signer`, the Sigstore signatures of the files to publish (Cosign).
 - With `--github-repo` and a token, the branch protection, reviews and signed releases of the GitHub repository (OpenSSF Scorecard).
