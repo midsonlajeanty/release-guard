@@ -371,6 +371,7 @@ type Permissions struct {
 	FuzzAPI       bool     `json:"fuzz_api,omitempty"`
 	Browser       bool     `json:"browser,omitempty"`
 	Crawl         bool     `json:"crawl,omitempty"`
+	LoadTest      bool     `json:"load_test,omitempty"`
 }
 
 const (

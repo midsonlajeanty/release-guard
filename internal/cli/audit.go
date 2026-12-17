@@ -17,6 +17,7 @@ import (
 	"github.com/midsonlajeanty/release-guard/internal/policy"
 	"github.com/midsonlajeanty/release-guard/internal/report"
 	"github.com/midsonlajeanty/release-guard/internal/toolman"
+	"github.com/midsonlajeanty/release-guard/internal/tools"
 )
 
 func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection []string) (engine.Options, error) {
@@ -35,6 +36,9 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 	if f.mutation && !f.allowExec {
 		return engine.Options{}, usageErr("--mutation-tests needs --allow-exec: it runs the tests of the project many times")
 	}
+	if err := tools.CheckGitHubRepo(f.githubRepo, perms.Network == model.NetworkOff); err != nil {
+		return engine.Options{}, usageErr("%v", err)
+	}
 	release, err := f.release.Checked()
 	if err != nil {
 		return engine.Options{}, usageErr("%v", err)
@@ -47,6 +51,9 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 	}
 	if f.crawl && len(f.targets) == 0 {
 		return engine.Options{}, usageErr("--crawl needs --target with the URL of the site")
+	}
+	if f.loadTest && len(f.targets) == 0 {
+		return engine.Options{}, usageErr("--load-test needs --target with the URL of the page")
 	}
 	if len(f.targets) > 0 {
 		for _, t := range f.targets {
@@ -68,13 +75,16 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 			if f.crawl {
 				fmt.Fprintf(a.Stderr, "The links of each target will also be followed, up to %d GET requests. A link that deletes or changes data will be followed too. Use a test environment.\n", pentest.CrawlMaxRequests)
 			}
+			if f.loadTest {
+				fmt.Fprintf(a.Stderr, "Each target will also get %d GET requests per second for %d seconds. Do not use a service that other people depend on.\n", pentest.LoadRate, pentest.LoadSeconds)
+			}
 			fmt.Fprint(a.Stderr, "Type 'yes' to confirm: ")
 			line, _ := bufio.NewReader(a.Stdin).ReadString('\n')
 			if strings.TrimSpace(strings.ToLower(line)) != "yes" {
 				return engine.Options{}, usageErr("active testing not confirmed")
 			}
 		}
-		perms.ActiveTesting, perms.ActiveTargets, perms.FuzzAPI, perms.Browser, perms.Crawl = true, f.targets, f.fuzzAPI, f.browser, f.crawl
+		perms.ActiveTesting, perms.ActiveTargets, perms.FuzzAPI, perms.Browser, perms.Crawl, perms.LoadTest = true, f.targets, f.fuzzAPI, f.browser, f.crawl, f.loadTest
 	}
 	if f.all {
 		selection = nil
@@ -82,7 +92,7 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 	managed, _ := toolman.BinDir()
 	opts := engine.Options{
 		Root: r, ConfigPath: g.config, Profile: f.profile, Selection: selection, Permissions: perms,
-		Concurrency: f.concurrency, Timeout: f.timeout, Baseline: f.baseline, ManagedDirs: []string{managed}, Release: release,
+		Concurrency: f.concurrency, Timeout: f.timeout, Baseline: f.baseline, ManagedDirs: []string{managed}, Release: release, GitHubRepo: f.githubRepo,
 	}
 	if !g.quiet {
 		opts.Progress = func(e engine.Event) {

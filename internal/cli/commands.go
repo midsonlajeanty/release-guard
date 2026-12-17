@@ -16,6 +16,7 @@ import (
 	"github.com/midsonlajeanty/release-guard/internal/config"
 	"github.com/midsonlajeanty/release-guard/internal/discovery"
 	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/release-guard/internal/pentest"
 	"github.com/midsonlajeanty/release-guard/internal/policy"
 	"github.com/midsonlajeanty/release-guard/internal/tools"
 	"github.com/midsonlajeanty/release-guard/internal/version"
@@ -165,9 +166,11 @@ type auditFlags struct {
 	allowExec   bool
 	mutation    bool
 	release     tools.ReleaseFiles
+	githubRepo  string
 	fuzzAPI     bool
 	browser     bool
 	crawl       bool
+	loadTest    bool
 	targets     multiFlag
 	yes         bool
 	concurrency int
@@ -189,8 +192,9 @@ func (f *auditFlags) bind(fs *flag.FlagSet) {
 	fs.StringVar(&f.format, "format", "terminal", "stdout format: terminal, json, md")
 	fs.StringVar(&f.reports, "report", "", "report files to write, comma separated (md,json,html,sarif,junit); default from config or md,json,html")
 	fs.StringVar(&f.out, "out", "", "directory for report files (default: the run directory under .release-guard/runs)")
-	fs.BoolVar(&f.allowExec, "allow-exec", false, "allow running project code: its test command, and tools that load or build it (PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter, Deptrac, Psalm, PHP_CodeSniffer)")
-	fs.BoolVar(&f.mutation, "mutation-tests", false, "with --allow-exec, also change the code in a temporary copy and check that the tests notice (cargo-mutants, Stryker); can take 30 minutes per tool")
+	fs.BoolVar(&f.allowExec, "allow-exec", false, "allow running project code: its test command, and tools that load or build it (PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter, Deptrac, Psalm, PHP_CodeSniffer, Playwright, Django checks)")
+	fs.BoolVar(&f.mutation, "mutation-tests", false, "with --allow-exec, also change the code in a temporary copy and check that the tests notice (cargo-mutants, Stryker, PIT, mutmut); can take 30 minutes per tool")
+	fs.StringVar(&f.githubRepo, "github-repo", "", "OWNER/NAME: also check its branch protection, reviews and signed releases on GitHub (Scorecard); needs a read-only token in GITHUB_AUTH_TOKEN")
 	fs.StringVar(&f.release.Dir, "release-files", "", "folder with the files to publish: check their Sigstore signatures (Cosign); needs --signer")
 	fs.StringVar(&f.release.Signer, "signer", "", "with --release-files, who must have signed: an email address or the URL of a CI workflow; * matches any text")
 	fs.StringVar(&f.release.Issuer, "signer-issuer", "", "with --signer, the service that vouches for the signer; known for GitHub and GitLab workflows")
@@ -198,6 +202,7 @@ func (f *auditFlags) bind(fs *flag.FlagSet) {
 	fs.BoolVar(&f.fuzzAPI, "fuzz-api", false, "with --target, also send generated GET requests that follow the OpenAPI document (Schemathesis)")
 	fs.BoolVar(&f.browser, "browser", false, "with --target, also open the page in a headless browser, which runs its scripts (Lighthouse)")
 	fs.BoolVar(&f.crawl, "crawl", false, "with --target, also follow the links of the site and check each answer, without attacks (OWASP ZAP)")
+	fs.BoolVar(&f.loadTest, "load-test", false, fmt.Sprintf("with --target, also send %d requests per second to that URL for %d seconds (k6)", pentest.LoadRate, pentest.LoadSeconds))
 	fs.BoolVar(&f.yes, "yes", false, "confirm active testing without an interactive prompt")
 	fs.IntVar(&f.concurrency, "concurrency", 4, "tools run in parallel")
 	fs.DurationVar(&f.timeout, "timeout", 0, "per-tool timeout override (for example 5m)")

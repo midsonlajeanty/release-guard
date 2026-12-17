@@ -29,6 +29,7 @@ type Options struct {
 	Progress    func(Event)
 	ManagedDirs []string
 	Release     tools.ReleaseFiles
+	GitHubRepo  string
 }
 
 type Event struct {
@@ -80,7 +81,7 @@ type Plan struct {
 
 func Registry() *tools.Registry {
 	adapters := append(tools.External(), native.All()...)
-	adapters = append(adapters, pentest.Adapter{}, pentest.FuzzAdapter{}, pentest.PageAdapter{}, pentest.CrawlAdapter{})
+	adapters = append(adapters, pentest.Adapter{}, pentest.FuzzAdapter{}, pentest.PageAdapter{}, pentest.CrawlAdapter{}, pentest.LoadAdapter{})
 	return tools.NewRegistry(adapters...)
 }
 
@@ -109,6 +110,9 @@ func BuildPlan(ctx context.Context, opts Options) (*Plan, error) {
 	}
 	if opts.Release.Dir != "" {
 		profile.Traits = append(profile.Traits, tools.TraitReleaseFiles)
+	}
+	if opts.GitHubRepo != "" {
+		profile.Traits = append(profile.Traits, tools.TraitGitHubRepo)
 	}
 	cat, err := catalog.Load()
 	if err != nil {

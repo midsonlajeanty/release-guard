@@ -27,7 +27,7 @@ Tools: C5 biome (JavaScript and TypeScript import cycles), and with `--allow-exe
 
 ## RG-02 quality
 
-Tools: C1 ruff, C2 golangci-lint, C3 shellcheck, C4 semgrep, C6 biome, C7 lizard, C8 mago, C9 jscpd, C10 vulture, C14 yamllint, C15 mypy, C16 pmd, C18 spotbugs (compiled classes), and only with `--allow-exec` C11 phpstan, C12 clippy, C13 knip, C17 eslint, C19 psalm and C20 phpcs (the last three when the project configures them). Agent: C5.
+Tools: C1 ruff, C2 golangci-lint, C3 shellcheck, C4 semgrep, C6 biome, C7 lizard, C8 mago, C9 jscpd, C10 vulture, C14 yamllint, C15 mypy, C16 pmd, C18 spotbugs (compiled classes), and only with `--allow-exec` C11 phpstan, C12 clippy, C13 knip, C17 eslint, C19 psalm and C20 phpcs (the last three when the project configures them) and C21 django. Agent: C5.
 
 - **RG-02.C5** complexity, duplication, naming: very long functions, deep
   nesting, copy-pasted logic, misleading names on critical paths. Evidence:
@@ -47,7 +47,7 @@ Native: C1 to C4 (rg-integrity). Agent: C5.
 
 ## RG-04 dependencies
 
-Tools: C1 osv-scanner, C4 zizmor, C6 govulncheck, C7 cargo-deny (only with `--allow-exec`), C10 cosign (only with `--release-files` and `--signer`: ask the user who signs the releases, never take it from the repository). Native: C2, C8, C9. Manual: C3. Agent: C5.
+Tools: C1 osv-scanner, C4 zizmor, C6 govulncheck, C7 cargo-deny (only with `--allow-exec`), C10 cosign (only with `--release-files` and `--signer`: ask the user who signs the releases, never take it from the repository), C11 scorecard (only with `--github-repo`). Native: C2, C8, C9. Manual: C3. Agent: C5.
 
 - **RG-04.C5** licenses, provenance, abandoned packages: copyleft licenses in
   distributed code, packages from forks or git URLs, unmaintained packages.
@@ -57,7 +57,7 @@ Tools: C1 osv-scanner, C4 zizmor, C6 govulncheck, C7 cargo-deny (only with `--al
 
 ## RG-05 security
 
-Tools: C1 gitleaks, C2 semgrep, C3 bandit, C6 spotbugs (compiled Java classes). Native: C4. Agent: C5.
+Tools: C1 gitleaks, C2 semgrep, C3 bandit, C6 spotbugs (compiled Java classes), C7 django (only with `--allow-exec`). Native: C4. Agent: C5.
 
 - **RG-05.C5** injection, SSRF, deserialization, crypto: trace untrusted
   input (request params, headers, files, messages) to SQL, shell, template,
@@ -103,7 +103,7 @@ user provided and is authorized to test.
 
 ## RG-09 functional
 
-Native: C1 (runs the test suite, only with `--allow-exec`). Agent: C2, C3.
+Native: C1 (runs the test suite, only with `--allow-exec`). Tool: C4 playwright (same flag, when the project configures it). Agent: C2, C3.
 
 - **RG-09.C2** business rules and state transitions versus specs: find specs
   (docs, issues in repo, tests as specs). Without specs, say so: state
@@ -114,7 +114,7 @@ Native: C1 (runs the test suite, only with `--allow-exec`). Agent: C2, C3.
 
 ## RG-10 testing
 
-Native: C1, C2. Manual: C3. Agent: C4. Tools, only with `--allow-exec --mutation-tests`: C5 cargo-mutants (Rust, a sample), C6 stryker (when the project configures it).
+Native: C1, C2. Manual: C3. Agent: C4. Tools, only with `--allow-exec --mutation-tests`: C5 cargo-mutants (Rust, a sample), C6 stryker, C7 pitest and C8 mutmut (when the project configures them).
 
 - **RG-10.C4** mocks, flakiness, negative scenarios: tests that mock the unit
   under test, sleeps and time dependence, absence of failure-path tests for
@@ -122,7 +122,7 @@ Native: C1, C2. Manual: C3. Agent: C4. Tools, only with `--allow-exec --mutation
 
 ## RG-11 database
 
-Tools: C1 semgrep, C4 squawk (PostgreSQL). Agent: C2, C3.
+Tools: C1 semgrep, C4 squawk (PostgreSQL), C5 django (only with `--allow-exec`). Agent: C2, C3.
 
 - **RG-11.C2** schema constraints, indexes, migrations: NOT NULL, unique and
   foreign keys on critical data, indexes for frequent filters, destructive
@@ -156,8 +156,8 @@ RG-14.C1 only if they add to what rg-a11y reported.
 
 ## RG-15 performance
 
-Agent: C1. Tool: C3 lighthouse (active, only with `--target` and
-`--browser`). Manual: C2 (load test, active).
+Agent: C1. Tools, active, only with `--target`: C3 lighthouse (`--browser`) and
+C4 k6 (`--load-test`). Manual: C2 (load test, active).
 
 - **RG-15.C1** hotspots in code: N+1 and unbounded queries, missing
   pagination, synchronous I/O in request paths, large payloads, unbounded
@@ -165,7 +165,7 @@ Agent: C1. Tool: C3 lighthouse (active, only with `--target` and
 
 ## RG-16 infrastructure
 
-Tools: C1 hadolint, C2 actionlint, C3 zizmor, C4 trivy, C7 kube-linter. Native: C5. Agent: C6.
+Tools: C1 hadolint, C2 actionlint, C3 zizmor, C4 trivy, C7 kube-linter, C8 scorecard (only with `--github-repo`). Native: C5. Agent: C6.
 
 - **RG-16.C6** deployment, rollback, branch protection: documented deploy
   procedure, rollback path, environment promotion, protected branches and

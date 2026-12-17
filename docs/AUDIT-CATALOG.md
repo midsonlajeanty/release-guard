@@ -71,6 +71,7 @@ Static quality signals per language - lint defects, complexity, error handling, 
 | RG-02.C18 Java correctness and concurrency bugs in compiled classes (SpotBugs) | tool | spotbugs | lang:Java | - |
 | RG-02.C19 Project's own Psalm settings pass (Psalm) | tool | psalm | psalm-config | executes project code |
 | RG-02.C20 Project's own PHP coding standard followed (PHP_CodeSniffer) | tool | phpcs | phpcs-config | executes project code |
+| RG-02.C21 Django system checks on models and settings | tool | django | django-manage | executes project code |
 
 ## RG-03 AI-Generated Code Integrity Audit (`ai-integrity`)
 
@@ -116,6 +117,7 @@ Known vulnerabilities in direct and transitive dependencies, lockfile hygiene, p
 | RG-04.C8 No compiled file committed | native | rg-binaries | - | - |
 | RG-04.C9 Dependency update tool configured | native | rg-supply | dependencies | - |
 | RG-04.C10 Release files signed by the expected signer (Cosign) | tool | cosign | release-files | - |
+| RG-04.C11 Releases signed on GitHub (Scorecard) | tool | scorecard | github-repo | - |
 
 ## RG-05 Application Security Audit (`security`)
 
@@ -137,6 +139,7 @@ Static application security testing, secret detection and contextual review of i
 | RG-05.C4 Dangerous production configuration | native | rg-config | - | - |
 | RG-05.C5 Contextual review of injection, SSRF, deserialization and crypto | agent | - | source | - |
 | RG-05.C6 Java security patterns in compiled classes (Find Security Bugs) | tool | spotbugs | lang:Java | - |
+| RG-05.C7 Django deployment settings (manage.py check --deploy) | tool | django | django-manage | executes project code |
 
 ## RG-06 Authentication and Authorization Audit (`auth`)
 
@@ -214,6 +217,7 @@ Requirements, workflows, business rules, state transitions, failure scenarios an
 | RG-09.C1 Project test suite executes successfully | native | rg-test-run | tests | executes project code |
 | RG-09.C2 Business rules and state transitions reviewed against specifications | agent | - | - | - |
 | RG-09.C3 Failure scenarios, idempotency and concurrency reviewed | agent | - | backend | - |
+| RG-09.C4 Project's own browser tests pass (Playwright) | tool | playwright | playwright-config | executes project code |
 
 ## RG-10 Test Quality and Coverage Audit (`testing`)
 
@@ -235,6 +239,8 @@ Presence and depth of automated tests, assertion quality, negative scenarios. Hi
 | RG-10.C4 Mock usage, flakiness and negative scenarios reviewed | agent | - | tests | - |
 | RG-10.C5 Rust tests notice changes to the code, on a sample (cargo-mutants) | tool | cargo-mutants | lang:Rust | executes project code |
 | RG-10.C6 JavaScript tests notice changes to the code (Stryker) | tool | stryker | stryker-config | executes project code |
+| RG-10.C7 Java tests notice changes to the code (PIT) | tool | pitest | pitest-config | executes project code |
+| RG-10.C8 Python tests notice changes to the code (mutmut) | tool | mutmut | mutmut-config | executes project code |
 
 ## RG-11 Database and Data Integrity Audit (`database`)
 
@@ -255,6 +261,7 @@ Schemas, constraints, migrations, transactions, N+1 queries and numeric precisio
 | RG-11.C2 Schema constraints, indexes and migrations reviewed | agent | - | - | - |
 | RG-11.C3 Transactions, locking and N+1 access reviewed | agent | - | - | - |
 | RG-11.C4 PostgreSQL migrations free of unsafe operations (Squawk) | tool | squawk | - | - |
+| RG-11.C5 Django migrations match the models | tool | django | django-manage | executes project code |
 
 ## RG-12 UI and Visual Design Audit (`design`)
 
@@ -326,6 +333,7 @@ Load time, Core Web Vitals, API latency, throughput, resource usage, bundle size
 | RG-15.C1 Performance hotspots reviewed in code | agent | - | source | - |
 | RG-15.C2 Load test against objectives (k6 or Locust) | manual | - | - | active, needs authorization |
 | RG-15.C3 Lighthouse performance on rendered pages | tool | lighthouse | web-ui | active, needs authorization |
+| RG-15.C4 Page holds under a small load on an authorized target (k6) | tool | k6 | - | active, needs authorization |
 
 ## RG-16 Infrastructure and DevSecOps Audit (`infrastructure`)
 
@@ -349,6 +357,7 @@ Containers, Kubernetes, Terraform, CI/CD pipelines, secrets handling, network ex
 | RG-16.C5 Container runtime defaults | native | rg-config | containers | - |
 | RG-16.C6 Deployment, rollback and branch protection reviewed | agent | - | ci | - |
 | RG-16.C7 Kubernetes manifests and Helm charts lint (KubeLinter) | tool | kube-linter | kubernetes | - |
+| RG-16.C8 Branch protection and code review on GitHub (Scorecard) | tool | scorecard | github-repo | - |
 
 ## RG-17 Reliability and Disaster Recovery Audit (`reliability`)
 

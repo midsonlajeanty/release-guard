@@ -174,6 +174,28 @@ var releases = []Release{
 		},
 	},
 	{
+		Tool: "k6", Version: "2.4.0", License: "AGPL-3.0",
+		ChecksumSource: "SHA-256 digests GitHub computed for the upstream release assets, read on 2026-12-16",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "grafana/k6/releases/download/v2.4.0/k6-v2.4.0-linux-amd64.tar.gz", "5a5ecf23529ccf93135bc7e5b0c1cd5126ecf5f2672e22eed1556a0ab74abb87", "tar.gz", "k6-v2.4.0-linux-amd64/k6"},
+			"linux/arm64":   {gh + "grafana/k6/releases/download/v2.4.0/k6-v2.4.0-linux-arm64.tar.gz", "7bb415f59d81ad649a86f6da6b3e1bd2e4e64e84909deef13e9bca70608abccb", "tar.gz", "k6-v2.4.0-linux-arm64/k6"},
+			"darwin/amd64":  {gh + "grafana/k6/releases/download/v2.4.0/k6-v2.4.0-macos-amd64.zip", "e4ab42bf4546fb13d54008dee1d018a37ff74f74536da27496c12cc1dfedfd59", "zip", "k6-v2.4.0-macos-amd64/k6"},
+			"darwin/arm64":  {gh + "grafana/k6/releases/download/v2.4.0/k6-v2.4.0-macos-arm64.zip", "5715745adf4e5ebc92965b26b7785e54e685a370466448cb587b383330a24f20", "zip", "k6-v2.4.0-macos-arm64/k6"},
+			"windows/amd64": {gh + "grafana/k6/releases/download/v2.4.0/k6-v2.4.0-windows-amd64.zip", "aaa90b3afc336faf90172c7addf45c4f41305f6f188e3d564f79466e80ac68e3", "zip", "k6-v2.4.0-windows-amd64/k6.exe"},
+		},
+	},
+	{
+		Tool: "scorecard", Version: "5.7.0", License: "Apache-2.0",
+		ChecksumSource: "SHA-256 digests GitHub computed for the upstream release assets, read on 2026-12-16",
+		Assets: map[string]Asset{
+			"linux/amd64":   {gh + "ossf/scorecard/releases/download/v5.7.0/scorecard_5.7.0_linux_amd64.tar.gz", "3b08ec0a8681806c3e744ec9210742a502c7d66f06f25523b70f7128738235d3", "tar.gz", "scorecard"},
+			"linux/arm64":   {gh + "ossf/scorecard/releases/download/v5.7.0/scorecard_5.7.0_linux_arm64.tar.gz", "4e1e472e629689aff5877ddf160e3df0d0bc9a94694342d91b17a5f3f83581e2", "tar.gz", "scorecard"},
+			"darwin/amd64":  {gh + "ossf/scorecard/releases/download/v5.7.0/scorecard_5.7.0_darwin_amd64.tar.gz", "d996794804b497d8bb267b8e7c6d5d91416437218cfbae97ecf85c7030c103dc", "tar.gz", "scorecard.exe"},
+			"darwin/arm64":  {gh + "ossf/scorecard/releases/download/v5.7.0/scorecard_5.7.0_darwin_arm64.tar.gz", "5b9d68508787a16edadabc9559743d0ef8388b730dbccaaf3052788947050202", "tar.gz", "scorecard.exe"},
+			"windows/amd64": {gh + "ossf/scorecard/releases/download/v5.7.0/scorecard_5.7.0_windows_amd64.tar.gz", "f050ec52248c434764e4f2228cba150151568b8bcc1c2b095d027afe0c32bea2", "tar.gz", "scorecard.exe"},
+		},
+	},
+	{
 		Tool: "cargo-deny", Version: "0.22.3", License: "MIT OR Apache-2.0",
 		ChecksumSource: "SHA-256 digests GitHub computed for the upstream release assets, read on 2026-12-15; upstream publishes no macOS Intel build",
 		Assets: map[string]Asset{

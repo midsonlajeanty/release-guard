@@ -10,6 +10,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -43,7 +44,11 @@ const (
 	GroupImportRules = "import-contracts"
 	GroupLayerRules  = "layer-rules"
 	GroupProseRules  = "prose-rules"
+	GroupDjango      = "django-manage"
+	GroupMutmut      = "mutmut-config"
+	GroupPitest      = "pitest-config"
 	GroupStryker     = "stryker-config"
+	GroupPlaywright  = "playwright-config"
 	GroupPsalm       = "psalm-config"
 	GroupPHPCS       = "phpcs-config"
 )
@@ -231,6 +236,10 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 		d.add("infra", "helm")
 		d.traits["kubernetes"] = true
 	case name == ".importlinter" || name == "setup.cfg" || name == "pyproject.toml":
+		if name != ".importlinter" && mutmutConfig.Match(readSmall(abs)) {
+			d.files[GroupMutmut] = append(d.files[GroupMutmut], rel)
+			d.traits[GroupMutmut] = true
+		}
 		if importContracts.Match(readSmall(abs)) {
 			d.files[GroupImportRules] = append(d.files[GroupImportRules], rel)
 			d.traits[GroupImportRules] = true
@@ -238,12 +247,18 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 	case name == "deptrac.yaml" || name == "deptrac.php":
 		d.files[GroupLayerRules] = append(d.files[GroupLayerRules], rel)
 		d.traits[GroupLayerRules] = true
+	case playwrightConfig.MatchString(name):
+		d.files[GroupPlaywright] = append(d.files[GroupPlaywright], rel)
+		d.traits[GroupPlaywright] = true
 	case name == "psalm.xml" || name == "psalm.xml.dist":
 		d.files[GroupPsalm] = append(d.files[GroupPsalm], rel)
 		d.traits[GroupPsalm] = true
 	case name == "phpcs.xml" || name == "phpcs.xml.dist" || name == ".phpcs.xml" || name == ".phpcs.xml.dist":
 		d.files[GroupPHPCS] = append(d.files[GroupPHPCS], rel)
 		d.traits[GroupPHPCS] = true
+	case name == "manage.py" && bytes.Contains(readSmall(abs), []byte("DJANGO_SETTINGS_MODULE")):
+		d.files[GroupDjango] = append(d.files[GroupDjango], rel)
+		d.traits[GroupDjango] = true
 	case strykerConfig.MatchString(name):
 		d.files[GroupStryker] = append(d.files[GroupStryker], rel)
 		d.traits[GroupStryker] = true
@@ -285,10 +300,12 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 const postgresClient = "PostgreSQL client"
 
 var (
-	postgresHint    = regexp.MustCompile(`(?im)(image:\s*["']?[\w./-]*(postgres|postgis|timescaledb)|provider\s*=\s*"postgres|DB_CONNECTION\s*=\s*"?pgsql|postgres(ql)?(\+\w+)?://)`)
-	strykerConfig   = regexp.MustCompile(`^\.?stryker\.conf(ig)?\.(json|[cm]?js)$`)
-	importContracts = regexp.MustCompile(`(?m)^\s*\[(tool\.)?importlinter\]`)
-	flywayMigration = regexp.MustCompile(`^[VU]\d[\w.]*__.+\.sql$`)
+	postgresHint     = regexp.MustCompile(`(?im)(image:\s*["']?[\w./-]*(postgres|postgis|timescaledb)|provider\s*=\s*"postgres|DB_CONNECTION\s*=\s*"?pgsql|postgres(ql)?(\+\w+)?://)`)
+	strykerConfig    = regexp.MustCompile(`^\.?stryker\.conf(ig)?\.(json|[cm]?js)$`)
+	playwrightConfig = regexp.MustCompile(`^playwright\.config\.[cm]?[jt]s$`)
+	mutmutConfig     = regexp.MustCompile(`(?m)^\s*\[(tool\.)?mutmut\]`)
+	importContracts  = regexp.MustCompile(`(?m)^\s*\[(tool\.)?importlinter\]`)
+	flywayMigration  = regexp.MustCompile(`^[VU]\d[\w.]*__.+\.sql$`)
 )
 
 func (d *discoverer) detectPostgres(abs string) {
@@ -430,6 +447,10 @@ func (d *discoverer) detectManifest(abs, rel, name string) {
 		eco, pm = "maven", "maven"
 		textMatch = readSmall(abs)
 		deps = regexAll(textMatch, `<artifactId>([^<]+)</artifactId>`)
+		if slices.Contains(deps, "pitest-maven") {
+			d.files[GroupPitest] = append(d.files[GroupPitest], rel)
+			d.traits[GroupPitest] = true
+		}
 	case "build.gradle", "build.gradle.kts":
 		eco, pm = "maven", "gradle"
 		textMatch = readSmall(abs)

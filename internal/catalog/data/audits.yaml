@@ -70,6 +70,7 @@ audits:
       - {id: RG-02.C18, title: "Java correctness and concurrency bugs in compiled classes (SpotBugs)", method: tool, tools: [spotbugs], applies_when: ["lang:Java"]}
       - {id: RG-02.C19, title: "Project's own Psalm settings pass (Psalm)", method: tool, tools: [psalm], applies_when: [psalm-config], exec_project: true}
       - {id: RG-02.C20, title: "Project's own PHP coding standard followed (PHP_CodeSniffer)", method: tool, tools: [phpcs], applies_when: [phpcs-config], exec_project: true}
+      - {id: RG-02.C21, title: "Django system checks on models and settings", method: tool, tools: [django], applies_when: [django-manage], exec_project: true}
 
   - id: RG-03
     slug: ai-integrity
@@ -109,6 +110,7 @@ audits:
       - {id: RG-04.C8, title: "No compiled file committed", method: native, tools: [rg-binaries]}
       - {id: RG-04.C9, title: "Dependency update tool configured", method: native, tools: [rg-supply], applies_when: [dependencies]}
       - {id: RG-04.C10, title: "Release files signed by the expected signer (Cosign)", method: tool, tools: [cosign], applies_when: [release-files]}
+      - {id: RG-04.C11, title: "Releases signed on GitHub (Scorecard)", method: tool, tools: [scorecard], applies_when: [github-repo]}
 
   - id: RG-05
     slug: security
@@ -127,6 +129,7 @@ audits:
       - {id: RG-05.C4, title: "Dangerous production configuration", method: native, tools: [rg-config]}
       - {id: RG-05.C5, title: "Contextual review of injection, SSRF, deserialization and crypto", method: agent, applies_when: [source]}
       - {id: RG-05.C6, title: "Java security patterns in compiled classes (Find Security Bugs)", method: tool, tools: [spotbugs], applies_when: ["lang:Java"]}
+      - {id: RG-05.C7, title: "Django deployment settings (manage.py check --deploy)", method: tool, tools: [django], applies_when: [django-manage], exec_project: true}
 
   - id: RG-06
     slug: auth
@@ -193,6 +196,7 @@ audits:
       - {id: RG-09.C1, title: "Project test suite executes successfully", method: native, tools: [rg-test-run], applies_when: [tests], exec_project: true}
       - {id: RG-09.C2, title: "Business rules and state transitions reviewed against specifications", method: agent}
       - {id: RG-09.C3, title: "Failure scenarios, idempotency and concurrency reviewed", method: agent, applies_when: [backend]}
+      - {id: RG-09.C4, title: "Project's own browser tests pass (Playwright)", method: tool, tools: [playwright], applies_when: [playwright-config], exec_project: true}
 
   - id: RG-10
     slug: testing
@@ -211,6 +215,8 @@ audits:
       - {id: RG-10.C4, title: "Mock usage, flakiness and negative scenarios reviewed", method: agent, applies_when: [tests]}
       - {id: RG-10.C5, title: "Rust tests notice changes to the code, on a sample (cargo-mutants)", method: tool, tools: [cargo-mutants], applies_when: ["lang:Rust"], exec_project: true}
       - {id: RG-10.C6, title: "JavaScript tests notice changes to the code (Stryker)", method: tool, tools: [stryker], applies_when: [stryker-config], exec_project: true}
+      - {id: RG-10.C7, title: "Java tests notice changes to the code (PIT)", method: tool, tools: [pitest], applies_when: [pitest-config], exec_project: true}
+      - {id: RG-10.C8, title: "Python tests notice changes to the code (mutmut)", method: tool, tools: [mutmut], applies_when: [mutmut-config], exec_project: true}
 
   - id: RG-11
     slug: database
@@ -228,6 +234,7 @@ audits:
       - {id: RG-11.C2, title: "Schema constraints, indexes and migrations reviewed", method: agent}
       - {id: RG-11.C3, title: "Transactions, locking and N+1 access reviewed", method: agent}
       - {id: RG-11.C4, title: "PostgreSQL migrations free of unsafe operations (Squawk)", method: tool, tools: [squawk]}
+      - {id: RG-11.C5, title: "Django migrations match the models", method: tool, tools: [django], applies_when: [django-manage], exec_project: true}
 
   - id: RG-12
     slug: design
@@ -289,6 +296,7 @@ audits:
       - {id: RG-15.C1, title: "Performance hotspots reviewed in code", method: agent, applies_when: [source]}
       - {id: RG-15.C2, title: "Load test against objectives (k6 or Locust)", method: manual, active: true}
       - {id: RG-15.C3, title: "Lighthouse performance on rendered pages", method: tool, tools: [lighthouse], active: true, applies_when: [web-ui]}
+      - {id: RG-15.C4, title: "Page holds under a small load on an authorized target (k6)", method: tool, tools: [k6], active: true}
 
   - id: RG-16
     slug: infrastructure
@@ -309,6 +317,7 @@ audits:
       - {id: RG-16.C5, title: "Container runtime defaults", method: native, tools: [rg-config], applies_when: [containers]}
       - {id: RG-16.C6, title: "Deployment, rollback and branch protection reviewed", method: agent, applies_when: [ci]}
       - {id: RG-16.C7, title: "Kubernetes manifests and Helm charts lint (KubeLinter)", method: tool, tools: [kube-linter], applies_when: [kubernetes]}
+      - {id: RG-16.C8, title: "Branch protection and code review on GitHub (Scorecard)", method: tool, tools: [scorecard], applies_when: [github-repo]}
 
   - id: RG-17
     slug: reliability

@@ -35,12 +35,14 @@ Never call it `rg`: that is ripgrep.
    `--fuzz-api` sends up to 1000 generated requests to that URL: it needs its
    own explicit consent. `--browser` opens that URL in a browser that runs the
    scripts of the page, and `--crawl` follows every link of the site, even one
-   that deletes data: same rule.
-   `--allow-exec` runs project code (test suite, PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter, Deptrac, Psalm, PHP_CodeSniffer) and
+   that deletes data: same rule. `--load-test` sends 600 requests in 30 seconds
+   to that URL: same rule.
+   `--allow-exec` runs project code (test suite, PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter, Deptrac, Psalm, PHP_CodeSniffer, Playwright, Django checks) and
    also needs explicit consent. `--mutation-tests` runs the tests again for each
-   small change to a copy of the code (cargo-mutants, Stryker), up to 30 minutes
+   small change to a copy of the code (cargo-mutants, Stryker, PIT, mutmut), up to 30 minutes
    per tool: same rule.
-7. **Nothing leaves the machine.** Never send code or secrets to external
+7. **Nothing leaves the machine.** `--github-repo` asks GitHub with the token of
+   the user: only when the user asked for it. Never send code or secrets to external
    services. Never install tools with sudo: suggest
    `release-guard tools install <tool>` (checksum verified) or the system
    package manager.

@@ -6,7 +6,7 @@ Status as of 2026-12-15. "Tested" means covered by an automated test that runs t
 
 | Ecosystem | Discovery | Dependency vulnerabilities | Static analysis | Integrity heuristics | Test execution (`--allow-exec`) | Fixture | Status |
 |---|---|---|---|---|---|---|---|
-| Python (pip, Poetry, Pipenv, uv) | manifests, lockfiles, Flask, Django, FastAPI | OSV-Scanner (lockfile or pinned requirements) | Semgrep bundled rules + registry, Bandit, Ruff, Vulture, mypy | yes | `pytest -q` | `python-api` | Tested |
+| Python (pip, Poetry, Pipenv, uv) | manifests, lockfiles, Flask, Django, FastAPI | OSV-Scanner (lockfile or pinned requirements) | Semgrep bundled rules + registry, Bandit, Ruff, Vulture, mypy; with `--allow-exec`, Import Linter and the checks of Django | yes | `pytest -q` | `python-api` | Tested |
 | JavaScript / TypeScript (npm, pnpm, yarn, bun) | package.json, lockfiles, React, Next.js, Vue, Express, NestJS and others | OSV-Scanner, **lockfile required** | Semgrep bundled rules + registry, Biome, Knip and ESLint (`--allow-exec`) | yes | `npm test` or the detected manager | `typescript-express` | Partial: no dependency check without a lockfile |
 | PHP (Composer) | composer.json, composer.lock, Laravel, Symfony | OSV-Scanner, **composer.lock required** | Semgrep bundled rules + registry, Mago; PHPStan and the project's own Psalm and PHP_CodeSniffer (`--allow-exec`) | yes | `vendor/bin/pest` or `phpunit` | `php-laravel` | Partial: no dependency check without a lockfile |
 | Go (modules) | go.mod, go.sum, Gin, Echo, Fiber, Chi | OSV-Scanner, govulncheck (reachability) | Semgrep bundled rules, golangci-lint (gosec, errcheck, staticcheck) | yes | `go test ./...` | `go-gin` | Tested |
@@ -45,21 +45,21 @@ Notes:
 | Audit | Automated checks | Contextual review needed |
 |---|---|---|
 | RG-01 Architecture | Biome import cycles (JavaScript, TypeScript); with `--allow-exec`, the rules the project declares for Import Linter (Python) and Deptrac (PHP) | yes |
-| RG-02 Code quality | Ruff, Biome, golangci-lint, ShellCheck, Mago, Semgrep, Lizard, jscpd, Vulture, yamllint, mypy, PMD, SpotBugs; PHPStan, Clippy, Knip, ESLint, Psalm and PHP_CodeSniffer with `--allow-exec` | naming |
+| RG-02 Code quality | Ruff, Biome, golangci-lint, ShellCheck, Mago, Semgrep, Lizard, jscpd, Vulture, yamllint, mypy, PMD, SpotBugs; PHPStan, Clippy, Knip, ESLint, Psalm, PHP_CodeSniffer and Django checks with `--allow-exec` | naming |
 | RG-03 AI-generated code integrity | native heuristics | wiring end to end |
-| RG-04 Supply chain | OSV-Scanner, govulncheck, lockfiles, committed executables, update tool, zizmor; cargo-deny with `--allow-exec`; Cosign with `--release-files` | provenance, SBOM publication |
+| RG-04 Supply chain | OSV-Scanner, govulncheck, lockfiles, committed executables, update tool, zizmor; cargo-deny with `--allow-exec`; Cosign with `--release-files`; Scorecard with `--github-repo` | provenance, SBOM publication |
 | RG-05 Application security | Gitleaks, Semgrep, Bandit, Find Security Bugs, configuration checks | injection context |
 | RG-06 Authentication and authorization | Semgrep rules | permission matrix, sessions, tenancy |
 | RG-07 API | contract presence, vacuum, oasdiff (breaking changes since the last tag), Semgrep, Schemathesis (read operations, with `--target` and `--fuzz-api`) | authorization |
 | RG-08 Penetration testing | passive HTTP probe on authorized targets, OWASP ZAP passive rules on the linked pages (with `--target` and `--crawl`) | attacks, pages behind a login |
-| RG-09 Functional | test suite execution with `--allow-exec` | business rules |
-| RG-10 Tests | test inventory, assertion quality; with `--allow-exec --mutation-tests`, cargo-mutants (Rust) and the project's Stryker (JavaScript, TypeScript) | coverage, mocks |
+| RG-09 Functional | test suite and Playwright browser tests with `--allow-exec` | business rules |
+| RG-10 Tests | test inventory, assertion quality; with `--allow-exec --mutation-tests`, cargo-mutants (Rust) and the project's Stryker (JavaScript, TypeScript), PIT (Java, Maven) and mutmut (Python) | coverage, mocks |
 | RG-11 Database | Semgrep SQL rules, Squawk | constraints, migrations in application code |
 | RG-12 UI design | none | yes |
 | RG-13 UX | none | yes |
 | RG-14 Accessibility | static markup checks, Lighthouse with axe-core (with `--target` and `--browser`) | keyboard and screen reader |
-| RG-15 Performance | none | hotspots, load tests |
-| RG-16 Infrastructure | Hadolint, actionlint, zizmor, Trivy, KubeLinter, configuration checks | deployment |
+| RG-15 Performance | on an authorized target, Lighthouse (`--browser`) and a small k6 load test (`--load-test`) | hotspots, load tests against objectives |
+| RG-16 Infrastructure | Hadolint, actionlint, zizmor, Trivy, KubeLinter, configuration checks; Scorecard with `--github-repo` | deployment |
 | RG-17 Reliability | Semgrep timeout rules | backups, retries |
 | RG-18 Observability | native signals | alerting |
 | RG-19 Compliance | license presence, dependency licenses | personal data |

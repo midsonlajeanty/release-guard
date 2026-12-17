@@ -19,9 +19,12 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 - mypy (Python types), PMD (Java likely bugs) and, with `--allow-exec`, the project's own ESLint.
 - SpotBugs with Find Security Bugs (compiled Java classes).
 - oasdiff (breaking OpenAPI changes since the last release).
+- With `--allow-exec`, the project's own browser tests (Playwright), and the deployment, model and migration checks of Django.
+- With `--target --load-test`, a small load test of a page (k6).
 - With `--release-files` and `--signer`, the Sigstore signatures of the files to publish (Cosign).
+- With `--github-repo` and a token, the branch protection, reviews and signed releases of the GitHub repository (OpenSSF Scorecard).
 - With `--allow-exec`, the project's own Psalm and PHP_CodeSniffer settings (PHP).
-- With `--allow-exec --mutation-tests`, mutation tests: cargo-mutants (Rust) and the project's own Stryker (JavaScript, TypeScript).
+- With `--allow-exec --mutation-tests`, mutation tests: cargo-mutants (Rust) and the project's own Stryker (JavaScript, TypeScript), PIT (Java, Maven) and mutmut (Python).
 - With `--allow-exec`, architecture rules declared by the project: Import Linter (Python) and Deptrac (PHP).
 - Schemathesis: contract fuzzing of read operations on an authorized target, with `--fuzz-api`.
 - Lighthouse with axe-core: accessibility and speed of a rendered page on an authorized target, with `--browser`.

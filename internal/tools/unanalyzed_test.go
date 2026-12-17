@@ -291,8 +291,8 @@ func TestToolsThatRunProjectCodeNeedPermission(t *testing.T) {
 			t.Errorf("%s: status %s err %v", ad.Definition().ID, out.Status, err)
 		}
 	}
-	if refused != 11 {
-		t.Errorf("%d tools marked as running project code, want 11", refused)
+	if refused != 15 {
+		t.Errorf("%d tools marked as running project code, want 15", refused)
 	}
 	if _, err := os.Stat(marker); err == nil {
 		t.Fatal("project code ran without permission")
@@ -882,8 +882,163 @@ import(pathToFileURL(process.argv[3]).href).then(({ default: c }) => {
 	}
 }
 
+// The script stands for Playwright, which npm installs in each project. Its report has the shape recorded from Playwright 1.66.0.
+func TestPlaywrightSeparatesFailuresFromMissingSetup(t *testing.T) {
+	const replay = `const path = require('node:path');
+const { message } = JSON.parse(require('node:fs').readFileSync('message.json', 'utf8'));
+const spec = (title, line, status, message) => ({ title, file: 'a.spec.js', line, tests: [{ projectName: '', status, results: [message ? { error: { message } } : {}] }] });
+const specs = [spec('opens', 1, 'expected'), spec('total', 2, 'unexpected', message), spec('waits', 3, 'flaky', 'late'), spec('later', 4, 'skipped'), spec('looks', 5, 'unexpected', "Error: A snapshot doesn't exist at x.png")];
+if (process.env.CI !== '1' || !process.argv.includes('--update-snapshots=none') || process.argv[process.argv.indexOf('--output') + 1].startsWith(process.cwd())) process.exit(3);
+require('node:fs').writeFileSync(process.env.PLAYWRIGHT_JSON_OUTPUT_FILE, JSON.stringify({ config: { rootDir: path.resolve('e2e') },
+  suites: [{ title: 'a.spec.js', specs: [], suites: [{ title: 'cart', specs }] }], stats: { expected: 1, unexpected: 2, flaky: 1, skipped: 1 },
+  errors: [{ message: 'SyntaxError: ' + path.resolve('e2e/bad.spec.js') + ': Missing semicolon', location: { file: path.resolve('e2e/bad.spec.js'), line: 1 } }] }));
+process.exit(1);
+`
+	files := map[string]string{"web/package.json": `{"name":"a"}`, "web/playwright.config.ts": "export default {}", "web/message.json": `{"message":"\u001b[31mExpected Total\u001b[39m"}`}
+	if out := runTool(t, "playwright", writeProject(t, files), model.NetworkOff); out.Status != model.ExecFailed || !strings.Contains(out.Reason, "not installed") {
+		t.Errorf("without Playwright: status %s: %s", out.Status, out.Reason)
+	}
+	files["node_modules/@playwright/test/cli.js"] = replay
+	out := runTool(t, "playwright", writeProject(t, files), model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 2 || !found(out.Findings, expectation{"playwright.failed", "web/e2e/a.spec.js", 2}) || !found(out.Findings, expectation{"playwright.unstable", "web/e2e/a.spec.js", 3}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	if f := out.Findings[0]; f.Title != "Browser test fails: cart > total" || f.Description != "Expected Total" {
+		t.Errorf("%q %q", f.Title, f.Description)
+	}
+	if len(out.Unanalyzed) != 2 || out.Unanalyzed[0].Path != "web/e2e/bad.spec.js" || out.Unanalyzed[1].Line != 5 {
+		t.Errorf("unanalyzed %+v", out.Unanalyzed)
+	}
+	files["web/message.json"] = `{"message":"Error: browserType.launch: Executable doesn't exist at x"}`
+	if out := runTool(t, "playwright", writeProject(t, files), model.NetworkOff); out.Status != model.ExecFailed || !strings.Contains(out.Reason, "npx playwright install") {
+		t.Errorf("without browsers: status %s: %s", out.Status, out.Reason)
+	}
+}
+
+// The package stands for mutmut, which each project installs. Its results have the shape recorded from mutmut 3.10.0.
+func TestMutmutReadsItsResults(t *testing.T) {
+	python, err := exec.LookPath("python3")
+	if err != nil || runtime.GOOS == "windows" {
+		t.Skip("needs python3")
+	}
+	const replay = `import json, os, sys
+if sys.argv[1] == "show":
+    print("--- shop/price.py\n+++ shop/price.py\n-    return 5\n+    return 6")
+    sys.exit()
+os.makedirs("mutants/shop")
+json.dump({"exit_code_by_key": {"shop.x_a__mutmut_10": 33, "shop.x_a__mutmut_2": 0, "shop.x_a__mutmut_3": 1, "shop.x_a__mutmut_4": 34, "shop.x_a__mutmut_5": None},
+  "source_span_by_key": {"shop.x_a__mutmut_10": [9, 1, 9, 2], "shop.x_a__mutmut_2": [2, 11, 2, 12]}}, open("mutants/shop/price.py.meta", "w"))
+`
+	files := map[string]string{"pyproject.toml": "[tool.mutmut]\nsource_paths = ['shop']\n", "shop/price.py": "def a():\n    return 5\n"}
+	if out := runTool(t, "mutmut", writeProject(t, files), model.NetworkOff); out.Status != model.ExecFailed || !strings.Contains(out.Reason, "no .venv") {
+		t.Errorf("without mutmut: status %s: %s", out.Status, out.Reason)
+	}
+	root := writeProject(t, files)
+	if out, err := exec.Command(python, "-m", "venv", "--without-pip", filepath.Join(root, ".venv")).CombinedOutput(); err != nil { //nolint:gosec // an empty environment for the sample
+		t.Fatalf("%s", out)
+	}
+	packages, _ := filepath.Glob(filepath.Join(root, ".venv", "lib", "python3*", "site-packages"))
+	if len(packages) != 1 {
+		t.Fatalf("site-packages: %v", packages)
+	}
+	if err := os.WriteFile(filepath.Join(packages[0], "mutmut.py"), []byte(replay), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	out := runTool(t, "mutmut", root, model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 1 || !found(out.Findings, expectation{"mutmut.unnoticed-change", "shop/price.py", 2}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	if f := out.Findings[0]; !strings.Contains(f.Title, "2 of 3") || !strings.Contains(f.Description, "line 2: became return 6") {
+		t.Errorf("%q %q", f.Title, f.Description)
+	}
+}
+
+func TestRuffFindsDjangoFormsThatExposeEveryField(t *testing.T) {
+	out := runTool(t, "ruff", writeProject(t, map[string]string{
+		"manage.py": "DJANGO_SETTINGS_MODULE = 'a'\n",
+		"forms.py":  "from django import forms\n\n\nclass UserForm(forms.ModelForm):\n    class Meta:\n        fields = '__all__'\n",
+	}), model.NetworkOff)
+	if out.Status != model.ExecOK || !found(out.Findings, expectation{"ruff.DJ007", "forms.py", 6}) {
+		t.Errorf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+}
+
+func TestDjangoChecksProductionSettingsAndMigrations(t *testing.T) {
+	uv, err := exec.LookPath("uv")
+	if testing.Short() || err != nil {
+		t.Skip("needs uv to install Django")
+	}
+	t.Setenv("DJANGO_SETTINGS_MODULE", "")
+	files := map[string]string{
+		"app/manage.py":        "import os, sys\nos.environ.setdefault('DJANGO_SETTINGS_MODULE', 'conf.settings.dev')\nfrom django.core.management import execute_from_command_line\nexecute_from_command_line(sys.argv)\n",
+		"app/conf/__init__.py": "", "app/conf/settings/__init__.py": "",
+		"app/conf/settings/dev.py":        "SECRET_KEY = 'dev'\nDEBUG = True\nINSTALLED_APPS = ['shop']\nDEFAULT_AUTO_FIELD = 'django.db.models.AutoField'\n",
+		"app/conf/settings/production.py": "from .dev import *\nDEBUG = False\nALLOWED_HOSTS = []\n",
+		"app/shop/__init__.py":            "", "app/shop/migrations/__init__.py": "",
+		"app/shop/models.py": "from django.db import models\n\n\nclass Order(models.Model):\n    peers = models.ManyToManyField('self', null=True)\n",
+	}
+	root := writeProject(t, files)
+	if out := runTool(t, "django", root, model.NetworkOff); out.Status != model.ExecFailed || !strings.Contains(out.Reason, "Django is not installed") {
+		t.Errorf("without Django: status %s: %s", out.Status, out.Reason)
+	}
+	for _, args := range [][]string{{"venv", "-q", filepath.Join(root, ".venv")}, {"pip", "install", "-q", "--python", filepath.Join(root, ".venv"), "django==6.1.4"}} {
+		if out, err := exec.Command(uv, args...).CombinedOutput(); err != nil { //nolint:gosec // installs Django for the sample
+			t.Skipf("cannot install Django: %s", out)
+		}
+	}
+	out := runTool(t, "django", root, model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Unanalyzed) != 0 || !found(out.Findings, expectation{"django.missing-migration", "app/shop/models.py", 0}) {
+		t.Fatalf("status %s: %s %+v %+v", out.Status, out.Reason, out.Unanalyzed, out.Findings)
+	}
+	rules := map[string]string{}
+	for _, f := range out.Findings {
+		rules[f.RuleID] = f.ControlID
+	}
+	if rules["django.security.W020"] != "RG-05.C7" || rules["django.fields.W340"] != "RG-02.C21" || rules["django.security.W018"] != "" {
+		t.Errorf("production settings not used: %v", rules)
+	}
+}
+
+// The script stands for Maven. It writes the report that PIT 1.31.0 wrote for the same class.
+func TestPitestReadsTheReportOfEachModule(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the stand-in is a shell script")
+	}
+	const replay = `#!/bin/sh
+[ "$1" = --version ] && { echo "Apache Maven 3.9.16"; exit 0; }
+[ -e core/target ] && exit 9
+mkdir -p core/target/pit-reports
+cat > core/target/pit-reports/mutations.xml <<X
+<?xml version="1.0" encoding="UTF-8"?>
+<mutations partial="true">
+<mutation detected='false' status='SURVIVED'><sourceFile>Price.java</sourceFile><mutatedClass>demo.Price</mutatedClass><lineNumber>4</lineNumber><description>changed conditional boundary</description></mutation>
+<mutation detected='true' status='KILLED'><sourceFile>Price.java</sourceFile><mutatedClass>demo.Price</mutatedClass><lineNumber>5</lineNumber><description>Replaced integer multiplication with division</description></mutation>
+<mutation detected='false' status='RUN_ERROR'><sourceFile>Price.java</sourceFile><mutatedClass>demo.Price</mutatedClass><lineNumber>5</lineNumber><description>not tested</description></mutation>
+</mutations>
+X
+echo "[ERROR] Failed to execute goal on project web: 1 tests did not pass"
+exit 1
+`
+	bin := t.TempDir()
+	if err := os.WriteFile(filepath.Join(bin, "mvn"), []byte(replay), 0o700); err != nil { //nolint:gosec // a stand-in the test runs
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	root := writeProject(t, map[string]string{
+		"pom.xml": "<project><artifactId>pitest-maven</artifactId></project>", "core/pom.xml": "<project><artifactId>pitest-maven</artifactId></project>",
+		"core/src/main/java/demo/Price.java": "package demo;\nclass Price {}\n", "core/target/old.txt": "old",
+	})
+	out := runTool(t, "pitest", root, model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 1 || !found(out.Findings, expectation{"pitest.unnoticed-change", "core/src/main/java/demo/Price.java", 4}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	if !strings.Contains(out.Reason, "2 changes tested, 1 noticed") || len(out.Unanalyzed) != 1 || !strings.Contains(out.Unanalyzed[0].Reason, "project web") {
+		t.Errorf("%s %+v", out.Reason, out.Unanalyzed)
+	}
+}
+
 func TestMutationTestsNeedTheirOwnPermission(t *testing.T) {
-	for _, id := range []string{"cargo-mutants", "stryker"} {
+	for _, id := range []string{"cargo-mutants", "stryker", "pitest", "mutmut"} {
 		adapter, _ := tools.NewRegistry(tools.External()...).Get(id)
 		out, err := adapter.Run(context.Background(), tools.RunContext{Root: t.TempDir(), TempDir: t.TempDir(), Permissions: model.Permissions{ExecProject: true}})
 		if err != nil || out.Status != model.ExecSkipped || !strings.Contains(out.Reason, "--mutation-tests") {

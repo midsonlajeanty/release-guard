@@ -100,12 +100,14 @@ type RunContext struct {
 	Exclude     []string
 	TempDir     string
 	Options     Options
+	interrupt   bool
 }
 
 type Options struct {
 	SemgrepRulesets []string
 	GitleaksHistory bool
 	Release         ReleaseFiles
+	GitHubRepo      string
 	TestCommand     []string
 	Targets         []string
 	MaxRequests     int
@@ -196,7 +198,7 @@ func parseVersion(s string) string {
 }
 
 func run(ctx context.Context, rc RunContext, dir string, env map[string]string, args ...string) (Output, error) {
-	cmd := execx.Command{Path: rc.Binary, Args: args, Dir: dir, Env: env, Timeout: rc.Timeout}
+	cmd := execx.Command{Path: rc.Binary, Args: args, Dir: dir, Env: env, Timeout: rc.Timeout, Interrupt: rc.interrupt}
 	res, err := execx.Run(ctx, cmd)
 	out := Output{Command: append([]string{filepath.Base(rc.Binary)}, args...), ExitCode: res.ExitCode, Raw: res.Stdout, Stderr: res.Stderr}
 	if err != nil {
