@@ -27,7 +27,7 @@ Tools: C5 biome (JavaScript and TypeScript import cycles), and with `--allow-exe
 
 ## RG-02 quality
 
-Tools: C1 ruff, C2 golangci-lint, C3 shellcheck, C4 semgrep, C6 biome, C7 lizard, C8 mago, C9 jscpd, C10 vulture, C14 yamllint, C15 mypy, C16 pmd, C18 spotbugs (compiled classes), and only with `--allow-exec` C11 phpstan, C12 clippy, C13 knip, C17 eslint, C19 psalm and C20 phpcs (the last three when the project configures them) C21 django and C22 mypy-project (the project's own mypy and plugins) and C23 tsc. Tools without `--allow-exec`: C24 rubocop, C25 dart. Agent: C5.
+Tools: C1 ruff, C2 golangci-lint, C3 shellcheck, C4 semgrep, C6 biome, C7 lizard, C8 mago, C9 jscpd, C10 vulture, C14 yamllint, C15 mypy, C16 pmd, C18 spotbugs (compiled classes), and only with `--allow-exec` C11 phpstan, C12 clippy, C13 knip, C17 eslint, C19 psalm and C20 phpcs (the last three when the project configures them) C21 django and C22 mypy-project (the project's own mypy and plugins) and C23 tsc. Tools without `--allow-exec`: C24 rubocop, C25 dart, C26 cppcheck. Agent: C5.
 
 - **RG-02.C5** complexity, duplication, naming: very long functions, deep
   nesting, copy-pasted logic, misleading names on critical paths. Evidence:

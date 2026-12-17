@@ -1090,6 +1090,21 @@ func TestDartIgnoresAnalyzerPluginsAndUnresolvedImports(t *testing.T) {
 	}
 }
 
+func TestCppcheckFindsMemoryBugsAndReportsBrokenFiles(t *testing.T) {
+	out := runTool(t, "cppcheck", writeProject(t, map[string]string{
+		"src/a.c":      "#include <stdlib.h>\nint total(void) {\n  int x;\n  return x;\n}\nvoid leak(void) { char *p = malloc(10); }\n",
+		"src/b.c":      "int broken( {\n",
+		"src/a.h":      "int total(void);\n",
+		"vendor/lib.c": "int f(void) { int x; return x; }\n",
+	}), model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 2 || !found(out.Findings, expectation{"cppcheck.uninitvar", "src/a.c", 4}) || !found(out.Findings, expectation{"cppcheck.memleak", "src/a.c", 6}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	if len(out.Unanalyzed) != 1 || out.Unanalyzed[0].Path != "src/b.c" {
+		t.Errorf("a broken file must be reported: %+v", out.Unanalyzed)
+	}
+}
+
 func TestPitestReadsTheReportOfEachModule(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("the stand-in is a shell script")

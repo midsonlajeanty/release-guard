@@ -33,6 +33,7 @@ const (
 	GroupPython     = "python"
 	GroupRuby       = "ruby"
 	GroupPubspec    = "pubspec"
+	GroupCpp        = "c-cpp"
 	GroupSource     = "source"
 	GroupTest       = "test"
 	GroupOpenAPI    = "openapi"
@@ -188,6 +189,8 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 		switch lang {
 		case "Python":
 			d.files[GroupPython] = append(d.files[GroupPython], rel)
+		case "C", "C++":
+			d.files[GroupCpp] = append(d.files[GroupCpp], rel)
 		case "Ruby":
 			d.files[GroupRuby] = append(d.files[GroupRuby], rel)
 		case "Go":

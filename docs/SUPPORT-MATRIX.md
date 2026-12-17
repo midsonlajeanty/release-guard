@@ -15,7 +15,8 @@ Status as of 2026-12-15. "Tested" means covered by an automated test that runs t
 | C# / .NET | *.csproj | OSV-Scanner (packages.lock.json) | Semgrep registry rules | yes | not detected | none | Experimental |
 | Ruby (Bundler) | Gemfile, Gemfile.lock, Rails | OSV-Scanner | Semgrep registry rules, RuboCop (Lint and Security cops) | yes | `bundle exec rake test` | none | Experimental |
 | Dart / Flutter | pubspec.yaml | OSV-Scanner (pubspec.lock) | Semgrep registry rules, dart analyze (errors and warnings) | partial | not detected | none | Experimental |
-| Swift, Objective-C, C, C++ | languages counted | not covered | Semgrep registry rules where available | partial | not detected | none | Not supported |
+| C, C++ | languages counted | not covered | Semgrep registry rules, Cppcheck | partial | not detected | none | Experimental |
+| Swift, Objective-C | languages counted | not covered | Semgrep registry rules where available | partial | not detected | none | Not supported |
 
 Notes:
 - OSV-Scanner checks lockfiles, not manifests (Maven `pom.xml` is the exception). Without a lockfile, `RG-04.C1` is reported `NOT_EXECUTED` and `rg.supply.missing-lockfile` is raised; the dependency risk is not silently treated as clean.
@@ -45,7 +46,7 @@ Notes:
 | Audit | Automated checks | Contextual review needed |
 |---|---|---|
 | RG-01 Architecture | Biome import cycles (JavaScript, TypeScript); with `--allow-exec`, the rules the project declares for Import Linter (Python) and Deptrac (PHP) | yes |
-| RG-02 Code quality | Ruff, Biome, golangci-lint, ShellCheck, Mago, Semgrep, Lizard, jscpd, Vulture, yamllint, mypy, PMD, SpotBugs, RuboCop, dart analyze; PHPStan, Clippy, Knip, ESLint, Psalm, PHP_CodeSniffer, Django checks, the mypy of the project and tsc with `--allow-exec` | naming |
+| RG-02 Code quality | Ruff, Biome, golangci-lint, ShellCheck, Mago, Semgrep, Lizard, jscpd, Vulture, yamllint, mypy, PMD, SpotBugs, RuboCop, dart analyze, Cppcheck; PHPStan, Clippy, Knip, ESLint, Psalm, PHP_CodeSniffer, Django checks, the mypy of the project and tsc with `--allow-exec` | naming |
 | RG-03 AI-generated code integrity | native heuristics | wiring end to end |
 | RG-04 Supply chain | OSV-Scanner, govulncheck, lockfiles, committed executables, update tool, zizmor; cargo-deny with `--allow-exec`; Cosign with `--release-files`; Scorecard with `--github-repo`; Trivy on a local image with `--image` | provenance, SBOM publication |
 | RG-05 Application security | Gitleaks, Semgrep, Bandit, Find Security Bugs, configuration checks | injection context |

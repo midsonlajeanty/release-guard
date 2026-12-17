@@ -75,6 +75,7 @@ audits:
       - {id: RG-02.C23, title: "TypeScript types checked (tsc)", method: tool, tools: [tsc], applies_when: [tsconfig], exec_project: true}
       - {id: RG-02.C24, title: "Ruby likely bugs and security cops (RuboCop)", method: tool, tools: [rubocop], applies_when: ["lang:Ruby"]}
       - {id: RG-02.C25, title: "Dart errors and warnings (dart analyze)", method: tool, tools: [dart], applies_when: [pubspec]}
+      - {id: RG-02.C26, title: "C and C++ likely bugs (Cppcheck)", method: tool, tools: [cppcheck], applies_when: ["lang:C", "lang:C++"]}
 
   - id: RG-03
     slug: ai-integrity
