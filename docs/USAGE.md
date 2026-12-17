@@ -115,6 +115,16 @@ exceptions:
 
 The file is validated strictly (unknown keys are errors). Every exception needs a justification, an owner and an expiry date; expired exceptions stop applying. When several tools report the same line, the merged finding is accepted only if every rule behind it is accepted, or if an exception names its fingerprint. Accepted high or critical risks are listed as conditions of the decision. Paths under `exclude` and mandatory audits left out are conditions of the decision too. `reports.output` must stay inside the project; use `--out` for another directory. JSON Schema: [schemas/release-guard.schema.json](../schemas/release-guard.schema.json).
 
+## Environment variables
+
+| Variable | Effect |
+|---|---|
+| `RELEASE_GUARD_HOME` | Directory of the operator settings (`settings.yaml`) |
+| `RELEASE_GUARD_TOOLS_DIR` | Directory of the tools installed by `release-guard tools install` |
+| `XDG_DATA_HOME` | Base of that directory when `RELEASE_GUARD_TOOLS_DIR` is not set (`$XDG_DATA_HOME/release-guard/tools`) |
+| `RELEASE_GUARD_CACHE_DIR` | Directory of the scanner caches, for example the offline OSV database |
+| `PROGRAMFILES` | On Windows, where Chrome is looked up for Lighthouse when it is not on the `PATH` |
+
 ## Reports
 
 Each run is stored under `.release-guard/runs/<run-id>/` with `run.json` (versioned schema), the raw and redacted output of every tool under `evidence/` with SHA-256 hashes, and reports in Markdown, JSON and a self-contained HTML dashboard. SARIF 2.1.0 and JUnit are available for CI.
