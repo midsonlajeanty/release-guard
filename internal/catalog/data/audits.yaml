@@ -71,6 +71,7 @@ audits:
       - {id: RG-02.C19, title: "Project's own Psalm settings pass (Psalm)", method: tool, tools: [psalm], applies_when: [psalm-config], exec_project: true}
       - {id: RG-02.C20, title: "Project's own PHP coding standard followed (PHP_CodeSniffer)", method: tool, tools: [phpcs], applies_when: [phpcs-config], exec_project: true}
       - {id: RG-02.C21, title: "Django system checks on models and settings", method: tool, tools: [django], applies_when: [django-manage], exec_project: true}
+      - {id: RG-02.C22, title: "Project's own mypy settings and plugins pass (mypy)", method: tool, tools: [mypy-project], applies_when: [mypy-config], exec_project: true}
 
   - id: RG-03
     slug: ai-integrity

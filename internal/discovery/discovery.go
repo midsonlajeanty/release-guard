@@ -46,6 +46,7 @@ const (
 	GroupProseRules  = "prose-rules"
 	GroupDjango      = "django-manage"
 	GroupMutmut      = "mutmut-config"
+	GroupMypyConfig  = "mypy-config"
 	GroupPitest      = "pitest-config"
 	GroupStryker     = "stryker-config"
 	GroupPlaywright  = "playwright-config"
@@ -238,6 +239,10 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 		d.add("infra", "helm")
 		d.traits["kubernetes"] = true
 	case name == ".importlinter" || name == "setup.cfg" || name == "pyproject.toml":
+		if name != ".importlinter" && mypyConfig.Match(readSmall(abs)) {
+			d.files[GroupMypyConfig] = append(d.files[GroupMypyConfig], rel)
+			d.traits[GroupMypyConfig] = true
+		}
 		if name != ".importlinter" && mutmutConfig.Match(readSmall(abs)) {
 			d.files[GroupMutmut] = append(d.files[GroupMutmut], rel)
 			d.traits[GroupMutmut] = true
@@ -246,6 +251,9 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 			d.files[GroupImportRules] = append(d.files[GroupImportRules], rel)
 			d.traits[GroupImportRules] = true
 		}
+	case name == "mypy.ini" || name == ".mypy.ini":
+		d.files[GroupMypyConfig] = append(d.files[GroupMypyConfig], rel)
+		d.traits[GroupMypyConfig] = true
 	case name == "deptrac.yaml" || name == "deptrac.php":
 		d.files[GroupLayerRules] = append(d.files[GroupLayerRules], rel)
 		d.traits[GroupLayerRules] = true
@@ -305,6 +313,7 @@ var (
 	postgresHint     = regexp.MustCompile(`(?im)(image:\s*["']?[\w./-]*(postgres|postgis|timescaledb)|provider\s*=\s*"postgres|DB_CONNECTION\s*=\s*"?pgsql|postgres(ql)?(\+\w+)?://)`)
 	strykerConfig    = regexp.MustCompile(`^\.?stryker\.conf(ig)?\.(json|[cm]?js)$`)
 	playwrightConfig = regexp.MustCompile(`^playwright\.config\.[cm]?[jt]s$`)
+	mypyConfig       = regexp.MustCompile(`(?m)^\s*\[(tool\.mypy|mypy)\]`)
 	mutmutConfig     = regexp.MustCompile(`(?m)^\s*\[(tool\.)?mutmut\]`)
 	importContracts  = regexp.MustCompile(`(?m)^\s*\[(tool\.)?importlinter\]`)
 	flywayMigration  = regexp.MustCompile(`^[VU]\d[\w.]*__.+\.sql$`)

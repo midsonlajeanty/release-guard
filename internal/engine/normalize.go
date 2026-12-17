@@ -35,7 +35,7 @@ func activeControls(p *Plan) map[string]bool {
 	return active
 }
 
-var lowersInTests = map[string]bool{"semgrep": true, "golangci-lint": true, "bandit": true, "ruff": true, "biome": true, "lizard": true, "mago": true, "phpstan": true, "psalm": true, "knip": true, "mypy": true, "pmd": true, "eslint": true, "spotbugs": true, "import-linter": true, "deptrac": true, "clippy": true, "yamllint": true, "markdownlint": true, "lychee": true}
+var lowersInTests = map[string]bool{"semgrep": true, "golangci-lint": true, "bandit": true, "ruff": true, "biome": true, "lizard": true, "mago": true, "phpstan": true, "psalm": true, "knip": true, "mypy": true, "mypy-project": true, "pmd": true, "eslint": true, "spotbugs": true, "import-linter": true, "deptrac": true, "clippy": true, "yamllint": true, "markdownlint": true, "lychee": true}
 
 func normalize(p *Plan, results []toolResult) []model.Finding {
 	active := activeControls(p)
@@ -272,6 +272,7 @@ var topics = map[string]struct {
 var mergeClass = map[string]string{
 	"RG-05.C2": "sast", "RG-05.C3": "sast", "RG-06.C1": "sast", "RG-07.C2": "sast", "RG-11.C1": "sast",
 	"RG-16.C1": "config", "RG-16.C2": "config", "RG-16.C3": "config", "RG-16.C4": "config", "RG-16.C5": "config", "RG-04.C4": "config",
+	"RG-02.C15": "types", "RG-02.C22": "types",
 }
 
 func topicOf(f model.Finding) (string, bool) {

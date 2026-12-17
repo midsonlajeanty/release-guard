@@ -291,8 +291,8 @@ func TestToolsThatRunProjectCodeNeedPermission(t *testing.T) {
 			t.Errorf("%s: status %s err %v", ad.Definition().ID, out.Status, err)
 		}
 	}
-	if refused != 15 {
-		t.Errorf("%d tools marked as running project code, want 15", refused)
+	if refused != 16 {
+		t.Errorf("%d tools marked as running project code, want 16", refused)
 	}
 	if _, err := os.Stat(marker); err == nil {
 		t.Fatal("project code ran without permission")
@@ -1000,6 +1000,32 @@ func TestDjangoChecksProductionSettingsAndMigrations(t *testing.T) {
 }
 
 // The script stands for Maven. It writes the report that PIT 1.31.0 wrote for the same class.
+func TestMypyProjectLoadsDjangoStubs(t *testing.T) {
+	uv, err := exec.LookPath("uv")
+	if testing.Short() || err != nil {
+		t.Skip("needs uv to install mypy")
+	}
+	root := writeProject(t, map[string]string{
+		"mypy.ini":         "[mypy]\nplugins = mypy_django_plugin.main\n\n[mypy.plugins.django-stubs]\ndjango_settings_module = \"conf\"\n",
+		"conf.py":          "SECRET_KEY = 'x'\nINSTALLED_APPS = ['shop']\nDEFAULT_AUTO_FIELD = 'django.db.models.AutoField'\n",
+		"shop/__init__.py": "", "shop/models.py": "from django.db import models\n\n\nclass Order(models.Model):\n    total = models.IntegerField()\n",
+		"shop/views.py":   "from shop.models import Order\n\n\ndef total() -> int:\n    return Order.objects.get(pk=1).missing\n",
+		"broken/mypy.ini": "[mypy]\nplugins = not_installed\n",
+	})
+	for _, args := range [][]string{{"venv", "-q", filepath.Join(root, ".venv")}, {"pip", "install", "-q", "--python", filepath.Join(root, ".venv"), "django==6.1.4", "django-stubs", "mypy"}} {
+		if out, err := exec.Command(uv, args...).CombinedOutput(); err != nil { //nolint:gosec // installs mypy for the sample
+			t.Skipf("cannot install mypy: %s", out)
+		}
+	}
+	out := runTool(t, "mypy-project", root, model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 1 || !found(out.Findings, expectation{"mypy-project.attr-defined", "shop/views.py", 5}) {
+		t.Fatalf("status %s: %s %+v %+v", out.Status, out.Reason, out.Findings, out.Unanalyzed)
+	}
+	if len(out.Unanalyzed) != 1 || out.Unanalyzed[0].Path != "broken/mypy.ini" {
+		t.Errorf("a plugin that does not load must be reported: %+v", out.Unanalyzed)
+	}
+}
+
 func TestPitestReadsTheReportOfEachModule(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("the stand-in is a shell script")

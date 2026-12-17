@@ -72,6 +72,7 @@ Static quality signals per language - lint defects, complexity, error handling, 
 | RG-02.C19 Project's own Psalm settings pass (Psalm) | tool | psalm | psalm-config | executes project code |
 | RG-02.C20 Project's own PHP coding standard followed (PHP_CodeSniffer) | tool | phpcs | phpcs-config | executes project code |
 | RG-02.C21 Django system checks on models and settings | tool | django | django-manage | executes project code |
+| RG-02.C22 Project's own mypy settings and plugins pass (mypy) | tool | mypy-project | mypy-config | executes project code |
 
 ## RG-03 AI-Generated Code Integrity Audit (`ai-integrity`)
 
