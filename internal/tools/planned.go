@@ -32,7 +32,6 @@ func Planned() []PlannedTool {
 		{"npm audit", "Dependencies (JS)", "evaluated", "npm", "Sends the dependency tree to the npm registry; duplicate of OSV-Scanner."},
 		{"Composer audit", "Dependencies (PHP)", "evaluated", "Composer", "Duplicate of OSV-Scanner."},
 		{"cargo-audit", "Dependencies (Rust)", "evaluated", external, "Duplicate of OSV-Scanner, which reads the same RustSec advisories."},
-		{"Cosign", "Provenance", "planned", external, "Verify signatures of release artifacts and images."},
 		{"SonarQube", "Quality", "evaluated", "server", "Requires a running server; out of scope for the local-first core."},
 		{"Pylint / Pyright", "Lint (Python)", "evaluated", external, "Pylint overlaps with Ruff, Pyright with mypy."},
 		{"Checkstyle", "Lint (Java)", "evaluated", external, "Style only; PMD covers likely bugs."},

@@ -105,6 +105,7 @@ type RunContext struct {
 type Options struct {
 	SemgrepRulesets []string
 	GitleaksHistory bool
+	Release         ReleaseFiles
 	TestCommand     []string
 	Targets         []string
 	MaxRequests     int
@@ -221,15 +222,17 @@ func (o *Output) unanalyzed(rel string, line int, reason string) {
 	o.Unanalyzed = append(o.Unanalyzed, model.FileIssue{Path: rel, Line: line, Reason: reason})
 }
 
-func OSVCacheDir() string {
+func OSVCacheDir() string { return cacheDir("osv") }
+
+func cacheDir(name string) string {
 	if d := os.Getenv("RELEASE_GUARD_CACHE_DIR"); d != "" {
-		return filepath.Join(d, "osv")
+		return filepath.Join(d, name)
 	}
 	d, err := os.UserCacheDir()
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(d, "release-guard", "osv")
+	return filepath.Join(d, "release-guard", name)
 }
 
 func firstLine(s string) string {

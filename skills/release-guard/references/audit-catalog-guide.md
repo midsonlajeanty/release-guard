@@ -47,7 +47,7 @@ Native: C1 to C4 (rg-integrity). Agent: C5.
 
 ## RG-04 dependencies
 
-Tools: C1 osv-scanner, C4 zizmor, C6 govulncheck, C7 cargo-deny (only with `--allow-exec`). Native: C2, C8, C9. Manual: C3. Agent: C5.
+Tools: C1 osv-scanner, C4 zizmor, C6 govulncheck, C7 cargo-deny (only with `--allow-exec`), C10 cosign (only with `--release-files` and `--signer`: ask the user who signs the releases, never take it from the repository). Native: C2, C8, C9. Manual: C3. Agent: C5.
 
 - **RG-04.C5** licenses, provenance, abandoned packages: copyleft licenses in
   distributed code, packages from forks or git URLs, unmaintained packages.

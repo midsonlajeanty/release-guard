@@ -35,6 +35,10 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 	if f.mutation && !f.allowExec {
 		return engine.Options{}, usageErr("--mutation-tests needs --allow-exec: it runs the tests of the project many times")
 	}
+	release, err := f.release.Checked()
+	if err != nil {
+		return engine.Options{}, usageErr("%v", err)
+	}
 	if f.fuzzAPI && len(f.targets) == 0 {
 		return engine.Options{}, usageErr("--fuzz-api needs --target with the base URL of the API")
 	}
@@ -78,7 +82,7 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 	managed, _ := toolman.BinDir()
 	opts := engine.Options{
 		Root: r, ConfigPath: g.config, Profile: f.profile, Selection: selection, Permissions: perms,
-		Concurrency: f.concurrency, Timeout: f.timeout, Baseline: f.baseline, ManagedDirs: []string{managed},
+		Concurrency: f.concurrency, Timeout: f.timeout, Baseline: f.baseline, ManagedDirs: []string{managed}, Release: release,
 	}
 	if !g.quiet {
 		opts.Progress = func(e engine.Event) {
