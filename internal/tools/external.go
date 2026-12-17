@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/midsonlajeanty/release-guard/internal/discovery"
 	"github.com/midsonlajeanty/release-guard/internal/model"
 )
 
@@ -26,7 +27,7 @@ func External() []Adapter {
 		squawkAdapter{}, magoAdapter{}, vacuumAdapter{}, kubeLinterAdapter{}, jscpdAdapter{},
 		vultureAdapter{}, phpstanAdapter{}, clippyAdapter{}, cargoDenyAdapter{},
 		yamllintAdapter{}, markdownlintAdapter{}, lycheeAdapter{}, knipAdapter{},
-		mypyAdapter{}, pmdAdapter{}, eslintAdapter{}, spotbugsAdapter{}, oasdiffAdapter{}, importLinterAdapter{}, deptracAdapter{}, valeAdapter{}, cargoMutantsAdapter{}, strykerAdapter{}, psalmAdapter{}, phpcsAdapter{}, cosignAdapter{}, playwrightAdapter{}, pitestAdapter{},
+		mypyAdapter{}, pmdAdapter{}, eslintAdapter{}, spotbugsAdapter{}, oasdiffAdapter{}, importLinterAdapter{}, deptracAdapter{}, valeAdapter{}, cargoMutantsAdapter{}, strykerAdapter{}, psalmAdapter{}, phpcsAdapter{}, cosignAdapter{}, playwrightAdapter{}, pitestAdapter{}, djangoAdapter{},
 	}
 }
 
@@ -958,6 +959,9 @@ func (ruffAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	for _, e := range rc.Exclude {
 		args = append(args, "--extend-exclude", e)
 	}
+	if rc.Profile.Has(discovery.GroupDjango) {
+		args = append(args, "--extend-select", "DJ006,DJ007")
+	}
 	args = append(args, rc.Root)
 	out, err := run(ctx, rc, rc.Root, nil, args...)
 	if err != nil || out.Status != model.ExecOK {
@@ -985,7 +989,7 @@ func (ruffAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 			out.unanalyzed(Rel(rc.Root, r.Filename), r.Location.Row, "syntax error")
 		case strings.HasPrefix(r.Code, "E9"):
 			sev = model.SeverityHigh
-		case r.Code == "F821" || r.Code == "F811" || r.Code == "F823" || strings.HasPrefix(r.Code, "PLE"):
+		case r.Code == "F821" || r.Code == "F811" || r.Code == "F823" || strings.HasPrefix(r.Code, "DJ") || strings.HasPrefix(r.Code, "PLE"):
 			sev = model.SeverityMedium
 		case strings.HasPrefix(r.Code, "E") || strings.HasPrefix(r.Code, "W") || strings.HasPrefix(r.Code, "I"):
 			sev = model.SeverityInfo

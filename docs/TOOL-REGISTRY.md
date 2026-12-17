@@ -16,6 +16,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Clippy | external | tested | MIT OR Apache-2.0 | executes-project-code | downloads the crates of Cargo.lock when network=metadata | - | rust-lint |
 | Cosign | external | tested | Apache-2.0 | passive | downloads the public keys of Sigstore when network=metadata | 3.1.6 (`tools install`) | release-signatures |
 | Deptrac (project version) | external | tested | MIT | executes-project-code | none | - | php-architecture |
+| Django checks (project version) | external | tested | BSD-3-Clause | executes-project-code | whatever the settings of the project do | - | django-deployment, django-migrations |
 | ESLint (project version) | external | tested | MIT | executes-project-code | none | - | javascript-lint, typescript-lint |
 | Gitleaks | external | tested | MIT | passive | none | 8.30.1 (`tools install`) | secrets |
 | golangci-lint | external | tested | GPL-3.0 (invoked as a separate program, never linked or redistributed) | loads-project-config | none (GOTOOLCHAIN=local, GOFLAGS=-mod=readonly, GOPROXY=off when offline) | - | go-lint, go-sast |
@@ -74,6 +75,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **Clippy**: Requires --allow-exec: it compiles the project, which runs build scripts and procedural macros. Needs a committed Cargo.lock; builds outside the project.
 - **Cosign**: Needs --release-files and --signer. Checks the *.sigstore.json signature next to each file of the folder, then the files listed in a signed SHA-256 list. Nothing is sent: only the keys of Sigstore are downloaded, and kept for --offline. Subfolders, PGP signatures, signatures made with a key, attestations and container images are not checked.
 - **Deptrac (project version)**: Requires --allow-exec: it runs the Deptrac found in the project's vendor folder with the project's configuration, which can be a PHP file. Checks only the layers the project declares in deptrac.yaml or deptrac.php. The version shown is the version of PHP.
+- **Django checks (project version)**: Requires --allow-exec: it loads the settings and models of the project with the Python of its .venv or venv. Runs manage.py check --deploy with the settings named by DJANGO_SETTINGS_MODULE, or else the production settings when it finds them, or else the default ones. Runs manage.py makemigrations --check --dry-run with the default settings: nothing is written, but Django reads the migration history of the database when it can reach it. The version shown is the version of the system Python.
 - **ESLint (project version)**: Requires --allow-exec: it runs the ESLint found in the project's node_modules with the project's configuration and plugins, which are programs. The project's settings decide what is reported. The version shown is the version of Node.js.
 - **Gitleaks**: Runs with --redact: secret values never reach Release Guard evidence.
 - **golangci-lint**: Runs with --no-config and a fixed linter set: a repository .golangci.yml could otherwise load plugins.

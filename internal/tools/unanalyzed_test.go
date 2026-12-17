@@ -291,8 +291,8 @@ func TestToolsThatRunProjectCodeNeedPermission(t *testing.T) {
 			t.Errorf("%s: status %s err %v", ad.Definition().ID, out.Status, err)
 		}
 	}
-	if refused != 13 {
-		t.Errorf("%d tools marked as running project code, want 13", refused)
+	if refused != 14 {
+		t.Errorf("%d tools marked as running project code, want 14", refused)
 	}
 	if _, err := os.Stat(marker); err == nil {
 		t.Fatal("project code ran without permission")
@@ -912,6 +912,52 @@ process.exit(1);
 	files["web/message.json"] = `{"message":"Error: browserType.launch: Executable doesn't exist at x"}`
 	if out := runTool(t, "playwright", writeProject(t, files), model.NetworkOff); out.Status != model.ExecFailed || !strings.Contains(out.Reason, "npx playwright install") {
 		t.Errorf("without browsers: status %s: %s", out.Status, out.Reason)
+	}
+}
+
+func TestRuffFindsDjangoFormsThatExposeEveryField(t *testing.T) {
+	out := runTool(t, "ruff", writeProject(t, map[string]string{
+		"manage.py": "DJANGO_SETTINGS_MODULE = 'a'\n",
+		"forms.py":  "from django import forms\n\n\nclass UserForm(forms.ModelForm):\n    class Meta:\n        fields = '__all__'\n",
+	}), model.NetworkOff)
+	if out.Status != model.ExecOK || !found(out.Findings, expectation{"ruff.DJ007", "forms.py", 6}) {
+		t.Errorf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+}
+
+func TestDjangoChecksProductionSettingsAndMigrations(t *testing.T) {
+	uv, err := exec.LookPath("uv")
+	if testing.Short() || err != nil {
+		t.Skip("needs uv to install Django")
+	}
+	t.Setenv("DJANGO_SETTINGS_MODULE", "")
+	files := map[string]string{
+		"app/manage.py":        "import os, sys\nos.environ.setdefault('DJANGO_SETTINGS_MODULE', 'conf.settings.dev')\nfrom django.core.management import execute_from_command_line\nexecute_from_command_line(sys.argv)\n",
+		"app/conf/__init__.py": "", "app/conf/settings/__init__.py": "",
+		"app/conf/settings/dev.py":        "SECRET_KEY = 'dev'\nDEBUG = True\nINSTALLED_APPS = ['shop']\nDEFAULT_AUTO_FIELD = 'django.db.models.AutoField'\n",
+		"app/conf/settings/production.py": "from .dev import *\nDEBUG = False\nALLOWED_HOSTS = []\n",
+		"app/shop/__init__.py":            "", "app/shop/migrations/__init__.py": "",
+		"app/shop/models.py": "from django.db import models\n\n\nclass Order(models.Model):\n    peers = models.ManyToManyField('self', null=True)\n",
+	}
+	root := writeProject(t, files)
+	if out := runTool(t, "django", root, model.NetworkOff); out.Status != model.ExecFailed || !strings.Contains(out.Reason, "Django is not installed") {
+		t.Errorf("without Django: status %s: %s", out.Status, out.Reason)
+	}
+	for _, args := range [][]string{{"venv", "-q", filepath.Join(root, ".venv")}, {"pip", "install", "-q", "--python", filepath.Join(root, ".venv"), "django==6.1.4"}} {
+		if out, err := exec.Command(uv, args...).CombinedOutput(); err != nil { //nolint:gosec // installs Django for the sample
+			t.Skipf("cannot install Django: %s", out)
+		}
+	}
+	out := runTool(t, "django", root, model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Unanalyzed) != 0 || !found(out.Findings, expectation{"django.missing-migration", "app/shop/models.py", 0}) {
+		t.Fatalf("status %s: %s %+v %+v", out.Status, out.Reason, out.Unanalyzed, out.Findings)
+	}
+	rules := map[string]string{}
+	for _, f := range out.Findings {
+		rules[f.RuleID] = f.ControlID
+	}
+	if rules["django.security.W020"] != "RG-05.C7" || rules["django.fields.W340"] != "RG-02.C21" || rules["django.security.W018"] != "" {
+		t.Errorf("production settings not used: %v", rules)
 	}
 }
 

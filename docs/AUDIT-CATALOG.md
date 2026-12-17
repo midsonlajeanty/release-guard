@@ -71,6 +71,7 @@ Static quality signals per language - lint defects, complexity, error handling, 
 | RG-02.C18 Java correctness and concurrency bugs in compiled classes (SpotBugs) | tool | spotbugs | lang:Java | - |
 | RG-02.C19 Project's own Psalm settings pass (Psalm) | tool | psalm | psalm-config | executes project code |
 | RG-02.C20 Project's own PHP coding standard followed (PHP_CodeSniffer) | tool | phpcs | phpcs-config | executes project code |
+| RG-02.C21 Django system checks on models and settings | tool | django | django-manage | executes project code |
 
 ## RG-03 AI-Generated Code Integrity Audit (`ai-integrity`)
 
@@ -137,6 +138,7 @@ Static application security testing, secret detection and contextual review of i
 | RG-05.C4 Dangerous production configuration | native | rg-config | - | - |
 | RG-05.C5 Contextual review of injection, SSRF, deserialization and crypto | agent | - | source | - |
 | RG-05.C6 Java security patterns in compiled classes (Find Security Bugs) | tool | spotbugs | lang:Java | - |
+| RG-05.C7 Django deployment settings (manage.py check --deploy) | tool | django | django-manage | executes project code |
 
 ## RG-06 Authentication and Authorization Audit (`auth`)
 
@@ -257,6 +259,7 @@ Schemas, constraints, migrations, transactions, N+1 queries and numeric precisio
 | RG-11.C2 Schema constraints, indexes and migrations reviewed | agent | - | - | - |
 | RG-11.C3 Transactions, locking and N+1 access reviewed | agent | - | - | - |
 | RG-11.C4 PostgreSQL migrations free of unsafe operations (Squawk) | tool | squawk | - | - |
+| RG-11.C5 Django migrations match the models | tool | django | django-manage | executes project code |
 
 ## RG-12 UI and Visual Design Audit (`design`)
 

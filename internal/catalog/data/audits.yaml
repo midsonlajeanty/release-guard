@@ -70,6 +70,7 @@ audits:
       - {id: RG-02.C18, title: "Java correctness and concurrency bugs in compiled classes (SpotBugs)", method: tool, tools: [spotbugs], applies_when: ["lang:Java"]}
       - {id: RG-02.C19, title: "Project's own Psalm settings pass (Psalm)", method: tool, tools: [psalm], applies_when: [psalm-config], exec_project: true}
       - {id: RG-02.C20, title: "Project's own PHP coding standard followed (PHP_CodeSniffer)", method: tool, tools: [phpcs], applies_when: [phpcs-config], exec_project: true}
+      - {id: RG-02.C21, title: "Django system checks on models and settings", method: tool, tools: [django], applies_when: [django-manage], exec_project: true}
 
   - id: RG-03
     slug: ai-integrity
@@ -127,6 +128,7 @@ audits:
       - {id: RG-05.C4, title: "Dangerous production configuration", method: native, tools: [rg-config]}
       - {id: RG-05.C5, title: "Contextual review of injection, SSRF, deserialization and crypto", method: agent, applies_when: [source]}
       - {id: RG-05.C6, title: "Java security patterns in compiled classes (Find Security Bugs)", method: tool, tools: [spotbugs], applies_when: ["lang:Java"]}
+      - {id: RG-05.C7, title: "Django deployment settings (manage.py check --deploy)", method: tool, tools: [django], applies_when: [django-manage], exec_project: true}
 
   - id: RG-06
     slug: auth
@@ -230,6 +232,7 @@ audits:
       - {id: RG-11.C2, title: "Schema constraints, indexes and migrations reviewed", method: agent}
       - {id: RG-11.C3, title: "Transactions, locking and N+1 access reviewed", method: agent}
       - {id: RG-11.C4, title: "PostgreSQL migrations free of unsafe operations (Squawk)", method: tool, tools: [squawk]}
+      - {id: RG-11.C5, title: "Django migrations match the models", method: tool, tools: [django], applies_when: [django-manage], exec_project: true}
 
   - id: RG-12
     slug: design

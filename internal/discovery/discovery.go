@@ -44,6 +44,7 @@ const (
 	GroupImportRules = "import-contracts"
 	GroupLayerRules  = "layer-rules"
 	GroupProseRules  = "prose-rules"
+	GroupDjango      = "django-manage"
 	GroupPitest      = "pitest-config"
 	GroupStryker     = "stryker-config"
 	GroupPlaywright  = "playwright-config"
@@ -250,6 +251,9 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 	case name == "phpcs.xml" || name == "phpcs.xml.dist" || name == ".phpcs.xml" || name == ".phpcs.xml.dist":
 		d.files[GroupPHPCS] = append(d.files[GroupPHPCS], rel)
 		d.traits[GroupPHPCS] = true
+	case name == "manage.py" && bytes.Contains(readSmall(abs), []byte("DJANGO_SETTINGS_MODULE")):
+		d.files[GroupDjango] = append(d.files[GroupDjango], rel)
+		d.traits[GroupDjango] = true
 	case strykerConfig.MatchString(name):
 		d.files[GroupStryker] = append(d.files[GroupStryker], rel)
 		d.traits[GroupStryker] = true
