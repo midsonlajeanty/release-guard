@@ -12,7 +12,7 @@ Status as of 2026-12-15. "Tested" means covered by an automated test that runs t
 | Go (modules) | go.mod, go.sum, Gin, Echo, Fiber, Chi | OSV-Scanner, govulncheck (reachability) | Semgrep bundled rules, golangci-lint (gosec, errcheck, staticcheck) | yes | `go test ./...` | `go-gin` | Tested |
 | Rust (Cargo) | Cargo.toml, Cargo.lock, Axum, Actix, Rocket | OSV-Scanner, **Cargo.lock required** | Semgrep bundled rules + registry, Clippy and cargo-deny (`--allow-exec`) | yes | `cargo test` | `rust-axum` | Partial: Clippy and cargo-deny need a lockfile |
 | Java / Kotlin (Maven, Gradle) | pom.xml, build.gradle, Spring Boot, Quarkus | OSV-Scanner (pom.xml, Gradle lockfiles) | Semgrep bundled rules + registry, PMD (Java), SpotBugs and Find Security Bugs (Java, compiled classes) | yes | `mvn -q test` or `./gradlew test` | `java-spring` | Partial: no Kotlin linter |
-| C# / .NET | *.csproj | OSV-Scanner (packages.lock.json) | Semgrep registry rules | yes | not detected | none | Experimental |
+| C# / .NET | *.csproj | OSV-Scanner (packages.lock.json) | Semgrep registry rules, compiler and analyzer warnings (dotnet build, `--allow-exec`) | yes | not detected | none | Experimental |
 | Ruby (Bundler) | Gemfile, Gemfile.lock, Rails | OSV-Scanner | Semgrep registry rules, RuboCop (Lint and Security cops) | yes | `bundle exec rake test` | none | Experimental |
 | Dart / Flutter | pubspec.yaml | OSV-Scanner (pubspec.lock) | Semgrep registry rules, dart analyze (errors and warnings) | partial | not detected | none | Experimental |
 | C, C++ | languages counted | not covered | Semgrep registry rules, Cppcheck | partial | not detected | none | Experimental |

@@ -19,6 +19,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Dart analyzer | external | tested | BSD-3-Clause | passive | none | - | dart-analysis |
 | Deptrac (project version) | external | tested | MIT | executes-project-code | none | - | php-architecture |
 | Django checks (project version) | external | tested | BSD-3-Clause | executes-project-code | whatever the settings of the project do | - | django-deployment, django-migrations |
+| .NET build analyzers (project version) | external | tested | MIT | executes-project-code | NuGet restores the packages of the project when network=metadata | - | dotnet-analysis |
 | ESLint (project version) | external | tested | MIT | executes-project-code | none | - | javascript-lint, typescript-lint |
 | Gitleaks | external | tested | MIT | passive | none | 8.30.1 (`tools install`) | secrets |
 | golangci-lint | external | tested | GPL-3.0 (invoked as a separate program, never linked or redistributed) | loads-project-config | none (GOTOOLCHAIN=local, GOFLAGS=-mod=readonly, GOPROXY=off when offline) | - | go-lint, go-sast |
@@ -87,6 +88,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **Dart analyzer**: Reads a copy that holds the Dart files, the pubspec.yaml files and the package lists written by dart pub get, without the analysis_options.yaml of the project, which can load analyzer plugins. Reports errors and warnings, not the lints of the project. Without dart pub get, imports of packages are not checked.
 - **Deptrac (project version)**: Requires --allow-exec: it runs the Deptrac found in the project's vendor folder with the project's configuration, which can be a PHP file. Checks only the layers the project declares in deptrac.yaml or deptrac.php. The version shown is the version of PHP.
 - **Django checks (project version)**: Requires --allow-exec: it loads the settings and models of the project with the Python of its .venv or venv. Runs manage.py check --deploy with the settings named by DJANGO_SETTINGS_MODULE, or else the production settings when it finds them, or else the default ones. Runs manage.py makemigrations --check --dry-run with the default settings: nothing is written, but Django reads the migration history of the database when it can reach it. The version shown is the version of the system Python.
+- **.NET build analyzers (project version)**: Requires --allow-exec: builds a temporary copy of each project with MSBuild, which runs the targets of the project. Reports the compiler warnings and the analyzers the project enables, plus all security rules. No build server is left running.
 - **ESLint (project version)**: Requires --allow-exec: it runs the ESLint found in the project's node_modules with the project's configuration and plugins, which are programs. The project's settings decide what is reported. The version shown is the version of Node.js.
 - **Gitleaks**: Runs with --redact: secret values never reach Release Guard evidence.
 - **golangci-lint**: Runs with --no-config and a fixed linter set: a repository .golangci.yml could otherwise load plugins.

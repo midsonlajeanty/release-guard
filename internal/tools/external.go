@@ -27,7 +27,7 @@ func External() []Adapter {
 		squawkAdapter{}, magoAdapter{}, vacuumAdapter{}, kubeLinterAdapter{}, jscpdAdapter{},
 		vultureAdapter{}, phpstanAdapter{}, clippyAdapter{}, cargoDenyAdapter{},
 		yamllintAdapter{}, markdownlintAdapter{}, lycheeAdapter{}, knipAdapter{},
-		mypyAdapter{}, pmdAdapter{}, eslintAdapter{}, spotbugsAdapter{}, oasdiffAdapter{}, importLinterAdapter{}, deptracAdapter{}, valeAdapter{}, cargoMutantsAdapter{}, strykerAdapter{}, psalmAdapter{}, phpcsAdapter{}, cosignAdapter{}, playwrightAdapter{}, pitestAdapter{}, djangoAdapter{}, mutmutAdapter{}, scorecardAdapter{}, mypyProjectAdapter{}, tscAdapter{}, imageAdapter{}, rubocopAdapter{}, dartAdapter{}, cppcheckAdapter{},
+		mypyAdapter{}, pmdAdapter{}, eslintAdapter{}, spotbugsAdapter{}, oasdiffAdapter{}, importLinterAdapter{}, deptracAdapter{}, valeAdapter{}, cargoMutantsAdapter{}, strykerAdapter{}, psalmAdapter{}, phpcsAdapter{}, cosignAdapter{}, playwrightAdapter{}, pitestAdapter{}, djangoAdapter{}, mutmutAdapter{}, scorecardAdapter{}, mypyProjectAdapter{}, tscAdapter{}, imageAdapter{}, rubocopAdapter{}, dartAdapter{}, cppcheckAdapter{}, dotnetAdapter{},
 	}
 }
 

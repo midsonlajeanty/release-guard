@@ -76,6 +76,7 @@ audits:
       - {id: RG-02.C24, title: "Ruby likely bugs and security cops (RuboCop)", method: tool, tools: [rubocop], applies_when: ["lang:Ruby"]}
       - {id: RG-02.C25, title: "Dart errors and warnings (dart analyze)", method: tool, tools: [dart], applies_when: [pubspec]}
       - {id: RG-02.C26, title: "C and C++ likely bugs (Cppcheck)", method: tool, tools: [cppcheck], applies_when: ["lang:C", "lang:C++"]}
+      - {id: RG-02.C27, title: ".NET compiler warnings and analyzers, with all security rules (dotnet build)", method: tool, tools: [dotnet], applies_when: [dotnet-project], exec_project: true}
 
   - id: RG-03
     slug: ai-integrity

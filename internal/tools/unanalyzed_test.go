@@ -291,8 +291,8 @@ func TestToolsThatRunProjectCodeNeedPermission(t *testing.T) {
 			t.Errorf("%s: status %s err %v", ad.Definition().ID, out.Status, err)
 		}
 	}
-	if refused != 17 {
-		t.Errorf("%d tools marked as running project code, want 17", refused)
+	if refused != 18 {
+		t.Errorf("%d tools marked as running project code, want 18", refused)
 	}
 	if _, err := os.Stat(marker); err == nil {
 		t.Fatal("project code ran without permission")
@@ -1102,6 +1102,33 @@ func TestCppcheckFindsMemoryBugsAndReportsBrokenFiles(t *testing.T) {
 	}
 	if len(out.Unanalyzed) != 1 || out.Unanalyzed[0].Path != "src/b.c" {
 		t.Errorf("a broken file must be reported: %+v", out.Unanalyzed)
+	}
+}
+
+func TestDotnetBuildsACopyAndReportsAnalyzerWarnings(t *testing.T) {
+	csproj := "<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><TargetFramework>net11.0</TargetFramework><Nullable>enable</Nullable></PropertyGroup></Project>\n"
+	root := writeProject(t, map[string]string{
+		"src/Shop/Shop.csproj":     csproj,
+		"src/Shop/Order.cs":        "using System.Security.Cryptography;\nnamespace Shop;\npublic class Order {\n    public string? Note { get; set; }\n    public int Length() => Note.Length;\n    public static byte[] Hash(byte[] data) => MD5.HashData(data);\n}\n",
+		"src/Broken/Broken.csproj": csproj,
+		"src/Broken/A.cs":          "namespace Broken;\npublic class A { int x = \"text\"; }\n",
+	})
+	out := runTool(t, "dotnet", root, model.NetworkOff)
+	if out.Status != model.ExecOK || !found(out.Findings, expectation{"dotnet.CS8602", "src/Shop/Order.cs", 5}) || !found(out.Findings, expectation{"dotnet.CA5351", "src/Shop/Order.cs", 6}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	if len(out.Unanalyzed) != 2 || !strings.Contains(out.Unanalyzed[1].Reason, "the build failed: CS0029") {
+		t.Errorf("the failed build must be reported: %+v", out.Unanalyzed)
+	}
+	if _, err := os.Stat(filepath.Join(root, "src", "Shop", "obj")); err == nil {
+		t.Error("the build wrote into the project")
+	}
+	if err := os.WriteFile(filepath.Join(root, "global.json"), []byte(`{"sdk": {"version": "99.0.100"}}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	out = runTool(t, "dotnet", root, model.NetworkOff)
+	if out.Status != model.ExecFailed || !strings.Contains(out.Reason, "99.0.100") {
+		t.Errorf("a missing SDK must fail with its version: %s %s", out.Status, out.Reason)
 	}
 }
 

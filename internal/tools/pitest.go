@@ -102,7 +102,7 @@ func topDirs(dirs []string) []string {
 	})
 }
 
-func copyProject(from, to string) error {
+func copyProject(from, to string, skip ...string) error {
 	return filepath.WalkDir(from, func(p string, e fs.DirEntry, err error) error {
 		if err != nil {
 			return err
@@ -113,7 +113,7 @@ func copyProject(from, to string) error {
 		}
 		dst := filepath.Join(to, rel)
 		switch {
-		case e.IsDir() && slices.Contains([]string{".git", ".release-guard", "target", "node_modules", ".venv", "venv", "mutants"}, e.Name()) && rel != ".":
+		case e.IsDir() && (slices.Contains([]string{".git", ".release-guard", "target", "node_modules", ".venv", "venv", "mutants"}, e.Name()) || slices.Contains(skip, e.Name())) && rel != ".":
 			return filepath.SkipDir
 		case e.IsDir():
 			return os.MkdirAll(dst, 0o700)

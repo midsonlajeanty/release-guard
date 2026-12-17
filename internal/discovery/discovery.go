@@ -34,6 +34,7 @@ const (
 	GroupRuby       = "ruby"
 	GroupPubspec    = "pubspec"
 	GroupCpp        = "c-cpp"
+	GroupDotnet     = "dotnet-project"
 	GroupSource     = "source"
 	GroupTest       = "test"
 	GroupOpenAPI    = "openapi"
@@ -488,6 +489,8 @@ func (d *discoverer) detectManifest(abs, rel, name string) {
 		deps = regexAll(textMatch, `(?m)^  ([a-z_][a-z0-9_]*):`)
 	default:
 		if strings.HasSuffix(name, ".csproj") || strings.HasSuffix(name, ".fsproj") {
+			d.files[GroupDotnet] = append(d.files[GroupDotnet], rel)
+			d.traits[GroupDotnet] = true
 			eco, pm = "nuget", "dotnet"
 			textMatch = readSmall(abs)
 			deps = regexAll(textMatch, `PackageReference\s+Include="([^"]+)"`)
