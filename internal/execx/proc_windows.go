@@ -4,6 +4,6 @@ package execx
 
 import "os/exec"
 
-func configureProcess(*exec.Cmd) {}
+func configureProcess(*exec.Cmd, bool) {}
 
 func killGroup(*exec.Cmd) {}

@@ -75,6 +75,18 @@ func TestRunTimeoutLetsTheToolCleanUpButNotStay(t *testing.T) {
 	}
 }
 
+func TestRunTimeoutCanInterrupt(t *testing.T) {
+	marker := filepath.Join(t.TempDir(), "cleaned")
+	script := "trap 'echo done > \"$0\"; exit' INT; while :; do sleep 0.1; done"
+	res, err := Run(context.Background(), Command{Path: shell(t), Args: []string{"-c", script, marker}, Timeout: 300 * time.Millisecond, Interrupt: true})
+	if err != nil || !res.TimedOut {
+		t.Fatalf("timed out %v, error %v", res.TimedOut, err)
+	}
+	if _, err := os.Stat(marker); err != nil {
+		t.Error("the tool was not interrupted")
+	}
+}
+
 func TestRunCapsOutput(t *testing.T) {
 	sh := shell(t)
 	res, err := Run(context.Background(), Command{Path: sh, Args: []string{"-c", "head -c 100000 /dev/zero"}, MaxOutput: 1000})

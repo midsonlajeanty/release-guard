@@ -103,7 +103,7 @@ user provided and is authorized to test.
 
 ## RG-09 functional
 
-Native: C1 (runs the test suite, only with `--allow-exec`). Agent: C2, C3.
+Native: C1 (runs the test suite, only with `--allow-exec`). Tool: C4 playwright (same flag, when the project configures it). Agent: C2, C3.
 
 - **RG-09.C2** business rules and state transitions versus specs: find specs
   (docs, issues in repo, tests as specs). Without specs, say so: state

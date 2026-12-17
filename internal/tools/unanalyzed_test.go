@@ -291,8 +291,8 @@ func TestToolsThatRunProjectCodeNeedPermission(t *testing.T) {
 			t.Errorf("%s: status %s err %v", ad.Definition().ID, out.Status, err)
 		}
 	}
-	if refused != 11 {
-		t.Errorf("%d tools marked as running project code, want 11", refused)
+	if refused != 12 {
+		t.Errorf("%d tools marked as running project code, want 12", refused)
 	}
 	if _, err := os.Stat(marker); err == nil {
 		t.Fatal("project code ran without permission")
@@ -879,6 +879,39 @@ import(pathToFileURL(process.argv[3]).href).then(({ default: c }) => {
 		if strings.Contains(string(out.Raw), "SECRET SOURCE") || !strings.Contains(out.Findings[0].Title, "2 of 3") {
 			t.Errorf("%s: %s %s", name, out.Findings[0].Title, out.Raw)
 		}
+	}
+}
+
+// The script stands for Playwright, which npm installs in each project. Its report has the shape recorded from Playwright 1.66.0.
+func TestPlaywrightSeparatesFailuresFromMissingSetup(t *testing.T) {
+	const replay = `const path = require('node:path');
+const { message } = JSON.parse(require('node:fs').readFileSync('message.json', 'utf8'));
+const spec = (title, line, status, message) => ({ title, file: 'a.spec.js', line, tests: [{ projectName: '', status, results: [message ? { error: { message } } : {}] }] });
+const specs = [spec('opens', 1, 'expected'), spec('total', 2, 'unexpected', message), spec('waits', 3, 'flaky', 'late'), spec('later', 4, 'skipped'), spec('looks', 5, 'unexpected', "Error: A snapshot doesn't exist at x.png")];
+if (process.env.CI !== '1' || !process.argv.includes('--update-snapshots=none') || process.argv[process.argv.indexOf('--output') + 1].startsWith(process.cwd())) process.exit(3);
+require('node:fs').writeFileSync(process.env.PLAYWRIGHT_JSON_OUTPUT_FILE, JSON.stringify({ config: { rootDir: path.resolve('e2e') },
+  suites: [{ title: 'a.spec.js', specs: [], suites: [{ title: 'cart', specs }] }], stats: { expected: 1, unexpected: 2, flaky: 1, skipped: 1 },
+  errors: [{ message: 'SyntaxError: ' + path.resolve('e2e/bad.spec.js') + ': Missing semicolon', location: { file: path.resolve('e2e/bad.spec.js'), line: 1 } }] }));
+process.exit(1);
+`
+	files := map[string]string{"web/package.json": `{"name":"a"}`, "web/playwright.config.ts": "export default {}", "web/message.json": `{"message":"\u001b[31mExpected Total\u001b[39m"}`}
+	if out := runTool(t, "playwright", writeProject(t, files), model.NetworkOff); out.Status != model.ExecFailed || !strings.Contains(out.Reason, "not installed") {
+		t.Errorf("without Playwright: status %s: %s", out.Status, out.Reason)
+	}
+	files["node_modules/@playwright/test/cli.js"] = replay
+	out := runTool(t, "playwright", writeProject(t, files), model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 2 || !found(out.Findings, expectation{"playwright.failed", "web/e2e/a.spec.js", 2}) || !found(out.Findings, expectation{"playwright.unstable", "web/e2e/a.spec.js", 3}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	if f := out.Findings[0]; f.Title != "Browser test fails: cart > total" || f.Description != "Expected Total" {
+		t.Errorf("%q %q", f.Title, f.Description)
+	}
+	if len(out.Unanalyzed) != 2 || out.Unanalyzed[0].Path != "web/e2e/bad.spec.js" || out.Unanalyzed[1].Line != 5 {
+		t.Errorf("unanalyzed %+v", out.Unanalyzed)
+	}
+	files["web/message.json"] = `{"message":"Error: browserType.launch: Executable doesn't exist at x"}`
+	if out := runTool(t, "playwright", writeProject(t, files), model.NetworkOff); out.Status != model.ExecFailed || !strings.Contains(out.Reason, "npx playwright install") {
+		t.Errorf("without browsers: status %s: %s", out.Status, out.Reason)
 	}
 }
 

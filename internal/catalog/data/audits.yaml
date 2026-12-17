@@ -193,6 +193,7 @@ audits:
       - {id: RG-09.C1, title: "Project test suite executes successfully", method: native, tools: [rg-test-run], applies_when: [tests], exec_project: true}
       - {id: RG-09.C2, title: "Business rules and state transitions reviewed against specifications", method: agent}
       - {id: RG-09.C3, title: "Failure scenarios, idempotency and concurrency reviewed", method: agent, applies_when: [backend]}
+      - {id: RG-09.C4, title: "Project's own browser tests pass (Playwright)", method: tool, tools: [playwright], applies_when: [playwright-config], exec_project: true}
 
   - id: RG-10
     slug: testing

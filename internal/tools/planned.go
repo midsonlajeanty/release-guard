@@ -21,7 +21,6 @@ func Planned() []PlannedTool {
 		{"DevSkim", "SAST", "evaluated", external, "Overlaps with Semgrep rules; low priority."},
 		{"OWASP ZAP active scan", "DAST", "evaluated", external, "Sends attacks. Only the passive baseline is integrated; an active scan needs a disposable environment."},
 		{"sqlmap", "DAST", "evaluated", external, "Only for explicitly authorized lab targets with --risk=1 --level=1; not integrated until isolation is proven."},
-		{"Playwright", "E2E, UI", "planned", "Node.js and browsers", "Screenshots of several widths and journeys behind a login for RG-12 and RG-14."},
 		{"TruffleHog", "Secrets", "evaluated", external, "Verification mode contacts third-party APIs; only with --no-verification under privacy-first policy. Gitleaks is the default."},
 		{"detect-secrets", "Secrets", "evaluated", external, "Duplicate of Gitleaks; baseline workflow may be offered later."},
 		{"Grype", "Dependencies", "evaluated", external, "Duplicate of OSV-Scanner for source scanning; useful for container images."},

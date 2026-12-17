@@ -37,6 +37,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | OSV-Scanner | external | tested | Apache-2.0 | passive | sends package names and versions to api.osv.dev when network=metadata; offline mode needs a previously downloaded database | 2.7.1 (`tools install`) | dependency-vulnerabilities, sbom |
 | PHP_CodeSniffer (project version) | external | tested | BSD-3-Clause | executes-project-code | none | - | php-style |
 | PHPStan | external | tested | MIT | executes-project-code | none | - | php-types |
+| Playwright (project version) | external | tested | Apache-2.0 | executes-project-code | whatever the tests of the project do | - | browser-tests |
 | PMD | external | tested | BSD-4-Clause AND Apache-2.0 | passive | none | - | java-lint |
 | Psalm (project version) | external | tested | MIT | executes-project-code | none | - | php-types |
 | Release Guard static markup accessibility | native | tested | Apache-2.0 | passive | none | - | img-alt, html-lang, positive-tabindex, click-handlers |
@@ -91,6 +92,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **OSV-Scanner (licenses)**: Flags copyleft and unknown licenses for review. Whether a license fits depends on how the project is distributed: not legal advice.
 - **PHP_CodeSniffer (project version)**: Requires --allow-exec: it runs the PHP_CodeSniffer found in the project's vendor folder, and coding standards are PHP programs. Checks the rules and files of the project's phpcs.xml, one finding per rule; does not check the syntax. Report files that phpcs.xml asks for are written, as in a normal run. The version shown is the version of PHP.
 - **PHPStan**: Requires --allow-exec: it loads the project's vendor/autoload.php, which runs code. Level 1 with Release Guard's own configuration, without magic methods and properties, which frameworks such as Laravel rely on, nor Blade templates; needs the Composer dependencies installed.
+- **Playwright (project version)**: Requires --allow-exec: it runs the browser tests of the project with the Playwright found in its node_modules, and the server its configuration starts. The tests decide which addresses they reach: read them first if they can use a shared environment. Runs with CI=1; missing reference images are not created. The version shown is the version of Node.js.
 - **PMD**: Runs 26 Java rules that point to likely bugs, chosen by Release Guard; style rules and the project's own rulesets are not used. Reads source code only, without the project's libraries. NOPMD comments and @SuppressWarnings are honored.
 - **Psalm (project version)**: Requires --allow-exec: it runs the Psalm found in the project's vendor folder, with the project's autoloader and Psalm plugins. The project's psalm.xml decides what is reported, and issues accepted in its baseline are not. Statistics are never sent to Shepherd. The version shown is the version of PHP.
 - **Release Guard static markup accessibility**: Static template checks only; rendered-page tools (axe-core, Lighthouse) and manual checks cover the rest of WCAG.
@@ -127,7 +129,6 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Composer audit | Dependencies (PHP) | evaluated | Composer | Duplicate of OSV-Scanner. |
 | pip-audit | Dependencies (Python) | evaluated | external install | Duplicate of OSV-Scanner. |
 | cargo-audit | Dependencies (Rust) | evaluated | external install | Duplicate of OSV-Scanner, which reads the same RustSec advisories. |
-| Playwright | E2E, UI | planned | Node.js and browsers | Screenshots of several widths and journeys behind a login for RG-12 and RG-14. |
 | Checkov | IaC | evaluated | external install | Overlaps with Trivy config scanning. |
 | kube-bench | Kubernetes | planned | external install | kube-bench inspects a live node: active, out of default scope. |
 | Checkstyle | Lint (Java) | evaluated | external install | Style only; PMD covers likely bugs. |

@@ -22,6 +22,8 @@ type Command struct {
 	Env       map[string]string
 	Timeout   time.Duration
 	MaxOutput int
+	// Interrupt stops the command with SIGINT, for tools that only clean up after a Ctrl+C.
+	Interrupt bool
 }
 
 type Result struct {
@@ -67,7 +69,7 @@ func Run(ctx context.Context, c Command) (Result, error) {
 	stderr := &capWriter{max: 1 << 20}
 	cmd.Stdout = stdout
 	cmd.Stderr = stderr
-	configureProcess(cmd)
+	configureProcess(cmd, c.Interrupt)
 	cmd.WaitDelay = 3 * time.Second
 
 	start := time.Now()

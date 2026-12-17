@@ -214,6 +214,7 @@ Requirements, workflows, business rules, state transitions, failure scenarios an
 | RG-09.C1 Project test suite executes successfully | native | rg-test-run | tests | executes project code |
 | RG-09.C2 Business rules and state transitions reviewed against specifications | agent | - | - | - |
 | RG-09.C3 Failure scenarios, idempotency and concurrency reviewed | agent | - | backend | - |
+| RG-09.C4 Project's own browser tests pass (Playwright) | tool | playwright | playwright-config | executes project code |
 
 ## RG-10 Test Quality and Coverage Audit (`testing`)
 

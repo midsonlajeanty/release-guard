@@ -44,6 +44,7 @@ const (
 	GroupLayerRules  = "layer-rules"
 	GroupProseRules  = "prose-rules"
 	GroupStryker     = "stryker-config"
+	GroupPlaywright  = "playwright-config"
 	GroupPsalm       = "psalm-config"
 	GroupPHPCS       = "phpcs-config"
 )
@@ -238,6 +239,9 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 	case name == "deptrac.yaml" || name == "deptrac.php":
 		d.files[GroupLayerRules] = append(d.files[GroupLayerRules], rel)
 		d.traits[GroupLayerRules] = true
+	case playwrightConfig.MatchString(name):
+		d.files[GroupPlaywright] = append(d.files[GroupPlaywright], rel)
+		d.traits[GroupPlaywright] = true
 	case name == "psalm.xml" || name == "psalm.xml.dist":
 		d.files[GroupPsalm] = append(d.files[GroupPsalm], rel)
 		d.traits[GroupPsalm] = true
@@ -285,10 +289,11 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 const postgresClient = "PostgreSQL client"
 
 var (
-	postgresHint    = regexp.MustCompile(`(?im)(image:\s*["']?[\w./-]*(postgres|postgis|timescaledb)|provider\s*=\s*"postgres|DB_CONNECTION\s*=\s*"?pgsql|postgres(ql)?(\+\w+)?://)`)
-	strykerConfig   = regexp.MustCompile(`^\.?stryker\.conf(ig)?\.(json|[cm]?js)$`)
-	importContracts = regexp.MustCompile(`(?m)^\s*\[(tool\.)?importlinter\]`)
-	flywayMigration = regexp.MustCompile(`^[VU]\d[\w.]*__.+\.sql$`)
+	postgresHint     = regexp.MustCompile(`(?im)(image:\s*["']?[\w./-]*(postgres|postgis|timescaledb)|provider\s*=\s*"postgres|DB_CONNECTION\s*=\s*"?pgsql|postgres(ql)?(\+\w+)?://)`)
+	strykerConfig    = regexp.MustCompile(`^\.?stryker\.conf(ig)?\.(json|[cm]?js)$`)
+	playwrightConfig = regexp.MustCompile(`^playwright\.config\.[cm]?[jt]s$`)
+	importContracts  = regexp.MustCompile(`(?m)^\s*\[(tool\.)?importlinter\]`)
+	flywayMigration  = regexp.MustCompile(`^[VU]\d[\w.]*__.+\.sql$`)
 )
 
 func (d *discoverer) detectPostgres(abs string) {
