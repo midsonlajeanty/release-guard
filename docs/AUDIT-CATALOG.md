@@ -241,6 +241,7 @@ Presence and depth of automated tests, assertion quality, negative scenarios. Hi
 | RG-10.C6 JavaScript tests notice changes to the code (Stryker) | tool | stryker | stryker-config | executes project code |
 | RG-10.C7 Java tests notice changes to the code (PIT) | tool | pitest | pitest-config | executes project code |
 | RG-10.C8 Python tests notice changes to the code (mutmut) | tool | mutmut | mutmut-config | executes project code |
+| RG-10.C9 Files no test runs, from a coverage report | native | rg-coverage | coverage-report | - |
 
 ## RG-11 Database and Data Integrity Audit (`database`)
 

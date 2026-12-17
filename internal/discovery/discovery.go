@@ -154,6 +154,8 @@ var composeName = regexp.MustCompile(`^(docker-)?compose(\.[\w-]+)?\.ya?ml$`)
 
 var testNamePattern = regexp.MustCompile(`(?i)(^test_.*\.py$|_test\.(py|go|rb|exs)$|\.(test|spec)\.[cm]?[jt]sx?$|Tests?\.(java|kt|cs|php|swift)$|_spec\.rb$|_test\.dart$)`)
 
+func IsTestFile(rel string) bool { return isTestPath(rel, path.Base(rel)) }
+
 func isTestPath(rel, name string) bool {
 	if testNamePattern.MatchString(name) {
 		return true

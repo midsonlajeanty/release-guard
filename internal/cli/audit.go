@@ -39,6 +39,14 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 	if err := tools.CheckGitHubRepo(f.githubRepo, perms.Network == model.NetworkOff); err != nil {
 		return engine.Options{}, usageErr("%v", err)
 	}
+	var reports []string
+	for _, c := range f.coverage {
+		abs, err := filepath.Abs(c)
+		if info, statErr := os.Stat(abs); err != nil || statErr != nil || !info.Mode().IsRegular() {
+			return engine.Options{}, usageErr("--coverage %s: not a readable file", c)
+		}
+		reports = append(reports, abs)
+	}
 	release, err := f.release.Checked()
 	if err != nil {
 		return engine.Options{}, usageErr("%v", err)
@@ -92,7 +100,7 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 	managed, _ := toolman.BinDir()
 	opts := engine.Options{
 		Root: r, ConfigPath: g.config, Profile: f.profile, Selection: selection, Permissions: perms,
-		Concurrency: f.concurrency, Timeout: f.timeout, Baseline: f.baseline, ManagedDirs: []string{managed}, Release: release, GitHubRepo: f.githubRepo,
+		Concurrency: f.concurrency, Timeout: f.timeout, Baseline: f.baseline, ManagedDirs: []string{managed}, Release: release, GitHubRepo: f.githubRepo, Coverage: reports,
 	}
 	if !g.quiet {
 		opts.Progress = func(e engine.Event) {

@@ -46,6 +46,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Release Guard static markup accessibility | native | tested | Apache-2.0 | passive | none | - | img-alt, html-lang, positive-tabindex, click-handlers |
 | Release Guard committed executables | native | tested | Apache-2.0 | passive | none | - | committed-binaries |
 | Release Guard configuration checks | native | tested | Apache-2.0 | passive | none | - | env-files, container-defaults |
+| Release Guard coverage report reader | native | tested | Apache-2.0 | passive | none | - | test-coverage |
 | Release Guard documentation checks | native | tested | Apache-2.0 | passive | none | - | readme, license, security-policy, changelog, env-vars, api-contract |
 | Release Guard passive HTTP probe | native | tested | Apache-2.0 | active-network-testing | connects only to authorized targets | - | security-headers, cookie-flags, cors, exposed-files |
 | Release Guard integrity heuristics | native | tested | Apache-2.0 | passive | none | - | stubs, placeholders, swallowed-errors, assertion-free-tests, fake-auth |
@@ -104,6 +105,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **Psalm (project version)**: Requires --allow-exec: it runs the Psalm found in the project's vendor folder, with the project's autoloader and Psalm plugins. The project's psalm.xml decides what is reported, and issues accepted in its baseline are not. Statistics are never sent to Shepherd. The version shown is the version of PHP.
 - **Release Guard static markup accessibility**: Static template checks only; rendered-page tools (axe-core, Lighthouse) and manual checks cover the rest of WCAG.
 - **Release Guard committed executables**: Reads the first bytes of the files git tracks: programs, libraries, Java and WebAssembly classes. Build wrappers of Gradle and Maven, testdata and fixtures are left out. Needs git.
+- **Release Guard coverage report reader**: Needs --coverage with a report the tests wrote: Cobertura (pytest-cov, coverage.py, PHPUnit), LCOV (Jest, Vitest, c8), JaCoCo XML or a Go cover profile. Reports found in the repository are never read: a committed report proves nothing. Lists the source files that no test runs; the overall figure is shown, not judged.
 - **Release Guard passive HTTP probe**: GET, HEAD and OPTIONS only; request budget, rate limit and destination pinning enforced by the engine.
 - **Release Guard integrity heuristics**: Heuristic signals of incomplete or simulated implementations. Never asserts authorship.
 - **Release Guard observability signals**: Presence signals only; alerting and incident handling need review.

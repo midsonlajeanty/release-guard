@@ -217,6 +217,7 @@ audits:
       - {id: RG-10.C6, title: "JavaScript tests notice changes to the code (Stryker)", method: tool, tools: [stryker], applies_when: [stryker-config], exec_project: true}
       - {id: RG-10.C7, title: "Java tests notice changes to the code (PIT)", method: tool, tools: [pitest], applies_when: [pitest-config], exec_project: true}
       - {id: RG-10.C8, title: "Python tests notice changes to the code (mutmut)", method: tool, tools: [mutmut], applies_when: [mutmut-config], exec_project: true}
+      - {id: RG-10.C9, title: "Files no test runs, from a coverage report", method: native, tools: [rg-coverage], applies_when: [coverage-report]}
 
   - id: RG-11
     slug: database
