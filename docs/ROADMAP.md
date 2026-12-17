@@ -20,6 +20,7 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 - SpotBugs with Find Security Bugs (compiled Java classes).
 - oasdiff (breaking OpenAPI changes since the last release).
 - With `--allow-exec`, the project's own browser tests (Playwright), the deployment, model and migration checks of Django, the project's own mypy with its plugins, and TypeScript types (tsc).
+- With `--browser`, each page is checked at a mobile and a desktop width.
 - With `--auth-header-env`, active tests run behind a login: the local gate adds an Authorization or Cookie header read from the environment.
 - With `--target --load-test`, a small load test of a page (k6).
 - With `--release-files` and `--signer`, the Sigstore signatures of the files to publish (Cosign).
@@ -49,7 +50,6 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 
 ## 0.6: rendered and runtime checks
 
-- Several screen widths for RG-12 and RG-14.
 - Schemathesis write operations, on a test environment the operator declares disposable.
 
 ## 0.7: architecture and incremental runs
