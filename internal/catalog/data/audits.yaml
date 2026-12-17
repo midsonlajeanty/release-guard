@@ -74,6 +74,7 @@ audits:
       - {id: RG-02.C22, title: "Project's own mypy settings and plugins pass (mypy)", method: tool, tools: [mypy-project], applies_when: [mypy-config], exec_project: true}
       - {id: RG-02.C23, title: "TypeScript types checked (tsc)", method: tool, tools: [tsc], applies_when: [tsconfig], exec_project: true}
       - {id: RG-02.C24, title: "Ruby likely bugs and security cops (RuboCop)", method: tool, tools: [rubocop], applies_when: ["lang:Ruby"]}
+      - {id: RG-02.C25, title: "Dart errors and warnings (dart analyze)", method: tool, tools: [dart], applies_when: [pubspec]}
 
   - id: RG-03
     slug: ai-integrity

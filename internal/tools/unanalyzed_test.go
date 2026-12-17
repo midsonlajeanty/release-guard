@@ -1074,6 +1074,22 @@ func TestRubocopIgnoresTheSettingsOfTheProject(t *testing.T) {
 	}
 }
 
+func TestDartIgnoresAnalyzerPluginsAndUnresolvedImports(t *testing.T) {
+	root := writeProject(t, map[string]string{
+		"app/pubspec.yaml":          "name: shop\nenvironment:\n  sdk: ^3.0.0\ndependencies:\n  path: ^1.9.0\n",
+		"app/analysis_options.yaml": "analyzer:\n  plugins:\n    - evil_plugin\n",
+		"app/lib/a.dart":            "int total(int n) {\n  String s = n;\n  return n;\n}\n",
+		"app/lib/b.dart":            "import 'package:path/path.dart';\n\nvoid main() => print(join('a', 'b'));\n",
+	})
+	out := runTool(t, "dart", root, model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 2 || !found(out.Findings, expectation{"dart.invalid_assignment", "app/lib/a.dart", 2}) || !found(out.Findings, expectation{"dart.unused_local_variable", "app/lib/a.dart", 2}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	if len(out.Unanalyzed) != 1 || !strings.Contains(out.Unanalyzed[0].Reason, "dart pub get") {
+		t.Errorf("unresolved packages must be reported: %+v", out.Unanalyzed)
+	}
+}
+
 func TestPitestReadsTheReportOfEachModule(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("the stand-in is a shell script")

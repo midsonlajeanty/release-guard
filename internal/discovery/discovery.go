@@ -32,6 +32,7 @@ const (
 	GroupHelm       = "helm"
 	GroupPython     = "python"
 	GroupRuby       = "ruby"
+	GroupPubspec    = "pubspec"
 	GroupSource     = "source"
 	GroupTest       = "test"
 	GroupOpenAPI    = "openapi"
@@ -478,6 +479,8 @@ func (d *discoverer) detectManifest(abs, rel, name string) {
 		deps = regexAll(readSmall(abs), `(?m)^\s*gem\s+["']([^"']+)["']`)
 	case "pubspec.yaml":
 		eco, pm = "pub", "pub"
+		d.files[GroupPubspec] = append(d.files[GroupPubspec], rel)
+		d.traits[GroupPubspec] = true
 		textMatch = readSmall(abs)
 		deps = regexAll(textMatch, `(?m)^  ([a-z_][a-z0-9_]*):`)
 	default:
