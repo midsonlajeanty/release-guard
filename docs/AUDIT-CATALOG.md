@@ -351,7 +351,7 @@ Containers, Kubernetes, Terraform, CI/CD pipelines, secrets handling, network ex
 - Domain: operations
 - Scope: Dockerfiles, compose files, manifests, IaC and CI workflows.
 - Execution risk: passive
-- Applies when the project has: containers, iac, kubernetes, ci
+- Applies when the project has: containers, iac, kubernetes, ci, laravel-artisan
 - Standards: CIS Benchmarks Docker (1.7); OWASP Top 10 A02 (2025); NIST SSDF PO.5 (1.1)
 - Success: No high-severity misconfiguration in containers, IaC or pipelines.
 - Failure: Privileged containers, exposed secrets, injectable workflows.
@@ -367,6 +367,7 @@ Containers, Kubernetes, Terraform, CI/CD pipelines, secrets handling, network ex
 | RG-16.C6 Deployment, rollback and branch protection reviewed | agent | - | ci | - |
 | RG-16.C7 Kubernetes manifests and Helm charts lint (KubeLinter) | tool | kube-linter | kubernetes | - |
 | RG-16.C8 Branch protection and code review on GitHub (Scorecard) | tool | scorecard | github-repo | - |
+| RG-16.C9 Laravel route, config and view caches build for deployment | tool | laravel | laravel-artisan | executes project code |
 
 ## RG-17 Reliability and Disaster Recovery Audit (`reliability`)
 

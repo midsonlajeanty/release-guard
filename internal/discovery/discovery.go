@@ -36,6 +36,7 @@ const (
 	GroupCpp        = "c-cpp"
 	GroupDotnet     = "dotnet-project"
 	GroupSwift      = "swift"
+	GroupArtisan    = "laravel-artisan"
 	GroupSource     = "source"
 	GroupTest       = "test"
 	GroupOpenAPI    = "openapi"
@@ -281,6 +282,9 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 	case name == "phpcs.xml" || name == "phpcs.xml.dist" || name == ".phpcs.xml" || name == ".phpcs.xml.dist":
 		d.files[GroupPHPCS] = append(d.files[GroupPHPCS], rel)
 		d.traits[GroupPHPCS] = true
+	case name == "artisan" && bytes.Contains(readSmall(abs), []byte("Illuminate")):
+		d.files[GroupArtisan] = append(d.files[GroupArtisan], rel)
+		d.traits[GroupArtisan] = true
 	case name == "manage.py" && bytes.Contains(readSmall(abs), []byte("DJANGO_SETTINGS_MODULE")):
 		d.files[GroupDjango] = append(d.files[GroupDjango], rel)
 		d.traits[GroupDjango] = true

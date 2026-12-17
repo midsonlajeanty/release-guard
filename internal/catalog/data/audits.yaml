@@ -313,7 +313,7 @@ audits:
     domain: operations
     description: Containers, Kubernetes, Terraform, CI/CD pipelines, secrets handling, network exposure and deployment safety.
     scope: Dockerfiles, compose files, manifests, IaC and CI workflows.
-    applies_when: [containers, iac, kubernetes, ci]
+    applies_when: [containers, iac, kubernetes, ci, laravel-artisan]
     standards: [{standard: CIS Benchmarks, id: Docker, version: "1.7"}, {standard: OWASP Top 10, id: A02, version: "2025"}, {standard: NIST SSDF, id: PO.5, version: "1.1"}]
     success: No high-severity misconfiguration in containers, IaC or pipelines.
     failure: Privileged containers, exposed secrets, injectable workflows.
@@ -327,6 +327,7 @@ audits:
       - {id: RG-16.C6, title: "Deployment, rollback and branch protection reviewed", method: agent, applies_when: [ci]}
       - {id: RG-16.C7, title: "Kubernetes manifests and Helm charts lint (KubeLinter)", method: tool, tools: [kube-linter], applies_when: [kubernetes]}
       - {id: RG-16.C8, title: "Branch protection and code review on GitHub (Scorecard)", method: tool, tools: [scorecard], applies_when: [github-repo]}
+      - {id: RG-16.C9, title: "Laravel route, config and view caches build for deployment", method: tool, tools: [laravel], applies_when: [laravel-artisan], exec_project: true}
 
   - id: RG-17
     slug: reliability

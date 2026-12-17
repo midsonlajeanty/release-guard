@@ -291,8 +291,8 @@ func TestToolsThatRunProjectCodeNeedPermission(t *testing.T) {
 			t.Errorf("%s: status %s err %v", ad.Definition().ID, out.Status, err)
 		}
 	}
-	if refused != 18 {
-		t.Errorf("%d tools marked as running project code, want 18", refused)
+	if refused != 19 {
+		t.Errorf("%d tools marked as running project code, want 19", refused)
 	}
 	if _, err := os.Stat(marker); err == nil {
 		t.Fatal("project code ran without permission")
@@ -1142,6 +1142,41 @@ func TestSwiftlintIgnoresTheSettingsOfTheProject(t *testing.T) {
 	out := runTool(t, "swiftlint", root, model.NetworkOff)
 	if out.Status != model.ExecOK || len(out.Findings) != 2 || !found(out.Findings, expectation{"swiftlint.force_cast", "App/Sub/Order.swift", 3}) || !found(out.Findings, expectation{"swiftlint.identical_operands", "App/Sub/Order.swift", 4}) {
 		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+}
+
+func TestLaravelReportsCachesThatFailAndBrokenTemplates(t *testing.T) {
+	artisan := `<?php
+// Illuminate stand-in
+$view = fn ($name, $code) => file_put_contents(getenv('VIEW_COMPILED_PATH') . '/' . md5($name) . '.php', $code . "\n<?php /**PATH " . __DIR__ . "/$name ENDPATH**/ ?>");
+switch ($argv[1]) {
+case 'route:cache':
+    echo "\n   LogicException \n\n  Unable to prepare route [b] for serialization. Another route has already been assigned name [shop.index].\n\n  at vendor/x.php:1\n";
+    exit(1);
+case 'config:cache':
+    echo "\n   PDOException \n\n  could not find driver\n";
+    exit(1);
+case 'view:cache':
+    $view('resources/views/broken.blade.php', '<?php if (true): ?>');
+    $view('resources/views/ok.blade.php', '<?php echo 1; ?>');
+    $view('vendor/pkg/views/v.blade.php', '<?php if (true): ?>');
+}
+`
+	root := writeProject(t, map[string]string{
+		"app/artisan":             artisan,
+		"app/vendor/autoload.php": "<?php\n",
+		"other/artisan":           artisan,
+	})
+	out := runTool(t, "laravel", root, model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 2 || !found(out.Findings, expectation{"laravel.route-cache", "app/artisan", 0}) || !found(out.Findings, expectation{"laravel.view-syntax", "app/resources/views/broken.blade.php", 0}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	reasons := fmt.Sprint(out.Unanalyzed)
+	if len(out.Unanalyzed) != 2 || !strings.Contains(reasons, "config:cache failed: could not find driver") || !strings.Contains(reasons, "run composer install first") {
+		t.Errorf("failures that are not findings must be reported: %+v", out.Unanalyzed)
+	}
+	if _, err := os.Stat(filepath.Join(root, "app", "bootstrap")); err == nil {
+		t.Error("the caches were written into the project")
 	}
 }
 

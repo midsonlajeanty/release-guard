@@ -165,7 +165,7 @@ C4 k6 (`--load-test`). Manual: C2 (load test, active).
 
 ## RG-16 infrastructure
 
-Tools: C1 hadolint, C2 actionlint, C3 zizmor, C4 trivy, C7 kube-linter, C8 scorecard (only with `--github-repo`). Native: C5. Agent: C6.
+Tools: C1 hadolint, C2 actionlint, C3 zizmor, C4 trivy, C7 kube-linter, C8 scorecard (only with `--github-repo`), C9 laravel (only with `--allow-exec`; it also makes RG-16 apply to a Laravel application). Native: C5. Agent: C6.
 
 - **RG-16.C6** deployment, rollback, branch protection: documented deploy
   procedure, rollback path, environment promotion, protected branches and
