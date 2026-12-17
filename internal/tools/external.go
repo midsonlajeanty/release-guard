@@ -26,7 +26,7 @@ func External() []Adapter {
 		squawkAdapter{}, magoAdapter{}, vacuumAdapter{}, kubeLinterAdapter{}, jscpdAdapter{},
 		vultureAdapter{}, phpstanAdapter{}, clippyAdapter{}, cargoDenyAdapter{},
 		yamllintAdapter{}, markdownlintAdapter{}, lycheeAdapter{}, knipAdapter{},
-		mypyAdapter{}, pmdAdapter{}, eslintAdapter{}, spotbugsAdapter{}, oasdiffAdapter{}, importLinterAdapter{}, deptracAdapter{}, valeAdapter{}, cargoMutantsAdapter{}, strykerAdapter{}, psalmAdapter{}, phpcsAdapter{}, cosignAdapter{}, playwrightAdapter{},
+		mypyAdapter{}, pmdAdapter{}, eslintAdapter{}, spotbugsAdapter{}, oasdiffAdapter{}, importLinterAdapter{}, deptracAdapter{}, valeAdapter{}, cargoMutantsAdapter{}, strykerAdapter{}, psalmAdapter{}, phpcsAdapter{}, cosignAdapter{}, playwrightAdapter{}, pitestAdapter{},
 	}
 }
 

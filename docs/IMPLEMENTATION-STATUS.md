@@ -18,7 +18,7 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 | Core engine (plan, worker pool, timeouts, cancellation, partial runs) | done | engine and CLI tests |
 | Project discovery | done | `discovery_test.go`, fixtures' expected discovery |
 | Audit registry (RG-01 to RG-20, 96 controls) | done | `catalog_test.go` |
-| Tool registry and adapters (46 external, 9 native, 1 active probe) | done | `external_test.go` and `unanalyzed_test.go` run the scanners for real; OSV-Scanner, its license mode and govulncheck through the networked benchmark |
+| Tool registry and adapters (47 external, 9 native, 1 active probe) | done | `external_test.go` and `unanalyzed_test.go` run the scanners for real; OSV-Scanner, its license mode and govulncheck through the networked benchmark |
 | Files a scanner could not analyze: reported, control WARNING, gate condition | done | `unanalyzed_test.go` runs nineteen scanners on broken files; engine and policy tests |
 | Verified tool installation | done | `toolman_test.go`; manual install of actionlint, Hadolint, ShellCheck with checksum verification |
 | Policy engine and gate | done | `policy_test.go` |
@@ -36,6 +36,7 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 | Playwright (`--allow-exec`) | done | `unanalyzed_test.go` reads a recorded report: failed, unstable and skipped tests, missing browsers and reference images |
 | k6 (`--target --load-test`) | done | `load_test.go` runs it on a local server: healthy, slow, failing and private pages, and the request limit |
 | Cosign (`--release-files`, `--signer`) | done | `cosign_test.go` runs it without network on the signed checksums of SOPS 3.13.3: right and wrong signer, changed list, changed file, unsigned file |
+| PIT (`--allow-exec --mutation-tests`) | done for Maven | `unanalyzed_test.go` reads a recorded report through a stand-in for Maven |
 | cargo-mutants and Stryker (`--allow-exec --mutation-tests`) | done | `unanalyzed_test.go` runs cargo-mutants on a small crate and Stryker through a recorded report, and checks both refuse to run without their own permission |
 | Test suite execution (`--allow-exec`) | done | `native_test.go` runs a failing Go test suite |
 | PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter, Deptrac, Psalm and PHP_CodeSniffer (`--allow-exec`) | done | `unanalyzed_test.go` runs them on small projects (Deptrac, Psalm and PHP_CodeSniffer through recorded reports) and checks they refuse to run without permission; the benchmark does not grant it |

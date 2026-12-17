@@ -23,7 +23,7 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 - With `--target --load-test`, a small load test of a page (k6).
 - With `--release-files` and `--signer`, the Sigstore signatures of the files to publish (Cosign).
 - With `--allow-exec`, the project's own Psalm and PHP_CodeSniffer settings (PHP).
-- With `--allow-exec --mutation-tests`, mutation tests: cargo-mutants (Rust) and the project's own Stryker (JavaScript, TypeScript).
+- With `--allow-exec --mutation-tests`, mutation tests: cargo-mutants (Rust) and the project's own Stryker (JavaScript, TypeScript) and PIT (Java, Maven).
 - With `--allow-exec`, architecture rules declared by the project: Import Linter (Python) and Deptrac (PHP).
 - Schemathesis: contract fuzzing of read operations on an authorized target, with `--fuzz-api`.
 - Lighthouse with axe-core: accessibility and speed of a rendered page on an authorized target, with `--browser`.

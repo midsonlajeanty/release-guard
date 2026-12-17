@@ -37,6 +37,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | OSV-Scanner | external | tested | Apache-2.0 | passive | sends package names and versions to api.osv.dev when network=metadata; offline mode needs a previously downloaded database | 2.7.1 (`tools install`) | dependency-vulnerabilities, sbom |
 | PHP_CodeSniffer (project version) | external | tested | BSD-3-Clause | executes-project-code | none | - | php-style |
 | PHPStan | external | tested | MIT | executes-project-code | none | - | php-types |
+| PIT (project version) | external | tested | Apache-2.0 | executes-project-code | Maven downloads the dependencies of the project when network=metadata | - | mutation-testing |
 | Playwright (project version) | external | tested | Apache-2.0 | executes-project-code | whatever the tests of the project do | - | browser-tests |
 | PMD | external | tested | BSD-4-Clause AND Apache-2.0 | passive | none | - | java-lint |
 | Psalm (project version) | external | tested | MIT | executes-project-code | none | - | php-types |
@@ -92,6 +93,7 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 - **OSV-Scanner (licenses)**: Flags copyleft and unknown licenses for review. Whether a license fits depends on how the project is distributed: not legal advice.
 - **PHP_CodeSniffer (project version)**: Requires --allow-exec: it runs the PHP_CodeSniffer found in the project's vendor folder, and coding standards are PHP programs. Checks the rules and files of the project's phpcs.xml, one finding per rule; does not check the syntax. Report files that phpcs.xml asks for are written, as in a normal run. The version shown is the version of PHP.
 - **PHPStan**: Requires --allow-exec: it loads the project's vendor/autoload.php, which runs code. Level 1 with Release Guard's own configuration, without magic methods and properties, which frameworks such as Laravel rely on, nor Blade templates; needs the Composer dependencies installed.
+- **PIT (project version)**: Requires --allow-exec and --mutation-tests: it builds a temporary copy of the project with Maven and runs its tests again for each change. Only for projects whose pom.xml configures pitest-maven. Gradle builds are not covered. The version shown is the version of Maven.
 - **Playwright (project version)**: Requires --allow-exec: it runs the browser tests of the project with the Playwright found in its node_modules, and the server its configuration starts. The tests decide which addresses they reach: read them first if they can use a shared environment. Runs with CI=1; missing reference images are not created. The version shown is the version of Node.js.
 - **PMD**: Runs 26 Java rules that point to likely bugs, chosen by Release Guard; style rules and the project's own rulesets are not used. Reads source code only, without the project's libraries. NOPMD comments and @SuppressWarnings are honored.
 - **Psalm (project version)**: Requires --allow-exec: it runs the Psalm found in the project's vendor folder, with the project's autoloader and Psalm plugins. The project's psalm.xml decides what is reported, and issues accepted in its baseline are not. Statistics are never sent to Shepherd. The version shown is the version of PHP.
@@ -135,7 +137,6 @@ Status values: **tested** (adapter implemented and exercised by automated tests 
 | Detekt | Lint (Kotlin) | evaluated | external install | Version 1.23.8 skips files with syntax errors without a warning, and without a build its likely-bug rules gave one finding in 623 files of okio and nowinandroid. |
 | Pylint / Pyright | Lint (Python) | evaluated | external install | Pylint overlaps with Ruff, Pyright with mypy. |
 | Locust / JMeter | Load testing | evaluated | external install | k6 covers the small load test; longer scenarios of the project stay with the project (RG-15.C2). |
-| PIT | Mutation testing (Java) | planned | Maven or Gradle | A build plugin: it needs a full build of the project, so --allow-exec and --mutation-tests. |
 | SonarQube | Quality | evaluated | server | Requires a running server; out of scope for the local-first core. |
 | CodeQL | SAST | not planned | license or account | CodeQL CLI terms restrict use on private code without GitHub Code Security; Semgrep covers the open-source path. |
 | DevSkim | SAST | evaluated | external install | Overlaps with Semgrep rules; low priority. |

@@ -10,6 +10,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -43,6 +44,7 @@ const (
 	GroupImportRules = "import-contracts"
 	GroupLayerRules  = "layer-rules"
 	GroupProseRules  = "prose-rules"
+	GroupPitest      = "pitest-config"
 	GroupStryker     = "stryker-config"
 	GroupPlaywright  = "playwright-config"
 	GroupPsalm       = "psalm-config"
@@ -435,6 +437,10 @@ func (d *discoverer) detectManifest(abs, rel, name string) {
 		eco, pm = "maven", "maven"
 		textMatch = readSmall(abs)
 		deps = regexAll(textMatch, `<artifactId>([^<]+)</artifactId>`)
+		if slices.Contains(deps, "pitest-maven") {
+			d.files[GroupPitest] = append(d.files[GroupPitest], rel)
+			d.traits[GroupPitest] = true
+		}
 	case "build.gradle", "build.gradle.kts":
 		eco, pm = "maven", "gradle"
 		textMatch = readSmall(abs)

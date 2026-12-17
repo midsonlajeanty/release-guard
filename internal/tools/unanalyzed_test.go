@@ -291,8 +291,8 @@ func TestToolsThatRunProjectCodeNeedPermission(t *testing.T) {
 			t.Errorf("%s: status %s err %v", ad.Definition().ID, out.Status, err)
 		}
 	}
-	if refused != 12 {
-		t.Errorf("%d tools marked as running project code, want 12", refused)
+	if refused != 13 {
+		t.Errorf("%d tools marked as running project code, want 13", refused)
 	}
 	if _, err := os.Stat(marker); err == nil {
 		t.Fatal("project code ran without permission")
@@ -915,8 +915,46 @@ process.exit(1);
 	}
 }
 
+// The script stands for Maven. It writes the report that PIT 1.31.0 wrote for the same class.
+func TestPitestReadsTheReportOfEachModule(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("the stand-in is a shell script")
+	}
+	const replay = `#!/bin/sh
+[ "$1" = --version ] && { echo "Apache Maven 3.9.16"; exit 0; }
+[ -e core/target ] && exit 9
+mkdir -p core/target/pit-reports
+cat > core/target/pit-reports/mutations.xml <<X
+<?xml version="1.0" encoding="UTF-8"?>
+<mutations partial="true">
+<mutation detected='false' status='SURVIVED'><sourceFile>Price.java</sourceFile><mutatedClass>demo.Price</mutatedClass><lineNumber>4</lineNumber><description>changed conditional boundary</description></mutation>
+<mutation detected='true' status='KILLED'><sourceFile>Price.java</sourceFile><mutatedClass>demo.Price</mutatedClass><lineNumber>5</lineNumber><description>Replaced integer multiplication with division</description></mutation>
+<mutation detected='false' status='RUN_ERROR'><sourceFile>Price.java</sourceFile><mutatedClass>demo.Price</mutatedClass><lineNumber>5</lineNumber><description>not tested</description></mutation>
+</mutations>
+X
+echo "[ERROR] Failed to execute goal on project web: 1 tests did not pass"
+exit 1
+`
+	bin := t.TempDir()
+	if err := os.WriteFile(filepath.Join(bin, "mvn"), []byte(replay), 0o700); err != nil { //nolint:gosec // a stand-in the test runs
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	root := writeProject(t, map[string]string{
+		"pom.xml": "<project><artifactId>pitest-maven</artifactId></project>", "core/pom.xml": "<project><artifactId>pitest-maven</artifactId></project>",
+		"core/src/main/java/demo/Price.java": "package demo;\nclass Price {}\n", "core/target/old.txt": "old",
+	})
+	out := runTool(t, "pitest", root, model.NetworkOff)
+	if out.Status != model.ExecOK || len(out.Findings) != 1 || !found(out.Findings, expectation{"pitest.unnoticed-change", "core/src/main/java/demo/Price.java", 4}) {
+		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
+	}
+	if !strings.Contains(out.Reason, "2 changes tested, 1 noticed") || len(out.Unanalyzed) != 1 || !strings.Contains(out.Unanalyzed[0].Reason, "project web") {
+		t.Errorf("%s %+v", out.Reason, out.Unanalyzed)
+	}
+}
+
 func TestMutationTestsNeedTheirOwnPermission(t *testing.T) {
-	for _, id := range []string{"cargo-mutants", "stryker"} {
+	for _, id := range []string{"cargo-mutants", "stryker", "pitest"} {
 		adapter, _ := tools.NewRegistry(tools.External()...).Get(id)
 		out, err := adapter.Run(context.Background(), tools.RunContext{Root: t.TempDir(), TempDir: t.TempDir(), Permissions: model.Permissions{ExecProject: true}})
 		if err != nil || out.Status != model.ExecSkipped || !strings.Contains(out.Reason, "--mutation-tests") {
