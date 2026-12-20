@@ -121,9 +121,10 @@ mandatory evidence block), `high-assurance`. A profile set in
 `release-guard.yaml` applies when `--profile` is omitted. Inspect one with
 `release-guard policy show <profile>`.
 
-A gate on a narrow selection only covers the selected audits. Never present
-it as a release decision: a release decision needs a full run (no audit
-arguments, or `--all`).
+A gate on a narrow selection only covers the selected audits: mandatory
+audits left out make it INCONCLUSIVE (BLOCKED under the production profiles).
+Never present it as a release decision: a release decision needs a full run
+(no audit arguments, or `--all`).
 
 ## Reading the run
 

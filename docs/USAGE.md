@@ -43,7 +43,7 @@ Global flags: `-C dir`, `--config file`, `--offline`, `--ci`, `--no-color`, `-q`
 ## Decisions, states and scores
 
 - Control states: `PASS`, `FAIL`, `WARNING`, `SKIPPED`, `NOT_APPLICABLE`, `NOT_EXECUTED`, `ERROR`, `INCONCLUSIVE`.
-- Decisions: `READY`, `READY_WITH_CONDITIONS`, `BLOCKED`, `INCONCLUSIVE`. A high score never compensates a blocking finding, and a mandatory control that did not run makes the decision inconclusive (or blocked under the production profiles).
+- Decisions: `READY`, `READY_WITH_CONDITIONS`, `BLOCKED`, `INCONCLUSIVE`. A high score never compensates a blocking finding, and a mandatory control that did not run makes the decision inconclusive (or blocked under the production profiles). This includes mandatory audits left out of an explicit selection such as `release-guard audit security`.
 - Profiles: `quick`, `standard`, `comprehensive`, `production`, `high-assurance`, `custom` (standard plus repository adjustments, which are reported as relaxations).
 - The global score weights six domains: architecture and code quality 20, security 25, functional quality 20, UI, UX and accessibility 15, production and reliability 15, compliance and documentation 5. Domains with no applicable audit are dropped and the remaining weights renormalized. Coverage and confidence are reported separately so that a clean score on few executed controls is visible as such.
 
