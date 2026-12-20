@@ -104,23 +104,37 @@ func relatedControls(cwes []string) []string {
 	return out
 }
 
-func lineOf(root, rel, needle string) int {
-	f, err := os.Open(filepath.Join(root, filepath.FromSlash(rel)))
+// fileLines reads each file once, as a parser can look up hundreds of packages in one lockfile.
+type fileLines map[string][]string
+
+func (c fileLines) lineOf(root, rel, needle string) int {
+	lines, ok := c[rel]
+	if !ok {
+		lines = lowerLines(filepath.Join(root, filepath.FromSlash(rel)))
+		c[rel] = lines
+	}
+	lower := strings.ToLower(needle)
+	for i, l := range lines {
+		if strings.Contains(l, lower) {
+			return i + 1
+		}
+	}
+	return 0
+}
+
+func lowerLines(path string) []string {
+	f, err := os.Open(path) //nolint:gosec // a manifest of the audited project
 	if err != nil {
-		return 0
+		return nil
 	}
 	defer f.Close()
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 64*1024), 1<<20)
-	n := 0
-	lower := strings.ToLower(needle)
+	var lines []string
 	for sc.Scan() {
-		n++
-		if strings.Contains(strings.ToLower(sc.Text()), lower) {
-			return n
-		}
+		lines = append(lines, strings.ToLower(sc.Text()))
 	}
-	return 0
+	return lines
 }
 
 func groupFiles(p model.ProjectProfile, group string) []string {
@@ -418,6 +432,7 @@ func (osvAdapter) Applicable(p model.ProjectProfile) (bool, string) {
 }
 
 func (osvAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
+	manifestLines := fileLines{}
 	args := []string{"scan", "source", "-r", "--format", "json"}
 	if rc.Offline() {
 		args = append(args, "--offline", "--offline-vulnerabilities")
@@ -486,7 +501,7 @@ func (osvAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 			continue
 		}
 		for _, pkg := range res.Packages {
-			line := lineOf(rc.Root, rel, pkg.Package.Name)
+			line := manifestLines.lineOf(rc.Root, rel, pkg.Package.Name)
 			for _, g := range pkg.Groups {
 				if len(g.IDs) == 0 {
 					continue

@@ -50,6 +50,7 @@ func (resolveAdapter) Applicable(p model.ProjectProfile) (bool, string) {
 }
 
 func (resolveAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
+	manifestLines := fileLines{}
 	if rc.Offline() {
 		return Output{Status: model.ExecSkipped, Reason: "resolving versions needs the package registries: run without --offline"}, nil
 	}
@@ -116,7 +117,7 @@ func (resolveAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 		}
 		name, _, _ := strings.Cut(f.Title, " ")
 		f.RuleID = strings.Replace(f.RuleID, "osv.", "resolved-deps.", 1)
-		f.Path, f.Line, f.ControlID, f.Confidence = manifest, lineOf(rc.Root, manifest, name), "RG-04.C13", model.ConfidenceMedium
+		f.Path, f.Line, f.ControlID, f.Confidence = manifest, manifestLines.lineOf(rc.Root, manifest, name), "RG-04.C13", model.ConfidenceMedium
 		f.Description = strings.TrimSpace(f.Description + " Resolved today because no lockfile is committed: the deployed version may differ.")
 		f.Fingerprint = strings.Replace(f.Fingerprint, "osv:", "resolved:", 1)
 	}
