@@ -1,7 +1,7 @@
 package version
 
 var (
-	Version = "0.4.1" // x-release-please-version
+	Version = "0.4.2" // x-release-please-version
 	Commit  = ""
 	Date    = ""
 )
