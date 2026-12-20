@@ -56,9 +56,9 @@ func (s Store) CreateRun(id string) (string, error) {
 	if err := os.MkdirAll(filepath.Join(dir, "evidence"), 0o700); err != nil {
 		return "", fmt.Errorf("create run directory: %w", err)
 	}
-	ignore := s.dir(".gitignore")
-	if _, err := os.Stat(ignore); errors.Is(err, fs.ErrNotExist) {
-		_ = os.WriteFile(ignore, []byte("*\n!.gitignore\n!reviews.json\n"), 0o600)
+	if f, err := os.OpenFile(s.dir(".gitignore"), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600); err == nil {
+		_, _ = f.WriteString("*\n!.gitignore\n!reviews.json\n")
+		_ = f.Close()
 	}
 	return dir, nil
 }

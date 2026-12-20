@@ -162,3 +162,20 @@ func TestShippedReviewsCountOnlyWhenSealedHereOrCommitted(t *testing.T) {
 		t.Fatalf("committed reviews were dropped: ignored %d, kept %d", ignored, len(rs.Items))
 	}
 }
+
+func TestStateIgnoreFileNeverFollowsALink(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("symbolic links need privileges")
+	}
+	root, outside := t.TempDir(), filepath.Join(t.TempDir(), "global-ignore")
+	put(t, root, filepath.Join(StateDir, "keep"), "", 0o600)
+	if err := os.Symlink(outside, filepath.Join(root, StateDir, ".gitignore")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := (Store{Root: root}).CreateRun("20260101T000000Z-abcdef"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Stat(outside); err == nil {
+		t.Fatal("the run wrote through a link out of the project")
+	}
+}
