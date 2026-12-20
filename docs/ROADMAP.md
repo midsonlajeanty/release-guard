@@ -43,7 +43,7 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 - Vale: the writing rules the project declares in `.vale.ini`.
 - Native checks: compiled files committed to git, and a missing Dependabot or Renovate configuration.
 
-## 0.5: private projects and a stricter gate (next)
+## 0.5: private projects and a stricter gate (released)
 
 - `--private`: open-source checks (branch protection and code review on GitHub, project license, SECURITY.md) are not applicable.
 - Mandatory audits in error or skipped count as missing evidence; tools disabled in a mandatory audit and replaced Semgrep defaults are reported as relaxations; heuristic signals never block on their own.

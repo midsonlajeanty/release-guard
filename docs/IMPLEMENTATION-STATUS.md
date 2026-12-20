@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot of 2026-12-20, after version 0.4.2. Each line states what exists and how it is verified. A directory or instruction file existing is not counted as a finished phase.
+Snapshot of 2026-12-20, after version 0.5.0. Each line states what exists and how it is verified. A directory or instruction file existing is not counted as a finished phase.
 
 Legend: **done** (implemented and covered by automated tests), **partial** (implemented with known gaps), **planned** (not implemented).
 
@@ -55,6 +55,8 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 | Test suite execution (`--allow-exec`) | done | `native_test.go` runs a failing Go test suite |
 | PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter, Deptrac, Psalm and PHP_CodeSniffer (`--allow-exec`) | done | `unanalyzed_test.go` runs them on small projects (Deptrac, Psalm and PHP_CodeSniffer through recorded reports) and checks they refuse to run without permission; the benchmark does not grant it |
 | Offline vulnerability database (`tools update-db`) | done | benchmark offline run uses the cache for Go |
+| Private projects (`--private`) | done | engine plan test (open-source controls not applicable), native repository test, Scorecard stand-in asked for Signed-Releases only, `verify` refusing a different setting |
+| Reviews sealed with the machine key | done | `revision_test.go`: an untracked shipped review is ignored, one recorded here or committed counts |
 
 ## Agent integrations
 
@@ -73,7 +75,7 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 |---|---|
 | `ci.yml` (lint, cross-platform build and short tests, integration with real scanners, benchmark, self-audit) | run on GitHub, green on pull request #7 |
 | `security.yml` (Semgrep CE, Gitleaks, OSV-Scanner, zizmor) | run on GitHub, green on pull request #7 |
-| `release-please.yml` runs CI and the security scans, then the reusable `release.yml` (GoReleaser, checksums signed with keyless Cosign, SBOM) | run for v0.4.2; archives, checksums, Cosign signature and `go install` verified on Linux amd64 |
+| `release-please.yml` runs CI and the security scans, then the reusable `release.yml` (GoReleaser, checksums signed with keyless Cosign, SBOM) | run for v0.5.0; archives, checksums, Cosign signature and `go install` verified on Linux amd64 |
 | Dependabot, lefthook hooks | written |
 | Composite GitHub Action, GitLab and Jenkins templates | written; the action is not yet exercised in a workflow |
 
