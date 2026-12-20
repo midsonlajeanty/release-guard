@@ -17,10 +17,9 @@ import (
 	"github.com/midsonlajeanty/release-guard/internal/model"
 )
 
-const (
-	maxFiles      = 250000
-	headProbeSize = 4096
-)
+const headProbeSize = 4096
+
+var maxFiles = 250000
 
 const (
 	GroupShell      = "shell"
@@ -98,6 +97,7 @@ type discoverer struct {
 	sets       map[string]map[string]bool
 	components []model.Component
 	count      int
+	truncated  bool
 }
 
 func (d *discoverer) add(set, value string) {
@@ -138,6 +138,7 @@ func (d *discoverer) walk() error {
 		}
 		d.count++
 		if d.count > maxFiles {
+			d.truncated = true
 			return filepath.SkipAll
 		}
 		d.classifyFile(p, rel, entry.Name())
@@ -689,6 +690,7 @@ func (d *discoverer) profile() model.ProjectProfile {
 	p := model.ProjectProfile{
 		Name:           filepath.Base(d.root),
 		Root:           d.root,
+		Truncated:      d.truncated,
 		Components:     d.components,
 		Infrastructure: d.list("infra"),
 		CI:             d.list("ci"),

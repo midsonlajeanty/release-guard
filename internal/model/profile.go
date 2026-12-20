@@ -33,6 +33,7 @@ type ProjectProfile struct {
 	Docs           []string            `json:"docs,omitempty"`
 	Sensitive      []string            `json:"sensitive_features,omitempty"`
 	Traits         []string            `json:"traits"`
+	Truncated      bool                `json:"truncated,omitempty"`
 	Files          map[string][]string `json:"-"`
 }
 

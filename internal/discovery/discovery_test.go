@@ -114,3 +114,18 @@ func TestOneLineOpenAPIDocumentIsFound(t *testing.T) {
 		t.Errorf("OpenAPI documents: %q", got)
 	}
 }
+
+func TestFileLimitIsReported(t *testing.T) {
+	root := t.TempDir()
+	for _, n := range []string{"a.py", "b.py", "c.py"} {
+		if err := os.WriteFile(filepath.Join(root, n), []byte("x = 1\n"), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	defer func(n int) { maxFiles = n }(maxFiles)
+	maxFiles = 2
+	p, err := Discover(root, Options{})
+	if err != nil || !p.Truncated {
+		t.Fatalf("a truncated inventory must be reported: %v %v", p.Truncated, err)
+	}
+}

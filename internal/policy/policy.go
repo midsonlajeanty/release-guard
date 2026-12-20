@@ -288,6 +288,9 @@ func Evaluate(run *model.AuditRun, eff Effective, now time.Time) model.GateResul
 	for _, r := range eff.Relaxations {
 		add("policy_relaxation", model.DecisionReadyConditions, "repository configuration relaxed the profile: "+r, nil)
 	}
+	if run.Project.Truncated {
+		add("partial_inventory", model.DecisionInconclusive, "discovery stopped after its file limit; some files of the project were never seen", nil)
+	}
 	if run.Partial {
 		add("partial_run", model.DecisionInconclusive, "the run was interrupted; results are partial", nil)
 	}

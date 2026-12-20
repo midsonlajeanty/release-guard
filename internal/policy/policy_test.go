@@ -228,3 +228,11 @@ func TestReevaluationCountsAuditsThatNeverRan(t *testing.T) {
 		}
 	}
 }
+
+func TestTruncatedInventoryIsInconclusive(t *testing.T) {
+	run := baseRun()
+	run.Project.Truncated = true
+	if g := eval(t, run, "standard", nil); g.Decision != model.DecisionInconclusive {
+		t.Fatalf("got %s", g.Decision)
+	}
+}
