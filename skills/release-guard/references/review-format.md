@@ -1,14 +1,14 @@
 # Review format
 
-`release-guard record <file|->` (or MCP `record_review`) appends a review to
-`.release-guard/reviews.json`. The next audit of the same revision applies it.
+`release-guard record <file|->` (or MCP `record_review`, agent reviews only)
+appends a review to `.release-guard/reviews.json`. The next audit of the same revision applies it.
 
 ## Document
 
 | Field | Required | Notes |
 |---|---|---|
 | `reviewer` | yes | `agent:<role>` for agents, for example `agent:api-security-auditor`. `human:<name>` marks a human review (kind manual); agents never use it. |
-| `kind` | no | Set automatically: `manual` for `human:` reviewers, `agent` otherwise. |
+| `kind` | no | Leave it out. The CLI sets `manual` for `human:` reviewers and `agent` otherwise, and refuses a value that does not match the reviewer. |
 | `controls` | no | Attestations of agent or manual controls. |
 | `findings` | no | Issues found during the review. |
 

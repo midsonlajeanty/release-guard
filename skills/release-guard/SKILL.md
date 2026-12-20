@@ -209,7 +209,8 @@ Manual controls (screenshots, real users, load tests, screen readers) stay
 NOT_EXECUTED unless the user supplied the artifact; then cite it.
 
 Over MCP (`release-guard mcp`), use `record_review` with the same object as
-`review`, then `run_audit`. MCP `run_audit` is passive only: it never runs
+`review` (agent reviewers only; human reviews go through `release-guard
+record`), then `run_audit`. MCP `run_audit` is passive only: it never runs
 project code or active tests.
 
 ## Final answer template

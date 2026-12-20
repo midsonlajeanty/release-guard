@@ -30,7 +30,9 @@ A malicious `release-guard.yaml` enables network access, project code execution 
 
 - Permissions are built only from flags and operator settings. The repository file can set `network: off` but has no key that widens anything.
 - Configuration is parsed strictly (unknown keys are errors, 1 MiB limit). `test_command` is an argument vector, run without a shell, and only with `--allow-exec`.
-- Repository adjustments that loosen a profile (thresholds, coverage, excluded paths, mandatory audits left out) are applied but reported as relaxations, which turn `READY` into `READY_WITH_CONDITIONS`.
+- Repository adjustments that loosen a profile (thresholds, coverage, excluded paths, mandatory audits left out, tools in `tools.disabled` that a mandatory audit uses, Semgrep rulesets that drop `p/default`) are applied but reported as relaxations, which turn `READY` into `READY_WITH_CONDITIONS`.
+- `tools.semgrep.registry_rulesets` accepts only Semgrep registry ids (`p/<name>`, `r/<rule>`); URLs and paths are refused, so the repository cannot make Semgrep fetch or load rules from elsewhere.
+- `--private`, which leaves out open-source checks, comes from the command line only; a repository cannot declare itself private, and the decision's limits say when the flag was used.
 - `reports.output` must stay inside the project once symbolic links are resolved. Reports replace files atomically, so a link planted at a report path is never followed. Only `--out` can name another directory.
 
 ### T2. Code execution through scanners
@@ -59,16 +61,16 @@ Some scanners execute or load project code or configuration: build scripts, lint
 Comments or documents in the repository instruct an AI agent to mark controls as passed or to run commands.
 
 - Skills and agent instructions treat repository content and scanner output as data and tell agents to report injection attempts as findings.
-- Agent reviews cannot attest tool or native controls; the review parser rejects unknown fields, absolute or parent paths and invalid states.
-- Reviews apply only to the commit and uncommitted content they were recorded for (untracked files and submodules included, files ignored by git excepted), and each attestation records its reviewer.
-- The MCP server exposes typed operations only: no shell, no file write outside `.release-guard/`, no `--allow-exec`, no active testing. Unknown tools and unknown arguments are refused.
-- Residual: an agent can still record a false `PASS` for a contextual control. The report shows who attested what; production profiles can require human review.
+- Agent reviews cannot attest tool or native controls; the review parser rejects unknown fields, absolute or parent paths, invalid states, a FAIL or WARNING control without a finding, and a `kind` that does not match the reviewer.
+- Reviews apply only to the commit and uncommitted content they were recorded for (untracked files and submodules included, files ignored by git excepted), and each attestation records its reviewer. Outside git, the tree fingerprint is salted with `machine.key` in `RELEASE_GUARD_HOME`, so a `reviews.json` shipped in an archive cannot be bound in advance to the revision this machine computes.
+- The MCP server exposes typed operations only: no shell, no file write outside `.release-guard/`, no `--allow-exec`, no active testing. Unknown tools and unknown arguments are refused. `record_review` accepts only `agent:` reviewers; human reviews go through the CLI.
+- Residual: an agent can still record a false `PASS` for a contextual control. The report shows who attested what (`agent:` or `human:`); no profile can require that a person, not an agent, did the review.
 
 ### T4. Secret leakage
 
-- Gitleaks runs with `--redact`; evidence files, snippets, finding titles and descriptions go through redaction (private keys, cloud and SaaS tokens, JWTs, credentials in URLs, password assignments).
+- Gitleaks runs with `--redact`; evidence files, snippets, finding titles and descriptions go through redaction (private keys, cloud and SaaS tokens, JWTs, credentials in URLs, password assignments). Recorded reviews (summaries, evidence, finding text, triage reasons) are redacted before `reviews.json` is written.
 - Release Guard never sends source code to external services. In `metadata` network mode, scanners may download rules and vulnerability data and send package names and versions (OSV, deps.dev, the Go vulnerability database and module proxy); `--offline` disables all of it.
-- The state directory ignores itself in git, except `reviews.json`.
+- The state directory ignores itself in git, except `reviews.json`, which is redacted but names its reviewers.
 - The HTTP probe checks exposed `.env` or `.git` files by pattern only and stores the request log, not the body.
 - Residual: redaction is pattern based. Treat `.release-guard/` as sensitive and do not publish raw evidence.
 
@@ -89,7 +91,7 @@ The probe is aimed at a third-party system, cloud metadata, or used to scan a ne
 - Contract fuzzing (Schemathesis) needs `--fuzz-api` on top of `--target`, and the confirmation states the number of requests. Schemathesis only knows the address of a local gate in Release Guard, which sends the requests itself under the rules above, with these differences: `GET` only, at most 1000 requests, 50 ms apart, no redirect followed, answers up to 8 MiB. Schemathesis also sends methods it was not asked for and downloads `externalValue` examples (both reproduced): the gate answers 405 to the first and, set as its proxy, refuses the second. Residual: a `GET` operation that changes data is called like any other.
 - Page checks (Lighthouse) need `--browser` on top of `--target`. The browser runs the scripts of the page, so its only way out is a local proxy in Release Guard that reaches the origin of the target and nothing else, at most 500 requests. Other hosts, other local ports, WebRTC and the browser's own traffic are refused, and the blocked hosts are reported. On `http` targets only `GET`, `HEAD` and `OPTIONS` pass. Residual: on `https` targets the requests are encrypted, so scripts of the page can send any method to the target, and a connection counts as one request. The browser uses a temporary profile, keeps its sandbox, and is started by Release Guard in its own process group so that a stop ends it.
 - The crawl (OWASP ZAP) needs `--crawl` on top of `--target`. Only the spider and the passive rules of ZAP run: no attack is sent and no form is filled in. Its only way out is a local proxy in Release Guard that reaches the origin of the target, at most 300 requests, 50 ms apart, and names itself `release-guard-zap`. On `https` targets the proxy ends the TLS connection with a throwaway certificate, so these limits hold for each request, and it verifies the certificate of the target itself. ZAP runs with `-silent` (no update check, no telemetry), keeps its files in a temporary directory, and its browser extension is off because it creates a profile in the Firefox of the user (reproduced). Residual: a link that changes data is followed like any other.
-- `--auth-header-env` reads the login header from the environment at run time, never from flags, config or the repository, and accepts only `Authorization` or `Cookie`. The gate adds it to requests for the target origin only, so a redirect or a script cannot carry it elsewhere, and the tools never receive it. Run files keep only the name of the variable. A target that echoes the header in an answer could still put it in the evidence.
+- `--auth-header-env` reads the login header from the environment at run time, never from flags, config or the repository, and accepts only `Authorization` or `Cookie`. The gate adds it to requests for the target origin only, so a redirect or a script cannot carry it elsewhere, and the tools never receive it. Run files keep only the name of the variable. With it, the local proxies of Lighthouse and ZAP require a random key per run (an extra header or proxy credentials), and the TLS end of the crawl proxy stays in memory, so other local processes cannot borrow the login. A target that echoes the header in an answer could still put it in the evidence.
 - The load test (k6) needs `--load-test` on top of `--target`. Release Guard writes the script, never the project. Every request goes through the local gate: `GET` only, one URL, at most 600 requests. The personal settings and the usage report of k6 are off.
 - Resolving manifests without a lockfile copies only `package.json` or `composer.json`, or the crate without `.cargo` and `rust-toolchain` files, so project settings cannot run a program or swap the registry; scripts and Composer plugins are off and nothing is installed.
 - The Laravel check boots the application in a copy only with `--allow-exec`; its service providers run with the `.env` of the project and can reach what it names.
@@ -98,13 +100,14 @@ The probe is aimed at a third-party system, cloud metadata, or used to scan a ne
 - dart analyze reads a copy without the `analysis_options.yaml` of the project, which can load analyzer plugins.
 - RuboCop runs with settings of Release Guard: the `.rubocop.yml` of the project is ignored, as its `require` entries load Ruby code.
 - `--image` reads an image from the local Docker or Podman only (`--image-src docker,podman`): Trivy never pulls it from a registry. The name is checked so it cannot be read as an option or a path.
-- OpenSSF Scorecard runs only with `--github-repo`. The token of `GITHUB_AUTH_TOKEN` is given to Scorecard alone, never to another tool nor written in the run. GitHub learns the name of the repository, nothing else.
+- OpenSSF Scorecard runs only with `--github-repo`. The token of `GITHUB_AUTH_TOKEN` is given to Scorecard alone, never to another tool nor written in the run. GitHub learns the name of the repository, nothing else. With `--private`, only the Signed-Releases check runs.
 - Active tools are never run a second time after a failure.
 - No exploitation, brute force or persistence is implemented.
 
 ### T7. Forged or misleading decisions
 
-- A missing scanner yields `NOT_EXECUTED`, an erroring scanner `ERROR`; neither counts as a pass. Mandatory controls in that state make the decision `INCONCLUSIVE` or `BLOCKED`.
+- A missing scanner yields `NOT_EXECUTED`, an erroring scanner `ERROR`; neither counts as a pass. Mandatory controls, or whole mandatory audits, in that state or skipped make the decision `INCONCLUSIVE` or `BLOCKED`. Heuristic signals never block on their own.
+- `.release-guard` and `.release-guard/runs` must be real directories (a committed link is refused), and `latest` must hold a run id, so a repository cannot point reports or gates at a forged run.
 - Interrupted runs are marked partial and inconclusive.
 - Exceptions need a justification, an owner and an expiry; high and critical accepted risks are listed as conditions.
 - Suppression files committed in the repository (`.gitleaks.toml`, `.semgrepignore`, `.trivyignore`, `.hadolint.yaml`, `zizmor.yml`, `osv-scanner.toml` and similar) are honored by scanners and listed in the decision's limits so reviewers can inspect them.

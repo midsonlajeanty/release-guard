@@ -32,8 +32,9 @@ Commands: `/audit`, `/security`, `/verify`, `/release`.
 5. Read-only by default. Fixes follow `release-guard fix-plan`, owner
    approval, apply, `release-guard verify`.
 6. Active testing only with a URL the user owns or is authorized to test:
-   `release-guard audit pentest --target URL`. Never pass `--yes` or
-   `--allow-exec` without the user's explicit consent.
+   `release-guard audit pentest --target URL`. Never pass `--yes`,
+   `--allow-exec`, `--mutation-tests` or `--auth-header-env` without the
+   user's explicit consent.
 7. Never send code or secrets to external services. Never install tools with
    sudo: suggest `release-guard tools install <tool>` or the package manager.
 8. Never add risk exceptions or relax thresholds in `release-guard.yaml`: that

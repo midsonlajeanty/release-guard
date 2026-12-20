@@ -44,8 +44,8 @@ Review them with the specialized skills (`release-guard-security`,
 `release-guard-architecture`, `release-guard-performance`) and
 `references/audit-catalog-guide.md` of the `release-guard` skill. Record each
 review, then re-run the same full audit so attestations count. Reviews apply
-only to the commit they were recorded on: if the code is committed again,
-review again.
+only to the exact revision they were recorded on (commit plus uncommitted
+changes): any later edit or commit means review again.
 
 Do not record PASS to unblock a release. A control you could not fully
 examine is INCONCLUSIVE.

@@ -47,9 +47,9 @@ Fields: `verified`, `still_open`, `unverified`, `new`, `new_blocking`,
 | `unverified` | Tool did not run, or the finding came from a review | Install the tool, or re-review |
 | `new` | Absent from the baseline | Possibly introduced by the fix |
 
-`same_revision: true` means nothing was committed between runs. Tool findings
-still verify against the working tree, but review findings and attestations
-from the old commit keep applying: commit, then re-review.
+`same_revision: true` means the commit did not change. Reviews apply only when
+the content is identical too, so after an uncommitted fix they no longer
+apply: review again.
 
 ## 4. Review findings
 
