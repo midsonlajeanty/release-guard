@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/discovery"
-	"github.com/midsonlajeanty/release-guard/internal/execx"
-	"github.com/midsonlajeanty/release-guard/internal/model"
-	"github.com/midsonlajeanty/release-guard/internal/tools"
+	"github.com/midsonlajeanty/releaseguard/internal/discovery"
+	"github.com/midsonlajeanty/releaseguard/internal/execx"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/tools"
 )
 
 func project(t *testing.T, files map[string]string) (string, model.ProjectProfile) {

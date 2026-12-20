@@ -4,7 +4,7 @@ What each agent control asks and what evidence counts. Tool and native
 controls are listed only so you know what is already covered: never attest
 them. Manual controls need a human or an artifact the user supplied; leave
 them NOT_EXECUTED otherwise. The authoritative list is
-`release-guard catalog --format md`.
+`releaseguard catalog --format md`.
 
 Evidence always means `path:line` references you actually read, plus the
 scope you examined.
@@ -53,7 +53,7 @@ Tools: C1 osv-scanner, C4 zizmor, C6 govulncheck, C7 cargo-deny (only with `--al
   distributed code, packages from forks or git URLs, unmaintained packages.
   Evidence: manifest lines. Do not query external services with project data.
 - **RG-04.C3** (manual) SBOM generated: may be attested only after
-  `release-guard sbom --output <file>` succeeded; cite the file.
+  `releaseguard sbom --output <file>` succeeded; cite the file.
 
 ## RG-05 security
 
@@ -91,7 +91,7 @@ Native: C1. Tools: C2 semgrep, C5 vacuum, C6 oasdiff, C4 schemathesis (active, o
   of mutations. Evidence: endpoint table with handler lines.
 - **RG-07.C4** contract fuzzing: only when the user asks for it by name and
   gives the URL of a test environment.
-  `release-guard audit api --target URL --fuzz-api` sends up to 1000 `GET`
+  `releaseguard audit api --target URL --fuzz-api` sends up to 1000 `GET`
   requests. Write operations are not covered; operations behind a login only
   with `--auth-header-env` (see SKILL.md).
 
@@ -99,7 +99,7 @@ Native: C1. Tools: C2 semgrep, C5 vacuum, C6 oasdiff, C4 schemathesis (active, o
 
 Native: C1 (active, only with `--target`). Tool: C2 zap (active, only with
 `--target` and `--crawl`). No agent controls.
-Only run through `release-guard audit pentest --target URL` on a target the
+Only run through `releaseguard audit pentest --target URL` on a target the
 user provided and is authorized to test.
 
 ## RG-09 functional

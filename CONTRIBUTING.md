@@ -1,12 +1,12 @@
 # Contributing
 
-Thank you for helping. Bug reports, documentation, tests and features are all welcome. Release Guard is a security tool: correct and honest results matter more than features.
+Thank you for helping. Bug reports, documentation, tests and features are all welcome. ReleaseGuard is a security tool: correct and honest results matter more than features.
 
 This project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Reporting bugs
 
-Open an [issue](https://github.com/midsonlajeanty/release-guard/issues/new/choose) with the exact command, its output and `release-guard version`. For a wrong finding, add the rule id and a minimal file that reproduces it.
+Open an [issue](https://github.com/midsonlajeanty/releaseguard/issues/new/choose) with the exact command, its output and `releaseguard version`. For a wrong finding, add the rule id and a minimal file that reproduces it.
 
 For vulnerabilities, follow [SECURITY.md](SECURITY.md) and never open a public issue.
 
@@ -15,8 +15,8 @@ For vulnerabilities, follow [SECURITY.md](SECURITY.md) and never open a public i
 Requires [mise](https://mise.jdx.dev), which installs the pinned Go and scanners.
 
 ```sh
-git clone https://github.com/midsonlajeanty/release-guard.git
-cd release-guard
+git clone https://github.com/midsonlajeanty/releaseguard.git
+cd releaseguard
 mise install                 # pinned Go and scanners from mise.toml
 lefthook install             # pre-commit, commit-msg and pre-push hooks
 go build ./...
@@ -34,7 +34,7 @@ golangci-lint run ./...
 - Never weaken a security control, a threshold or a test to make a result pass. Never invent tool output or test results.
 - A new adapter is `implemented` until a test runs the real tool on a fixture; then it may be marked `tested`.
 - Fixtures contain synthetic flaws only. Do not commit real secrets or real-looking cloud credentials; use generic values.
-- Regenerate generated documents when their source changes: `release-guard catalog > docs/AUDIT-CATALOG.md` and `release-guard tools list --format md > docs/TOOL-REGISTRY.md`.
+- Regenerate generated documents when their source changes: `releaseguard catalog > docs/AUDIT-CATALOG.md` and `releaseguard tools list --format md > docs/TOOL-REGISTRY.md`.
 
 ## Pull requests
 

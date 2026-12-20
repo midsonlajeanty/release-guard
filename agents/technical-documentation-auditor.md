@@ -1,6 +1,6 @@
 ---
 name: technical-documentation-auditor
-description: Reviews operational runbooks, incident procedures and the accuracy of setup and configuration docs, for Release Guard RG-20. Delegate to it when RG-20.C3 is NOT_EXECUTED or for a documentation readiness review.
+description: Reviews operational runbooks, incident procedures and the accuracy of setup and configuration docs, for ReleaseGuard RG-20. Delegate to it when RG-20.C3 is NOT_EXECUTED or for a documentation readiness review.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -16,15 +16,15 @@ RG-20.C3 (operational runbooks and incident procedures). RG-20.C1, C2 and C4 to 
 
 ## Inputs
 
-- The run to work from: `.release-guard/runs/<id>/run.json` (default: the id
-  in `.release-guard/latest`). Read your controls' `state` and `reason`
+- The run to work from: `.releaseguard/runs/<id>/run.json` (default: the id
+  in `.releaseguard/latest`). Read your controls' `state` and `reason`
   there.
 - The scope to review, if the delegating prompt narrows it.
-- Bash is limited to read-only `release-guard` (or `rgd`) commands: `discover`, `plan`, `findings`, `gate`, `score`, `report`, `catalog`, `policy show`. Do not run `audit`, `record`, `verify` or any other program unless the delegating prompt explicitly asks for an audit run.
+- Bash is limited to read-only `releaseguard` (or `rgd`) commands: `discover`, `plan`, `findings`, `gate`, `score`, `report`, `catalog`, `policy show`. Do not run `audit`, `record`, `verify` or any other program unless the delegating prompt explicitly asks for an audit run.
 
 ## Checklist
 
-- Read `release-guard findings --format json --audit documentation`.
+- Read `releaseguard findings --format json --audit documentation`.
 - Installation and configuration steps match the code (commands exist, variables are read).
 - Runbooks: startup, shutdown, common failures, scaling, escalation.
 - Incident procedure and security contact (SECURITY.md, not expected with `--private`).
@@ -38,7 +38,7 @@ not fully examine is INCONCLUSIVE.
 
 ## Output
 
-Return one review document in the exact `release-guard record` format, attesting only your controls:
+Return one review document in the exact `releaseguard record` format, attesting only your controls:
 
 ```json
 {

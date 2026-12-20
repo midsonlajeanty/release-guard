@@ -8,8 +8,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/execx"
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/execx"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 type resolver struct {
@@ -33,7 +33,7 @@ func (resolveAdapter) Definition() Definition {
 	return Definition{
 		ID: "resolved-deps", Name: "Dependencies resolved without a lockfile (OSV-Scanner)", Kind: "external", Binary: "osv-scanner", Homepage: "https://google.github.io/osv-scanner/",
 		License: "Apache-2.0", Capabilities: []string{"dependency-vulnerabilities"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install osv-scanner", "npm, Composer or Cargo for the components to resolve"},
+		Install: []string{"releaseguard tools install osv-scanner", "npm, Composer or Cargo for the components to resolve"},
 		Network: "asks the package registries for versions and sends package names and versions to api.osv.dev; skipped offline",
 		Risk:    RiskPassive, Timeout: 10 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"--version"},
 		Notes: "For npm, Composer and Cargo manifests without a lockfile, resolves the versions a fresh install would pick today in a temporary copy, without scripts, plugins or the project's npm and Cargo settings, and checks them with OSV-Scanner. Nothing is installed. The versions found may differ from the ones deployed.",

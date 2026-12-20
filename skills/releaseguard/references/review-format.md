@@ -1,7 +1,7 @@
 # Review format
 
-`release-guard record <file|->` (or MCP `record_review`, agent reviews only)
-appends a review to `.release-guard/reviews.json`. The next audit of the same revision applies it.
+`releaseguard record <file|->` (or MCP `record_review`, agent reviews only)
+appends a review to `.releaseguard/reviews.json`. The next audit of the same revision applies it.
 
 ## Document
 
@@ -73,16 +73,16 @@ They follow the gate rules for their severity.
   attest a tool or native control. Remove it. Tool results come from tools.
 - A state other than the four allowed values is rejected (NOT_EXECUTED,
   SKIPPED and NOT_APPLICABLE are engine states).
-- Recording does not change the run. Re-run `release-guard audit` with the
+- Recording does not change the run. Re-run `releaseguard audit` with the
   same selection.
 - A review cannot dismiss a scanner finding (only heuristic signals can be
   triaged). Fixes are confirmed by
-  `release-guard verify`; risk acceptance is an owner decision in
-  `release-guard.yaml` `exceptions`.
-- Never edit `.release-guard/reviews.json` by hand: every audit checks the
+  `releaseguard verify`; risk acceptance is an owner decision in
+  `releaseguard.yaml` `exceptions`.
+- Never edit `.releaseguard/reviews.json` by hand: every audit checks the
   stored reviews of the audited revision again and stops on an invalid one.
-- Write review files under `.release-guard/` (ignored by git), for example
-  `.release-guard/review-security.json`.
+- Write review files under `.releaseguard/` (ignored by git), for example
+  `.releaseguard/review-security.json`.
 
 ## Triage of heuristic signals
 
@@ -112,6 +112,6 @@ cannot be triaged: the engine ignores such entries.
 
 Specialist subagents are read-only. Each returns one complete review document
 with `reviewer` set to `agent:<its name>`. The orchestrator (or the main
-session) writes each to `.release-guard/review-<name>.json`, records it, fixes
+session) writes each to `.releaseguard/review-<name>.json`, records it, fixes
 any validation error by correcting the document, and re-audits once all
 reviews are recorded.

@@ -15,8 +15,8 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/midsonlajeanty/release-guard/internal/gitx"
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/gitx"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 type oasdiffAdapter struct{}
@@ -25,7 +25,7 @@ func (oasdiffAdapter) Definition() Definition {
 	return Definition{
 		ID: "oasdiff", Name: "oasdiff", Kind: "external", Binary: "oasdiff", Homepage: "https://www.oasdiff.com",
 		License: "Apache-2.0", Capabilities: []string{"api-breaking-changes"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install oasdiff", "brew install oasdiff"}, Network: "none (remote references are not followed)",
+		Install: []string{"releaseguard tools install oasdiff", "brew install oasdiff"}, Network: "none (remote references are not followed)",
 		Risk: RiskPassive, Timeout: 5 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"--version"},
 		Notes: "Compares each OpenAPI 3 document with the same path in the last release: the closest earlier git tag that holds a version number, pre-releases left out. Needs the tags and history of the repository. A document that was added, moved or deleted since that tag is not compared.",
 	}
@@ -40,7 +40,7 @@ const (
 	oasdiffBadSpec = 102
 	maxSpecFiles   = 500
 	maxSpecBytes   = 32 << 20
-	remoteStub     = "release-guard-remote-reference.yaml"
+	remoteStub     = "releaseguard-remote-reference.yaml"
 )
 
 type oasdiffChange struct {

@@ -1,20 +1,20 @@
 ---
-name: release-guard-release
-description: Runs the Release Guard production go/no-go gate on the full project with the production profile, completes the required contextual reviews, and writes release notes that state the decision and its limits. Use when the user asks whether a project can ship, for a production readiness or go/no-go decision, or for a release gate before tagging or deploying.
+name: releaseguard-release
+description: Runs the ReleaseGuard production go/no-go gate on the full project with the production profile, completes the required contextual reviews, and writes release notes that state the decision and its limits. Use when the user asks whether a project can ship, for a production readiness or go/no-go decision, or for a release gate before tagging or deploying.
 ---
 
-# Release Guard production gate
+# ReleaseGuard production gate
 
-Follow the principles of the `release-guard` skill. The decision comes from
+Follow the principles of the `releaseguard` skill. The decision comes from
 the gate. You report it with its limits; you never upgrade it.
 
 ## 1. Full run with the production profile
 
 ```sh
-release-guard doctor
-release-guard plan --profile production
-release-guard audit --all --profile production --no-color
-release-guard gate --format json
+releaseguard doctor
+releaseguard plan --profile production
+releaseguard audit --all --profile production --no-color
+releaseguard gate --format json
 ```
 
 - A release decision needs every applicable audit. A narrow selection that
@@ -23,9 +23,9 @@ release-guard gate --format json
   missing mandatory evidence, requires 75 overall score and 60% coverage,
   and requires agent reviews in mandatory audits (security, dependencies,
   quality, ai-integrity, testing, auth, api, infrastructure, observability,
-  documentation). Check with `release-guard policy show production`.
+  documentation). Check with `releaseguard policy show production`.
 - Missing scanners leave mandatory controls NOT_EXECUTED, which blocks. Offer
-  `release-guard tools install <tool>`; never install with sudo.
+  `releaseguard tools install <tool>`; never install with sudo.
 - `--allow-exec` runs project code (test suite for RG-09.C1, PHPStan, Clippy,
   cargo-deny, Knip, ESLint, Import Linter, Deptrac, Psalm, PHP_CodeSniffer, Playwright, Django checks, the mypy of the project, tsc, .NET builds, Laravel caches): only with the user's explicit consent.
   `--mutation-tests` adds cargo-mutants, Stryker, PIT and mutmut, which take long: same rule.
@@ -37,12 +37,12 @@ release-guard gate --format json
 List agent controls that are NOT_EXECUTED in mandatory audits:
 
 ```sh
-release-guard gate --format json      # reasons with rule mandatory_controls
+releaseguard gate --format json      # reasons with rule mandatory_controls
 ```
 
-Review them with the specialized skills (`release-guard-security`,
-`release-guard-architecture`, `release-guard-performance`) and
-`references/audit-catalog-guide.md` of the `release-guard` skill. Record each
+Review them with the specialized skills (`releaseguard-security`,
+`releaseguard-architecture`, `releaseguard-performance`) and
+`references/audit-catalog-guide.md` of the `releaseguard` skill. Record each
 review, then re-run the same full audit so attestations count. Reviews apply
 only to the exact revision they were recorded on (commit plus uncommitted
 changes): any later edit or commit means review again.
@@ -60,7 +60,7 @@ examine is INCONCLUSIVE.
 | BLOCKED | Do not ship. |
 
 Risk acceptance belongs to the owner, through `exceptions` in
-`release-guard.yaml` with justification and owner. Accepted high or critical
+`releaseguard.yaml` with justification and owner. Accepted high or critical
 risks remain conditions in the gate. Never add exceptions yourself.
 
 ## 4. Release notes
@@ -87,5 +87,5 @@ not a guarantee that the software is free of vulnerabilities or defects."
 
 ## 5. After fixes
 
-Use the `release-guard-verify` skill, then re-run step 1. A decision applies
+Use the `releaseguard-verify` skill, then re-run step 1. A decision applies
 only to the revision it was evaluated on.

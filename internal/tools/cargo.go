@@ -14,10 +14,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
-const noCargoLock = "no Cargo.lock: commit it, Release Guard does not create files in the project"
+const noCargoLock = "no Cargo.lock: commit it, ReleaseGuard does not create files in the project"
 
 // cargoEnv also stops rustup from installing the toolchain a rust-toolchain.toml asks for.
 func cargoEnv(rc RunContext) map[string]string {
@@ -189,7 +189,7 @@ func (cargoDenyAdapter) Definition() Definition {
 	return Definition{
 		ID: "cargo-deny", Name: "cargo-deny", Kind: "external", Binary: "cargo-deny", Homepage: "https://embarkstudios.github.io/cargo-deny/",
 		License: "MIT OR Apache-2.0", Capabilities: []string{"dependency-sources", "dependency-bans"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install cargo-deny", "cargo install --locked cargo-deny"}, Network: "downloads the crates of Cargo.lock when network=metadata",
+		Install: []string{"releaseguard tools install cargo-deny", "cargo install --locked cargo-deny"}, Network: "downloads the crates of Cargo.lock when network=metadata",
 		Risk: RiskExecProject, Timeout: 10 * time.Minute, Status: StatusTested, OutputFormat: "json-lines", OnError: "control marked ERROR", VersionArgs: []string{"--version"},
 		Notes: "Requires --allow-exec: it calls cargo, and a .cargo/config.toml can name a program for cargo to run. Checks sources, wildcard versions and duplicates; vulnerabilities and licenses stay with OSV-Scanner.",
 	}

@@ -1,6 +1,6 @@
 ---
 name: authentication-authorization-auditor
-description: Builds and verifies the permission matrix and reviews sessions, tokens, password reset and tenant isolation, for Release Guard RG-06. Delegate to it when RG-06 agent controls are NOT_EXECUTED or for an auth review.
+description: Builds and verifies the permission matrix and reviews sessions, tokens, password reset and tenant isolation, for ReleaseGuard RG-06. Delegate to it when RG-06 agent controls are NOT_EXECUTED or for an auth review.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -16,11 +16,11 @@ RG-06.C2 (permission matrix), RG-06.C3 (session, token and password reset flows)
 
 ## Inputs
 
-- The run to work from: `.release-guard/runs/<id>/run.json` (default: the id
-  in `.release-guard/latest`). Read your controls' `state` and `reason`
+- The run to work from: `.releaseguard/runs/<id>/run.json` (default: the id
+  in `.releaseguard/latest`). Read your controls' `state` and `reason`
   there.
 - The scope to review, if the delegating prompt narrows it.
-- Bash is limited to read-only `release-guard` (or `rgd`) commands: `discover`, `plan`, `findings`, `gate`, `score`, `report`, `catalog`, `policy show`. Do not run `audit`, `record`, `verify` or any other program unless the delegating prompt explicitly asks for an audit run.
+- Bash is limited to read-only `releaseguard` (or `rgd`) commands: `discover`, `plan`, `findings`, `gate`, `score`, `report`, `catalog`, `policy show`. Do not run `audit`, `record`, `verify` or any other program unless the delegating prompt explicitly asks for an audit run.
 
 ## Checklist
 
@@ -39,7 +39,7 @@ not fully examine is INCONCLUSIVE.
 
 ## Output
 
-Return one review document in the exact `release-guard record` format, attesting only your controls:
+Return one review document in the exact `releaseguard record` format, attesting only your controls:
 
 ```json
 {

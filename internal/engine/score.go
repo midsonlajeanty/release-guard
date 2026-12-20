@@ -5,8 +5,8 @@ import (
 	"math"
 	"strings"
 
-	"github.com/midsonlajeanty/release-guard/internal/catalog"
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/catalog"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 var severityPenalty = map[model.Severity]float64{

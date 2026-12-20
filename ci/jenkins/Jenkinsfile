@@ -4,16 +4,16 @@ pipeline {
     RG_PROFILE = 'standard'
   }
   stages {
-    stage('Release Guard') {
+    stage('ReleaseGuard') {
       steps {
-        sh 'release-guard --ci audit --profile "$RG_PROFILE" --report md,json,html,sarif,junit --out release-guard-report --gate'
+        sh 'releaseguard --ci audit --profile "$RG_PROFILE" --report md,json,html,sarif,junit --out releaseguard-report --gate'
       }
     }
   }
   post {
     always {
-      junit allowEmptyResults: true, testResults: 'release-guard-report/release-guard-report.junit.xml'
-      archiveArtifacts artifacts: 'release-guard-report/**', allowEmptyArchive: true
+      junit allowEmptyResults: true, testResults: 'releaseguard-report/releaseguard-report.junit.xml'
+      archiveArtifacts artifacts: 'releaseguard-report/**', allowEmptyArchive: true
     }
   }
 }

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 type jscpdAdapter struct{}
@@ -26,7 +26,7 @@ func (jscpdAdapter) Definition() Definition {
 	return Definition{
 		ID: "jscpd", Name: "jscpd", Kind: "external", Binary: "jscpd", Homepage: "https://jscpd.dev",
 		License: "MIT", Capabilities: []string{"duplication"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install jscpd", "npm install -g jscpd"}, Network: "none",
+		Install: []string{"releaseguard tools install jscpd", "npm install -g jscpd"}, Network: "none",
 		Risk: RiskPassive, Timeout: 5 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"--version"},
 		Notes: fmt.Sprintf("Reports exact copies of at least %d lines and %d tokens in source code, tests excluded. Files over 1 MB are skipped without notice. The project's .jscpd.json is ignored.", duplicateMinLines, duplicateMinTokens),
 	}

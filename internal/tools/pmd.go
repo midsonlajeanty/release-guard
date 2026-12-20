@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 type pmdAdapter struct{}
@@ -22,7 +22,7 @@ func (pmdAdapter) Definition() Definition {
 		License: "BSD-4-Clause AND Apache-2.0", Capabilities: []string{"java-lint"}, Platforms: allPlatforms,
 		Install: []string{"brew install pmd", "download pmd-dist from https://github.com/pmd/pmd/releases (needs Java)"}, Network: "none",
 		Risk: RiskPassive, Timeout: 10 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"--version"},
-		Notes: fmt.Sprintf("Runs %d Java rules that point to likely bugs, chosen by Release Guard; style rules and the project's own rulesets are not used. Reads source code only, without the project's libraries. NOPMD comments and @SuppressWarnings are honored.", len(pmdRules)),
+		Notes: fmt.Sprintf("Runs %d Java rules that point to likely bugs, chosen by ReleaseGuard; style rules and the project's own rulesets are not used. Reads source code only, without the project's libraries. NOPMD comments and @SuppressWarnings are honored.", len(pmdRules)),
 	}
 }
 
@@ -77,7 +77,7 @@ var pmdRules = map[string]pmdRule{
 
 func pmdRuleset() string {
 	var b strings.Builder
-	b.WriteString("<?xml version=\"1.0\"?>\n<ruleset name=\"release-guard\" xmlns=\"http://pmd.sourceforge.net/ruleset/2.0.0\">\n<description>Likely bugs</description>\n")
+	b.WriteString("<?xml version=\"1.0\"?>\n<ruleset name=\"releaseguard\" xmlns=\"http://pmd.sourceforge.net/ruleset/2.0.0\">\n<description>Likely bugs</description>\n")
 	for _, name := range slices.Sorted(maps.Keys(pmdRules)) {
 		properties := ""
 		if name == "CloseResource" {

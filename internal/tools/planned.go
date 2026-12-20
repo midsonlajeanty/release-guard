@@ -24,7 +24,7 @@ func Planned() []PlannedTool {
 		{"TruffleHog", "Secrets", "evaluated", external, "Verification mode contacts third-party APIs; only with --no-verification under privacy-first policy. Gitleaks is the default."},
 		{"detect-secrets", "Secrets", "evaluated", external, "Duplicate of Gitleaks; baseline workflow may be offered later."},
 		{"Grype", "Dependencies", "evaluated", external, "Duplicate of OSV-Scanner for source scanning; useful for container images."},
-		{"Syft", "SBOM", "evaluated", external, "SBOM is generated through OSV-Scanner (`release-guard sbom`); Syft for images later."},
+		{"Syft", "SBOM", "evaluated", external, "SBOM is generated through OSV-Scanner (`releaseguard sbom`); Syft for images later."},
 		{"OWASP Dependency-Check", "Dependencies", "evaluated", "NVD API key recommended", "Slow database bootstrap; OSV covers the same need."},
 		{"pip-audit", "Dependencies (Python)", "evaluated", external, "Duplicate of OSV-Scanner."},
 		{"npm audit", "Dependencies (JS)", "evaluated", "npm", "Sends the dependency tree to the npm registry; duplicate of OSV-Scanner."},
@@ -39,6 +39,6 @@ func Planned() []PlannedTool {
 		{"Locust / JMeter", "Load testing", "evaluated", external, "k6 covers the small load test; longer scenarios of the project stay with the project (RG-15.C2)."},
 		{"Checkov", "IaC", "evaluated", external, "Overlaps with Trivy config scanning."},
 		{"Atlas migrate lint", "Migrations (MySQL)", "evaluated", "dev database", "Since 0.38 the official binaries run migrate lint only for Atlas Pro accounts, and every run needs a disposable database, usually a Docker container. It reads SQL migration files only, not Laravel or Django migrations. The other MySQL linters found are young projects with one maintainer. The database-auditor agent reviews MySQL migrations (RG-11)."},
-		{"kube-bench", "Kubernetes", "evaluated", external, "Runs as root on a Kubernetes node and hangs elsewhere. Release Guard audits a project, not a node, and never asks for root. KubeLinter and Trivy check the manifests."},
+		{"kube-bench", "Kubernetes", "evaluated", external, "Runs as root on a Kubernetes node and hangs elsewhere. ReleaseGuard audits a project, not a node, and never asks for root. KubeLinter and Trivy check the manifests."},
 	}
 }

@@ -10,14 +10,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/config"
-	"github.com/midsonlajeanty/release-guard/internal/engine"
-	"github.com/midsonlajeanty/release-guard/internal/model"
-	"github.com/midsonlajeanty/release-guard/internal/pentest"
-	"github.com/midsonlajeanty/release-guard/internal/policy"
-	"github.com/midsonlajeanty/release-guard/internal/report"
-	"github.com/midsonlajeanty/release-guard/internal/toolman"
-	"github.com/midsonlajeanty/release-guard/internal/tools"
+	"github.com/midsonlajeanty/releaseguard/internal/config"
+	"github.com/midsonlajeanty/releaseguard/internal/engine"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/pentest"
+	"github.com/midsonlajeanty/releaseguard/internal/policy"
+	"github.com/midsonlajeanty/releaseguard/internal/report"
+	"github.com/midsonlajeanty/releaseguard/internal/toolman"
+	"github.com/midsonlajeanty/releaseguard/internal/tools"
 )
 
 func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection []string) (engine.Options, error) {
@@ -317,7 +317,7 @@ func writeReports(plan *engine.Plan, run *model.AuditRun, f *auditFlags, out str
 			return nil, err
 		}
 		for _, d := range targets {
-			p := filepath.Join(d, "release-guard-report."+ext)
+			p := filepath.Join(d, "releaseguard-report."+ext)
 			if err := engine.WriteFileAtomic(p, body.Bytes()); err != nil {
 				return nil, err
 			}

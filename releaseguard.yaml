@@ -1,6 +1,6 @@
 version: 1
 project:
-  name: release-guard
+  name: releaseguard
 profile: standard
 exclude:
   - fixtures/

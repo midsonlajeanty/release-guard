@@ -9,16 +9,16 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/execx"
-	"github.com/midsonlajeanty/release-guard/internal/model"
-	"github.com/midsonlajeanty/release-guard/internal/redact"
-	"github.com/midsonlajeanty/release-guard/internal/tools"
+	"github.com/midsonlajeanty/releaseguard/internal/execx"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/redact"
+	"github.com/midsonlajeanty/releaseguard/internal/tools"
 )
 
 type observability struct{}
 
 func (observability) Definition() tools.Definition {
-	return define("rg-observability", "Release Guard observability signals", []string{"health-checks", "structured-logging", "metrics", "secrets-in-logs"}, tools.StatusTested,
+	return define("rg-observability", "ReleaseGuard observability signals", []string{"health-checks", "structured-logging", "metrics", "secrets-in-logs"}, tools.StatusTested,
 		"Presence signals only; alerting and incident handling need review.")
 }
 
@@ -76,7 +76,7 @@ func (observability) Run(ctx context.Context, rc tools.RunContext) (tools.Output
 type a11y struct{}
 
 func (a11y) Definition() tools.Definition {
-	return define("rg-a11y", "Release Guard static markup accessibility", []string{"img-alt", "html-lang", "positive-tabindex", "click-handlers"}, tools.StatusTested,
+	return define("rg-a11y", "ReleaseGuard static markup accessibility", []string{"img-alt", "html-lang", "positive-tabindex", "click-handlers"}, tools.StatusTested,
 		"Static template checks only; rendered-page tools (axe-core, Lighthouse) and manual checks cover the rest of WCAG.")
 }
 
@@ -200,7 +200,7 @@ func (testRun) Run(ctx context.Context, rc tools.RunContext) (tools.Output, erro
 		command = DetectTestCommand(rc.Root, rc.Profile)
 	}
 	if len(command) == 0 {
-		return tools.Output{Status: model.ExecSkipped, Reason: "no test command configured or detected; set test_command in release-guard.yaml"}, nil
+		return tools.Output{Status: model.ExecSkipped, Reason: "no test command configured or detected; set test_command in releaseguard.yaml"}, nil
 	}
 	bin := command[0]
 	var binPath string

@@ -30,24 +30,24 @@ var ErrChecksum = errors.New("checksum mismatch")
 func Platform() string { return runtime.GOOS + "/" + runtime.GOARCH }
 
 func baseDir() (string, error) {
-	if d := os.Getenv("RELEASE_GUARD_TOOLS_DIR"); d != "" {
+	if d := os.Getenv("RELEASEGUARD_TOOLS_DIR"); d != "" {
 		return d, nil
 	}
 	if d := os.Getenv("XDG_DATA_HOME"); d != "" {
-		return filepath.Join(d, "release-guard", "tools"), nil
+		return filepath.Join(d, "releaseguard", "tools"), nil
 	}
 	if runtime.GOOS == "windows" || runtime.GOOS == "darwin" {
 		d, err := os.UserConfigDir()
 		if err != nil {
 			return "", err
 		}
-		return filepath.Join(d, "release-guard", "tools"), nil
+		return filepath.Join(d, "releaseguard", "tools"), nil
 	}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(home, ".local", "share", "release-guard", "tools"), nil
+	return filepath.Join(home, ".local", "share", "releaseguard", "tools"), nil
 }
 
 func BinDir() (string, error) {
@@ -201,7 +201,7 @@ func (m *Manager) Uninstall(tool string) error {
 		return err
 	}
 	if _, ok := all[tool]; !ok {
-		return fmt.Errorf("%s is not managed by Release Guard", tool)
+		return fmt.Errorf("%s is not managed by ReleaseGuard", tool)
 	}
 	name := tool
 	if runtime.GOOS == "windows" {
@@ -220,7 +220,7 @@ func (m *Manager) download(ctx context.Context, src string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("User-Agent", "release-guard-toolman")
+	req.Header.Set("User-Agent", "releaseguard-toolman")
 	resp, err := m.Client.Do(req)
 	if err != nil {
 		return nil, err

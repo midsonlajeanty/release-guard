@@ -13,8 +13,8 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/midsonlajeanty/release-guard/internal/engine"
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/engine"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 type rule struct {
@@ -59,7 +59,7 @@ func TestFixtures(t *testing.T) {
 	if len(dirs) == 0 {
 		t.Fatal("no fixtures found")
 	}
-	t.Setenv("RELEASE_GUARD_HOME", t.TempDir())
+	t.Setenv("RELEASEGUARD_HOME", t.TempDir())
 	var rows []string
 	totalExp, totalHit, totalForbid, totalFP, totalUnchecked := 0, 0, 0, 0, 0
 	for _, path := range dirs {

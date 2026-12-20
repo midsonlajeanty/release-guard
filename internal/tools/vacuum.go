@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 type vacuumAdapter struct{}
@@ -19,7 +19,7 @@ func (vacuumAdapter) Definition() Definition {
 	return Definition{
 		ID: "vacuum", Name: "vacuum", Kind: "external", Binary: "vacuum", Homepage: "https://quobix.com/vacuum/",
 		License: "MIT", Capabilities: []string{"openapi-lint"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install vacuum", "brew install daveshanley/vacuum/vacuum"}, Network: "none (remote references and update checks disabled)",
+		Install: []string{"releaseguard tools install vacuum", "brew install daveshanley/vacuum/vacuum"}, Network: "none (remote references and update checks disabled)",
 		Risk: RiskPassive, Timeout: 5 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"version"},
 		Notes: "Never follows http references, and ignores the project's vacuum.conf.yaml. Local references are followed, including outside the project. Style remarks are grouped in one informational finding.",
 	}

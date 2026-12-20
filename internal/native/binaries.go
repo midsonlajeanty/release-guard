@@ -12,15 +12,15 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/midsonlajeanty/release-guard/internal/discovery"
-	"github.com/midsonlajeanty/release-guard/internal/model"
-	"github.com/midsonlajeanty/release-guard/internal/tools"
+	"github.com/midsonlajeanty/releaseguard/internal/discovery"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/tools"
 )
 
 type binaries struct{}
 
 func (binaries) Definition() tools.Definition {
-	return define("rg-binaries", "Release Guard committed executables", []string{"committed-binaries"}, tools.StatusTested,
+	return define("rg-binaries", "ReleaseGuard committed executables", []string{"committed-binaries"}, tools.StatusTested,
 		"Reads the first bytes of the files git tracks: programs, libraries, Java and WebAssembly classes. Build wrappers of Gradle and Maven, testdata and fixtures are left out. Needs git.")
 }
 

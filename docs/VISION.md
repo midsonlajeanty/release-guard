@@ -1,8 +1,8 @@
 # Vision
 
-Teams ship code written faster than ever, often with AI assistance, and the question "is this ready for production?" is answered by intuition, a green CI badge or an agent saying it looks fine. Release Guard replaces that with a decision backed by evidence.
+Teams ship code written faster than ever, often with AI assistance, and the question "is this ready for production?" is answered by intuition, a green CI badge or an agent saying it looks fine. ReleaseGuard replaces that with a decision backed by evidence.
 
-## What Release Guard is
+## What ReleaseGuard is
 
 - A release assurance toolkit that runs the best open-source scanners for the detected stack, keeps their raw output, normalizes the results into one model and evaluates an explicit release policy.
 - An engine that AI coding agents can drive safely: agents plan, explain, review what tools cannot check, and propose fixes; the engine decides what was verified.

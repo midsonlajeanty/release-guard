@@ -11,10 +11,10 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
-const StateDir = ".release-guard"
+const StateDir = ".releaseguard"
 
 var runIDPattern = regexp.MustCompile(`^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{6}$`)
 
@@ -106,7 +106,7 @@ func (s Store) Load(ref string) (*model.AuditRun, error) {
 		return nil, fmt.Errorf("read %s: %w", path, err)
 	}
 	if run.SchemaVersion != model.SchemaVersion {
-		return nil, fmt.Errorf("%s uses schema %s, this release-guard reads %s", path, run.SchemaVersion, model.SchemaVersion)
+		return nil, fmt.Errorf("%s uses schema %s, this releaseguard reads %s", path, run.SchemaVersion, model.SchemaVersion)
 	}
 	return &run, nil
 }

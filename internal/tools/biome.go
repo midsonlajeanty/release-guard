@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 type biomeAdapter struct{}
@@ -24,9 +24,9 @@ func (biomeAdapter) Definition() Definition {
 	return Definition{
 		ID: "biome", Name: "Biome", Kind: "external", Binary: "biome", Homepage: "https://biomejs.dev",
 		License: "MIT OR Apache-2.0", Capabilities: []string{"javascript-lint", "typescript-lint"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install biome", "brew install biome", "npm install -g @biomejs/biome"}, Network: "none",
+		Install: []string{"releaseguard tools install biome", "brew install biome", "npm install -g @biomejs/biome"}, Network: "none",
 		Risk: RiskPassive, Timeout: 5 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"--version"},
-		Notes: "Runs with Release Guard's own configuration: the project's biome.json cannot disable rules. Style and complexity rules are off.",
+		Notes: "Runs with ReleaseGuard's own configuration: the project's biome.json cannot disable rules. Style and complexity rules are off.",
 	}
 }
 

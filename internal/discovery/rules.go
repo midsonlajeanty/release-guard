@@ -33,7 +33,7 @@ var ignoredDirs = map[string]bool{
 	"__pycache__": true, ".mypy_cache": true, ".pytest_cache": true, ".ruff_cache": true, ".tox": true,
 	"target": true, "dist": true, "build": true, ".next": true, ".nuxt": true, ".output": true, ".svelte-kit": true,
 	".gradle": true, ".idea": true, ".vscode": true, "bin": true, "obj": true, ".dart_tool": true, "Pods": true,
-	".terraform": true, "coverage": true, ".release-guard": true, ".cache": true,
+	".terraform": true, "coverage": true, ".releaseguard": true, ".cache": true,
 }
 
 type frameworkRule struct {

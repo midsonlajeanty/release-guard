@@ -1,11 +1,11 @@
 {
-  "name": "release-guard",
+  "name": "releaseguard",
   "interface": {
-    "displayName": "Release Guard"
+    "displayName": "ReleaseGuard"
   },
   "plugins": [
     {
-      "name": "release-guard",
+      "name": "releaseguard",
       "source": {
         "source": "local",
         "path": "./"

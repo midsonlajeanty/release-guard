@@ -7,14 +7,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/catalog"
-	"github.com/midsonlajeanty/release-guard/internal/config"
-	"github.com/midsonlajeanty/release-guard/internal/discovery"
-	"github.com/midsonlajeanty/release-guard/internal/model"
-	"github.com/midsonlajeanty/release-guard/internal/native"
-	"github.com/midsonlajeanty/release-guard/internal/pentest"
-	"github.com/midsonlajeanty/release-guard/internal/policy"
-	"github.com/midsonlajeanty/release-guard/internal/tools"
+	"github.com/midsonlajeanty/releaseguard/internal/catalog"
+	"github.com/midsonlajeanty/releaseguard/internal/config"
+	"github.com/midsonlajeanty/releaseguard/internal/discovery"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/native"
+	"github.com/midsonlajeanty/releaseguard/internal/pentest"
+	"github.com/midsonlajeanty/releaseguard/internal/policy"
+	"github.com/midsonlajeanty/releaseguard/internal/tools"
 )
 
 type Options struct {
@@ -215,10 +215,10 @@ func (p *Plan) planControl(ctx context.Context, pc *PlannedControl, profile mode
 	}
 	switch ctl.Method {
 	case catalog.MethodAgent:
-		pc.State, pc.Reason = model.StateNotExecuted, "requires agent or human review (release-guard record)"
+		pc.State, pc.Reason = model.StateNotExecuted, "requires agent or human review (releaseguard record)"
 		return
 	case catalog.MethodManual:
-		pc.State, pc.Reason = model.StateNotExecuted, "requires manual verification (release-guard record)"
+		pc.State, pc.Reason = model.StateNotExecuted, "requires manual verification (releaseguard record)"
 		return
 	}
 	if ctl.Active && !p.Permissions.ActiveTesting {
@@ -266,9 +266,9 @@ func (p *Plan) planControl(ctx context.Context, pc *PlannedControl, profile mode
 	switch {
 	case len(pc.Tools) > 0:
 	case len(missing) > 0:
-		pc.State, pc.Reason = model.StateNotExecuted, "tool not installed: "+strings.Join(missing, ", ")+" (see release-guard tools list)"
+		pc.State, pc.Reason = model.StateNotExecuted, "tool not installed: "+strings.Join(missing, ", ")+" (see releaseguard tools list)"
 	case len(disabled) > 0:
-		pc.State, pc.Reason = model.StateSkipped, "tool disabled by release-guard.yaml: "+strings.Join(disabled, ", ")
+		pc.State, pc.Reason = model.StateSkipped, "tool disabled by releaseguard.yaml: "+strings.Join(disabled, ", ")
 	default:
 		pc.State, pc.Reason = model.StateNotApplicable, strings.Join(inapplicable, "; ")
 	}

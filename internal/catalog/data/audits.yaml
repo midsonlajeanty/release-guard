@@ -109,7 +109,7 @@ audits:
     controls:
       - {id: RG-04.C1, title: "Known vulnerabilities in dependencies (OSV)", method: tool, tools: [osv-scanner], applies_when: [dependencies]}
       - {id: RG-04.C2, title: "Lockfiles committed for every ecosystem", method: native, tools: [rg-supply], applies_when: [dependencies]}
-      - {id: RG-04.C3, title: "SBOM generated for the release (release-guard sbom)", method: manual, applies_when: [dependencies]}
+      - {id: RG-04.C3, title: "SBOM generated for the release (releaseguard sbom)", method: manual, applies_when: [dependencies]}
       - {id: RG-04.C4, title: "CI action references pinned and workflow supply chain (zizmor)", method: tool, tools: [zizmor], applies_when: [github-actions]}
       - {id: RG-04.C5, title: "Licenses, provenance and abandoned packages reviewed", method: agent, applies_when: [dependencies]}
       - {id: RG-04.C6, title: "Vulnerable Go functions reached by the code (govulncheck)", method: tool, tools: [govulncheck], applies_when: ["lang:Go"]}
@@ -365,7 +365,7 @@ audits:
     slug: compliance
     name: Compliance, Privacy and Licensing Audit
     domain: governance
-    description: Personal data, minimization, consent, retention, deletion and licensing, in context. Release Guard never issues a legal or regulatory certification.
+    description: Personal data, minimization, consent, retention, deletion and licensing, in context. ReleaseGuard never issues a legal or regulatory certification.
     scope: Data models, privacy-relevant flows, licenses.
     standards: [{standard: SPDX, id: License List}, {standard: OWASP ASVS, id: V14, version: "5.0.0"}]
     success: Project license declared; personal data inventory and retention rules documented.

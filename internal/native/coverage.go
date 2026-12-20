@@ -16,9 +16,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/discovery"
-	"github.com/midsonlajeanty/release-guard/internal/model"
-	"github.com/midsonlajeanty/release-guard/internal/tools"
+	"github.com/midsonlajeanty/releaseguard/internal/discovery"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/tools"
 )
 
 const (
@@ -33,7 +33,7 @@ type coverage struct{}
 type fileCoverage struct{ covered, total int }
 
 func (coverage) Definition() tools.Definition {
-	return define("rg-coverage", "Release Guard coverage report reader", []string{"test-coverage"}, tools.StatusTested,
+	return define("rg-coverage", "ReleaseGuard coverage report reader", []string{"test-coverage"}, tools.StatusTested,
 		"Needs --coverage with a report the tests wrote: Cobertura (pytest-cov, coverage.py, PHPUnit), LCOV (Jest, Vitest, c8), JaCoCo XML or a Go cover profile. Reports found in the repository are never read: a committed report proves nothing. Lists the source files that no test runs; the overall figure is shown, not judged.")
 }
 

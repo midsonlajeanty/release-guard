@@ -74,7 +74,7 @@ func TestErrorListsEveryProblem(t *testing.T) {
 }
 
 func TestSchemaMatchesConfigFields(t *testing.T) {
-	data, err := os.ReadFile("../../schemas/release-guard.schema.json")
+	data, err := os.ReadFile("../../schemas/releaseguard.schema.json")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -12,16 +12,16 @@ import (
 	"sync"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/catalog"
-	"github.com/midsonlajeanty/release-guard/internal/config"
-	"github.com/midsonlajeanty/release-guard/internal/discovery"
-	"github.com/midsonlajeanty/release-guard/internal/engine"
-	"github.com/midsonlajeanty/release-guard/internal/model"
-	"github.com/midsonlajeanty/release-guard/internal/policy"
-	"github.com/midsonlajeanty/release-guard/internal/remediation"
-	"github.com/midsonlajeanty/release-guard/internal/report"
-	"github.com/midsonlajeanty/release-guard/internal/toolman"
-	"github.com/midsonlajeanty/release-guard/internal/version"
+	"github.com/midsonlajeanty/releaseguard/internal/catalog"
+	"github.com/midsonlajeanty/releaseguard/internal/config"
+	"github.com/midsonlajeanty/releaseguard/internal/discovery"
+	"github.com/midsonlajeanty/releaseguard/internal/engine"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/policy"
+	"github.com/midsonlajeanty/releaseguard/internal/remediation"
+	"github.com/midsonlajeanty/releaseguard/internal/report"
+	"github.com/midsonlajeanty/releaseguard/internal/toolman"
+	"github.com/midsonlajeanty/releaseguard/internal/version"
 )
 
 var supportedVersions = []string{"2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"}
@@ -115,8 +115,8 @@ func (s *server) handle(ctx context.Context, req request) (any, *rpcError) {
 		return map[string]any{
 			"protocolVersion": v,
 			"capabilities":    map[string]any{"tools": map[string]any{"listChanged": false}},
-			"serverInfo":      map[string]any{"name": "release-guard", "version": version.Version},
-			"instructions":    "Release Guard audits the project at " + s.opts.Root + ". Run run_audit before reading reports. Never call a project secure or ready from code reading alone: rely on the run's decision, coverage and evidence, and say which controls were not executed.",
+			"serverInfo":      map[string]any{"name": "releaseguard", "version": version.Version},
+			"instructions":    "ReleaseGuard audits the project at " + s.opts.Root + ". Run run_audit before reading reports. Never call a project secure or ready from code reading alone: rely on the run's decision, coverage and evidence, and say which controls were not executed.",
 		}, nil
 	case "ping":
 		return map[string]any{}, nil
@@ -303,7 +303,7 @@ func (s *server) call(ctx context.Context, name string, raw json.RawMessage) (st
 			return "", err
 		}
 		if !strings.HasPrefix(review.Reviewer, "agent:") {
-			return "", errors.New("record_review accepts agent reviews only (reviewer agent:<role>); human reviews go through release-guard record")
+			return "", errors.New("record_review accepts agent reviews only (reviewer agent:<role>); human reviews go through releaseguard record")
 		}
 		rev := engine.Revision(ctx, s.opts.Root)
 		if err := engine.RecordReview(s.opts.Root, review, rev); err != nil {

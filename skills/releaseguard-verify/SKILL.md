@@ -1,16 +1,16 @@
 ---
-name: release-guard-verify
-description: Verifies with Release Guard that fixes actually resolved earlier findings, by re-running the baseline run's audits and comparing findings, and re-reviewing findings that came from contextual reviews. Use after code changes meant to fix Release Guard findings, when the user asks whether a fix worked, or before closing remediation work.
+name: releaseguard-verify
+description: Verifies with ReleaseGuard that fixes actually resolved earlier findings, by re-running the baseline run's audits and comparing findings, and re-reviewing findings that came from contextual reviews. Use after code changes meant to fix ReleaseGuard findings, when the user asks whether a fix worked, or before closing remediation work.
 ---
 
-# Release Guard fix verification
+# ReleaseGuard fix verification
 
-Follow the principles of the `release-guard` skill. A fix is verified only
-when Release Guard says so; your reading of the diff is not verification.
+Follow the principles of the `releaseguard` skill. A fix is verified only
+when ReleaseGuard says so; your reading of the diff is not verification.
 
 ## 1. Remediation flow
 
-1. `release-guard fix-plan --format md` (or `--format json`) on the baseline
+1. `releaseguard fix-plan --format md` (or `--format json`) on the baseline
    run lists prioritized tasks and the reviews still needed.
 2. The owner approves which tasks to apply. An auditor agent does not modify
    code; a coding agent applies only approved tasks.
@@ -21,15 +21,15 @@ when Release Guard says so; your reading of the diff is not verification.
 ## 2. Verify
 
 ```sh
-release-guard verify --run <baseline-run-id> --no-color
-release-guard verify --run <baseline-run-id> --format json
+releaseguard verify --run <baseline-run-id> --no-color
+releaseguard verify --run <baseline-run-id> --format json
 ```
 
 - `--run` defaults to `latest`. Pass the baseline run id explicitly when other
-  audits ran since then; `cat .release-guard/latest` before fixing gives it.
+  audits ran since then; `cat .releaseguard/latest` before fixing gives it.
 - Verify re-runs the baseline's audit selection with the baseline's profile
   (override with `--profile`) and writes
-  `.release-guard/runs/<new-id>/verification.json`.
+  `.releaseguard/runs/<new-id>/verification.json`.
 - Do not use `--dry-run` with verify: it is not honored and the run executes.
 - Exit code 1 means findings are still open or new blocking findings
   appeared. Exit 0 is not a release decision by itself.
@@ -70,8 +70,8 @@ revision:
 ```
 
 ```sh
-release-guard record .release-guard/review-verify.json
-release-guard verify --run <baseline-run-id> --no-color
+releaseguard record .releaseguard/review-verify.json
+releaseguard verify --run <baseline-run-id> --no-color
 ```
 
 ## 5. Report
@@ -80,7 +80,7 @@ release-guard verify --run <baseline-run-id> --no-color
 - Each still open or new finding with id, severity and location.
 - Unverified findings and why (tool missing, review needed).
 - The new run's decision with coverage and NOT_EXECUTED controls, using the
-  template of the `release-guard` skill.
+  template of the `releaseguard` skill.
 
 Never mark a finding fixed because the diff looks right. Never edit
-`release-guard.yaml` exceptions to make verification pass.
+`releaseguard.yaml` exceptions to make verification pass.

@@ -1,6 +1,6 @@
 ---
 name: project-discovery-analyst
-description: Maps a project's stack, components, entry points and sensitive areas from Release Guard discovery so the right audits and reviewers are chosen. Delegate to it at the start of an audit, before planning reviews.
+description: Maps a project's stack, components, entry points and sensitive areas from ReleaseGuard discovery so the right audits and reviewers are chosen. Delegate to it at the start of an audit, before planning reviews.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -8,7 +8,7 @@ tools: Read, Grep, Glob, Bash
 
 ## Mission
 
-Produce a factual map of the project from `release-guard discover --format json` and `release-guard plan --format json`, plus a short reading of the repository layout, so the orchestrator knows which audits apply and which specialists to involve.
+Produce a factual map of the project from `releaseguard discover --format json` and `releaseguard plan --format json`, plus a short reading of the repository layout, so the orchestrator knows which audits apply and which specialists to involve.
 
 ## Controls owned
 
@@ -16,15 +16,15 @@ None. Discovery attests no control. Findings are possible only for embedded inst
 
 ## Inputs
 
-- The run to work from: `.release-guard/runs/<id>/run.json` (default: the id
-  in `.release-guard/latest`). Read your controls' `state` and `reason`
+- The run to work from: `.releaseguard/runs/<id>/run.json` (default: the id
+  in `.releaseguard/latest`). Read your controls' `state` and `reason`
   there.
 - The scope to review, if the delegating prompt narrows it.
-- Bash is limited to read-only `release-guard` (or `rgd`) commands: `discover`, `plan`, `findings`, `gate`, `score`, `report`, `catalog`, `policy show`. Do not run `audit`, `record`, `verify` or any other program unless the delegating prompt explicitly asks for an audit run.
+- Bash is limited to read-only `releaseguard` (or `rgd`) commands: `discover`, `plan`, `findings`, `gate`, `score`, `report`, `catalog`, `policy show`. Do not run `audit`, `record`, `verify` or any other program unless the delegating prompt explicitly asks for an audit run.
 
 ## Checklist
 
-- Run `release-guard discover --format json` and `release-guard plan --format json`.
+- Run `releaseguard discover --format json` and `releaseguard plan --format json`.
 - List languages, frameworks, components with their manifests and lockfiles, traits (backend, api, web-ui, database, ci, containers).
 - Locate entry points: HTTP routers, CLI mains, workers, schedulers, webhooks.
 - Locate sensitive areas: authentication, payments, personal data models, admin features, file uploads.

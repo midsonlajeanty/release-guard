@@ -13,8 +13,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/discovery"
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/discovery"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 const (
@@ -83,7 +83,7 @@ func (cargoMutantsAdapter) Definition() Definition {
 	return Definition{
 		ID: "cargo-mutants", Name: "cargo-mutants", Kind: "external", Binary: "cargo-mutants", Homepage: "https://mutants.rs",
 		License: "MIT", Capabilities: []string{"mutation-testing"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install cargo-mutants", "cargo install --locked cargo-mutants"}, Network: "downloads the crates of Cargo.lock when network=metadata",
+		Install: []string{"releaseguard tools install cargo-mutants", "cargo install --locked cargo-mutants"}, Network: "downloads the crates of Cargo.lock when network=metadata",
 		Risk: RiskExecProject, Timeout: mutationTimeout, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"mutants", "--version"},
 		Notes: fmt.Sprintf("Requires --allow-exec and --mutation-tests: it builds the project and runs its tests once per change. Works on a copy in a temporary directory. Tests about %d changes per workspace, spread over the code; the project's .cargo/mutants.toml applies. Needs a committed Cargo.lock and tests that pass without git history.", mutationSample),
 	}
@@ -204,7 +204,7 @@ func (strykerAdapter) Definition() Definition {
 		License: "Apache-2.0", Capabilities: []string{"mutation-testing"}, Platforms: allPlatforms,
 		Install: []string{"install Node.js, then the npm dependencies of the project"}, Network: "none",
 		Risk: RiskExecProject, Timeout: mutationTimeout, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"--version"},
-		Notes: "Requires --allow-exec and --mutation-tests: it runs the Stryker found in the project's node_modules, with the project's configuration, which is a program. Release Guard keeps the report local, whatever the project configures: the dashboard reporter would send the source code to a service. The sources are never changed in place. There is no sample: the project chooses the files with mutate, and a large project can exceed the time limit (--timeout). On Windows, needs the right to create symbolic links. The version shown is the version of Node.js.",
+		Notes: "Requires --allow-exec and --mutation-tests: it runs the Stryker found in the project's node_modules, with the project's configuration, which is a program. ReleaseGuard keeps the report local, whatever the project configures: the dashboard reporter would send the source code to a service. The sources are never changed in place. There is no sample: the project chooses the files with mutate, and a large project can exceed the time limit (--timeout). On Windows, needs the right to create symbolic links. The version shown is the version of Node.js.",
 	}
 }
 

@@ -16,18 +16,18 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/midsonlajeanty/release-guard/internal/catalog"
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/catalog"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 const (
-	FileName       = "release-guard.yaml"
+	FileName       = "releaseguard.yaml"
 	CurrentVersion = 1
 	maxConfigBytes = 1 << 20
 )
 
 var (
-	ErrNotFound = errors.New("no release-guard.yaml found")
+	ErrNotFound = errors.New("no releaseguard.yaml found")
 	ErrInvalid  = errors.New("invalid configuration")
 )
 
@@ -46,9 +46,9 @@ func (a Audits) LeavesOut(audit catalog.Audit) string {
 	names := func(s string) bool { return s == audit.Slug || s == audit.ID }
 	switch {
 	case slices.ContainsFunc(a.Exclude, names):
-		return "excluded by release-guard.yaml"
+		return "excluded by releaseguard.yaml"
 	case len(a.Include) > 0 && !slices.ContainsFunc(a.Include, names):
-		return "not included by release-guard.yaml"
+		return "not included by releaseguard.yaml"
 	}
 	return ""
 }
@@ -110,7 +110,7 @@ func Find(root, explicit string) (string, error) {
 	if explicit != "" {
 		return explicit, nil
 	}
-	for _, name := range []string{FileName, "release-guard.yml", ".release-guard.yaml"} {
+	for _, name := range []string{FileName, "releaseguard.yml", ".releaseguard.yaml"} {
 		p := filepath.Join(root, name)
 		if _, err := os.Stat(p); err == nil {
 			return p, nil
@@ -269,7 +269,7 @@ func (c *Config) ToolDisabled(id string) bool {
 	return false
 }
 
-const Template = `# Release Guard configuration. Schema: schemas/release-guard.schema.json
+const Template = `# ReleaseGuard configuration. Schema: schemas/releaseguard.schema.json
 version: 1
 
 project:
@@ -297,7 +297,7 @@ tools:
 # package coordinates (never source code) to public vulnerability services.
 # network: off
 
-# Run with --allow-exec to let Release Guard execute this command.
+# Run with --allow-exec to let ReleaseGuard execute this command.
 # test_command: ["make", "test"]
 
 reports:

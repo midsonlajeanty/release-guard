@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 // TraitGitHubRepo is set by the command line of the user, never by the content of the project.
@@ -56,7 +56,7 @@ func (scorecardAdapter) Definition() Definition {
 	return Definition{
 		ID: "scorecard", Name: "OpenSSF Scorecard", Kind: "external", Binary: "scorecard", Homepage: "https://scorecard.dev",
 		License: "Apache-2.0", Capabilities: []string{"repository-settings"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install scorecard"}, Network: "asks the GitHub API about the repository named by --github-repo",
+		Install: []string{"releaseguard tools install scorecard"}, Network: "asks the GitHub API about the repository named by --github-repo",
 		Risk: RiskPassive, Timeout: 5 * time.Minute, Status: StatusImplemented, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"version"},
 		Notes: "Needs --github-repo OWNER/NAME and a read-only token in GITHUB_AUTH_TOKEN, which is only given to Scorecard. Runs the three checks that the files of the project cannot answer: branch protection, code review and signed releases; with --private, signed releases only. Reads what is on GitHub, not the local copy. Nothing of the project is sent except its name. Not yet run with a real token by the authors.",
 	}

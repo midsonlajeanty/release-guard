@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/config"
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/config"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 func ptr(f float64) *float64 { return &f }

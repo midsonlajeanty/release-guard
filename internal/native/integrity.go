@@ -6,14 +6,14 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
-	"github.com/midsonlajeanty/release-guard/internal/tools"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/tools"
 )
 
 type integrity struct{}
 
 func (integrity) Definition() tools.Definition {
-	return define("rg-integrity", "Release Guard integrity heuristics", []string{"stubs", "placeholders", "swallowed-errors", "assertion-free-tests", "fake-auth"}, tools.StatusTested,
+	return define("rg-integrity", "ReleaseGuard integrity heuristics", []string{"stubs", "placeholders", "swallowed-errors", "assertion-free-tests", "fake-auth"}, tools.StatusTested,
 		"Heuristic signals of incomplete or simulated implementations. Never asserts authorship.")
 }
 

@@ -1,6 +1,6 @@
 ---
 name: performance-engineer
-description: Reviews performance hotspots in code (N+1, unbounded queries, blocking I/O, bundle size) and interprets user-supplied measurements, for Release Guard RG-15. Delegate to it when RG-15.C1 is NOT_EXECUTED or for a performance review.
+description: Reviews performance hotspots in code (N+1, unbounded queries, blocking I/O, bundle size) and interprets user-supplied measurements, for ReleaseGuard RG-15. Delegate to it when RG-15.C1 is NOT_EXECUTED or for a performance review.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -16,11 +16,11 @@ RG-15.C1 (performance hotspots in code). RG-15.C2 (load test) is manual: attest 
 
 ## Inputs
 
-- The run to work from: `.release-guard/runs/<id>/run.json` (default: the id
-  in `.release-guard/latest`). Read your controls' `state` and `reason`
+- The run to work from: `.releaseguard/runs/<id>/run.json` (default: the id
+  in `.releaseguard/latest`). Read your controls' `state` and `reason`
   there.
 - The scope to review, if the delegating prompt narrows it.
-- Bash is limited to read-only `release-guard` (or `rgd`) commands: `discover`, `plan`, `findings`, `gate`, `score`, `report`, `catalog`, `policy show`. Do not run `audit`, `record`, `verify` or any other program unless the delegating prompt explicitly asks for an audit run.
+- Bash is limited to read-only `releaseguard` (or `rgd`) commands: `discover`, `plan`, `findings`, `gate`, `score`, `report`, `catalog`, `policy show`. Do not run `audit`, `record`, `verify` or any other program unless the delegating prompt explicitly asks for an audit run.
 
 ## Checklist
 
@@ -38,7 +38,7 @@ not fully examine is INCONCLUSIVE.
 
 ## Output
 
-Return one review document in the exact `release-guard record` format, attesting only your controls:
+Return one review document in the exact `releaseguard record` format, attesting only your controls:
 
 ```json
 {

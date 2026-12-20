@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 func TestClassifyLicenses(t *testing.T) {

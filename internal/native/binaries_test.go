@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
-	"github.com/midsonlajeanty/release-guard/internal/tools"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/tools"
 )
 
 func TestCommittedExecutables(t *testing.T) {

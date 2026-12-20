@@ -3,7 +3,7 @@ package remediation
 import (
 	"testing"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 func TestFileTheToolCannotReadIsNotVerified(t *testing.T) {

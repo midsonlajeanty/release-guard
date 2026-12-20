@@ -1,18 +1,18 @@
 version: 2
-project_name: release-guard
+project_name: releaseguard
 before:
   hooks:
     - go mod tidy
 builds:
-  - id: release-guard
-    main: ./cmd/release-guard
-    binary: release-guard
+  - id: releaseguard
+    main: ./cmd/releaseguard
+    binary: releaseguard
     env:
       - CGO_ENABLED=0
     flags:
       - -trimpath
     ldflags:
-      - -s -w -X github.com/midsonlajeanty/release-guard/internal/version.Version={{.Version}} -X github.com/midsonlajeanty/release-guard/internal/version.Commit={{.Commit}} -X github.com/midsonlajeanty/release-guard/internal/version.Date={{.Date}}
+      - -s -w -X github.com/midsonlajeanty/releaseguard/internal/version.Version={{.Version}} -X github.com/midsonlajeanty/releaseguard/internal/version.Commit={{.Commit}} -X github.com/midsonlajeanty/releaseguard/internal/version.Date={{.Date}}
     goos: [linux, darwin, windows]
     goarch: [amd64, arm64]
 archives:

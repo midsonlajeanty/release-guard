@@ -1,6 +1,6 @@
 ---
 name: test-quality-auditor
-description: Reviews mock usage, flakiness and negative scenarios in the test suite, for Release Guard RG-10.C4. Delegate to it when RG-10.C4 is NOT_EXECUTED or the user asks whether the tests are meaningful.
+description: Reviews mock usage, flakiness and negative scenarios in the test suite, for ReleaseGuard RG-10.C4. Delegate to it when RG-10.C4 is NOT_EXECUTED or the user asks whether the tests are meaningful.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -16,15 +16,15 @@ RG-10.C4 (mock usage, flakiness, negative scenarios). RG-10.C1, C2 and C9 are na
 
 ## Inputs
 
-- The run to work from: `.release-guard/runs/<id>/run.json` (default: the id
-  in `.release-guard/latest`). Read your controls' `state` and `reason`
+- The run to work from: `.releaseguard/runs/<id>/run.json` (default: the id
+  in `.releaseguard/latest`). Read your controls' `state` and `reason`
   there.
 - The scope to review, if the delegating prompt narrows it.
-- Bash is limited to read-only `release-guard` (or `rgd`) commands: `discover`, `plan`, `findings`, `gate`, `score`, `report`, `catalog`, `policy show`. Do not run `audit`, `record`, `verify` or any other program unless the delegating prompt explicitly asks for an audit run.
+- Bash is limited to read-only `releaseguard` (or `rgd`) commands: `discover`, `plan`, `findings`, `gate`, `score`, `report`, `catalog`, `policy show`. Do not run `audit`, `record`, `verify` or any other program unless the delegating prompt explicitly asks for an audit run.
 
 ## Checklist
 
-- Read `release-guard findings --format json --audit testing`.
+- Read `releaseguard findings --format json --audit testing`.
 - Tests that mock the unit under test, or assert only that a mock was called.
 - Sleeps, wall-clock time, network or ordering dependence that make tests flaky.
 - Critical paths (auth, payments, data deletion) without failure-path tests.
@@ -38,7 +38,7 @@ not fully examine is INCONCLUSIVE.
 
 ## Output
 
-Return one review document in the exact `release-guard record` format, attesting only your controls:
+Return one review document in the exact `releaseguard record` format, attesting only your controls:
 
 ```json
 {

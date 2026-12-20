@@ -15,8 +15,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/discovery"
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/discovery"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 func External() []Adapter {
@@ -150,10 +150,10 @@ func (semgrepAdapter) Definition() Definition {
 		Homepage: "https://semgrep.dev", License: "LGPL-2.1 (engine); registry rules under the Semgrep Rules License",
 		Capabilities: []string{"sast", "code-smells", "iac"}, Platforms: []string{"linux/amd64", "linux/arm64", "darwin/amd64", "darwin/arm64"},
 		Install: []string{"pipx install semgrep", "brew install semgrep", "uv tool install semgrep"},
-		Network: "rule download from the Semgrep registry when network=metadata; bundled Release Guard rules offline. Metrics disabled.",
+		Network: "rule download from the Semgrep registry when network=metadata; bundled ReleaseGuard rules offline. Metrics disabled.",
 		Risk:    RiskPassive, Timeout: 15 * time.Minute, Status: StatusTested, OutputFormat: "json",
 		OnError: "parse partial results; control marked ERROR when no output", VersionArgs: []string{"--version"},
-		Notes: "Release Guard ships its own Apache-2.0 rules; registry rules are fetched, never redistributed.",
+		Notes: "ReleaseGuard ships its own Apache-2.0 rules; registry rules are fetched, never redistributed.",
 	}
 }
 
@@ -338,10 +338,10 @@ func (gitleaksAdapter) Definition() Definition {
 	return Definition{
 		ID: "gitleaks", Name: "Gitleaks", Kind: "external", Binary: "gitleaks", Homepage: "https://github.com/gitleaks/gitleaks",
 		License: "MIT", Capabilities: []string{"secrets"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install gitleaks", "brew install gitleaks"}, Network: "none",
+		Install: []string{"releaseguard tools install gitleaks", "brew install gitleaks"}, Network: "none",
 		Risk: RiskPassive, Timeout: 10 * time.Minute, Status: StatusTested, OutputFormat: "json",
 		OnError: "control marked ERROR", VersionArgs: []string{"version"},
-		Notes: "Runs with --redact: secret values never reach Release Guard evidence.",
+		Notes: "Runs with --redact: secret values never reach ReleaseGuard evidence.",
 	}
 }
 
@@ -403,7 +403,7 @@ func (osvAdapter) Definition() Definition {
 	return Definition{
 		ID: "osv-scanner", Name: "OSV-Scanner", Kind: "external", Binary: "osv-scanner", Homepage: "https://google.github.io/osv-scanner/",
 		License: "Apache-2.0", Capabilities: []string{"dependency-vulnerabilities", "sbom"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install osv-scanner", "brew install osv-scanner"},
+		Install: []string{"releaseguard tools install osv-scanner", "brew install osv-scanner"},
 		Network: "sends package names and versions to api.osv.dev when network=metadata; offline mode needs a previously downloaded database",
 		Risk:    RiskPassive, Timeout: 10 * time.Minute, Status: StatusTested, OutputFormat: "json",
 		OnError: "exit 128 (no lockfile) leaves the control NOT_EXECUTED; other errors mark it ERROR", VersionArgs: []string{"--version"},
@@ -434,7 +434,7 @@ func (osvAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	osvUnreadable(rc.Root, &out)
 	if rc.Offline() && bytes.Contains(out.Stderr, []byte("no offline version of the OSV database")) {
 		out.Status = model.ExecNoInput
-		out.Reason = "offline mode without a cached vulnerability database: run 'release-guard tools update-db' once with network"
+		out.Reason = "offline mode without a cached vulnerability database: run 'releaseguard tools update-db' once with network"
 		return out, nil
 	}
 	if out.ExitCode == osvNoPackages {
@@ -598,7 +598,7 @@ func (trivyAdapter) Definition() Definition {
 	return Definition{
 		ID: "trivy", Name: "Trivy (config scanning)", Kind: "external", Binary: "trivy", Homepage: "https://trivy.dev",
 		License: "Apache-2.0", Capabilities: []string{"iac-misconfiguration", "dockerfile", "kubernetes", "terraform", "helm"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install trivy", "brew install trivy"},
+		Install: []string{"releaseguard tools install trivy", "brew install trivy"},
 		Network: "downloads the misconfiguration check bundle when network=metadata", Risk: RiskPassive,
 		Timeout: 15 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"--version"},
 		Notes: "Only `trivy config` is used; dependency vulnerabilities come from OSV-Scanner to avoid duplicate findings.",
@@ -763,7 +763,7 @@ func (actionlintAdapter) Definition() Definition {
 	return Definition{
 		ID: "actionlint", Name: "actionlint", Kind: "external", Binary: "actionlint", Homepage: "https://github.com/rhysd/actionlint",
 		License: "MIT", Capabilities: []string{"github-actions-validation"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install actionlint", "brew install actionlint"}, Network: "none",
+		Install: []string{"releaseguard tools install actionlint", "brew install actionlint"}, Network: "none",
 		Risk: RiskPassive, Timeout: 3 * time.Minute, Status: StatusTested, OutputFormat: "json",
 		OnError: "exit 1 means findings; higher codes mark the control ERROR", VersionArgs: []string{"-version"},
 	}
@@ -820,7 +820,7 @@ func (hadolintAdapter) Definition() Definition {
 	return Definition{
 		ID: "hadolint", Name: "Hadolint", Kind: "external", Binary: "hadolint", Homepage: "https://github.com/hadolint/hadolint",
 		License: "GPL-3.0 (invoked as a separate program, never linked or redistributed)", Capabilities: []string{"dockerfile-lint"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install hadolint", "brew install hadolint"}, Network: "none",
+		Install: []string{"releaseguard tools install hadolint", "brew install hadolint"}, Network: "none",
 		Risk: RiskPassive, Timeout: 3 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"--version"},
 	}
 }
@@ -873,7 +873,7 @@ func (shellcheckAdapter) Definition() Definition {
 	return Definition{
 		ID: "shellcheck", Name: "ShellCheck", Kind: "external", Binary: "shellcheck", Homepage: "https://www.shellcheck.net",
 		License: "GPL-3.0 (invoked as a separate program, never linked or redistributed)", Capabilities: []string{"shell-lint"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install shellcheck", "brew install shellcheck", "apt install shellcheck"}, Network: "none",
+		Install: []string{"releaseguard tools install shellcheck", "brew install shellcheck", "apt install shellcheck"}, Network: "none",
 		Risk: RiskPassive, Timeout: 5 * time.Minute, Status: StatusTested, OutputFormat: "json1",
 		OnError: "exit 1 means findings; higher codes mark the control ERROR", VersionArgs: []string{"--version"},
 	}
@@ -944,7 +944,7 @@ func (ruffAdapter) Definition() Definition {
 	return Definition{
 		ID: "ruff", Name: "Ruff", Kind: "external", Binary: "ruff", Homepage: "https://docs.astral.sh/ruff/",
 		License: "MIT", Capabilities: []string{"python-lint"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install ruff", "pipx install ruff", "brew install ruff"}, Network: "none",
+		Install: []string{"releaseguard tools install ruff", "pipx install ruff", "brew install ruff"}, Network: "none",
 		Risk: RiskPassive, Timeout: 5 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"--version"},
 		Notes: "Honors the project's Ruff configuration, which cannot load code.",
 	}

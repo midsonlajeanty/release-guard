@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 var extensions = map[string]string{"md": "md", "markdown": "md", "json": "json", "html": "html", "sarif": "sarif", "junit": "junit.xml", "terminal": "txt"}

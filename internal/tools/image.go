@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 // TraitImage is set by --image, never by the content of the project.
@@ -33,7 +33,7 @@ func (imageAdapter) Definition() Definition {
 	return Definition{
 		ID: "trivy-image", Name: "Trivy (container image)", Kind: "external", Binary: "trivy", Homepage: "https://trivy.dev",
 		License: "Apache-2.0", Capabilities: []string{"container-image-vulnerabilities"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install trivy", "brew install trivy"}, Network: "downloads the vulnerability database of Trivy when network=metadata",
+		Install: []string{"releaseguard tools install trivy", "brew install trivy"}, Network: "downloads the vulnerability database of Trivy when network=metadata",
 		Risk: RiskPassive, Timeout: 15 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"--version"},
 		Notes: "Needs --image with an image built on this machine: it is read from the local Docker or Podman, never pulled from a registry. Checks the packages of the operating system of the image; the dependencies of the project come from OSV-Scanner. With --offline, the database Trivy downloaded before is used.",
 	}

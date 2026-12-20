@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/discovery"
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/discovery"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 type rubocopAdapter struct{}
@@ -21,7 +21,7 @@ func (rubocopAdapter) Definition() Definition {
 		License: "MIT", Capabilities: []string{"ruby-lint"}, Platforms: allPlatforms,
 		Install: []string{"gem install rubocop"}, Network: "none",
 		Risk: RiskPassive, Timeout: 10 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"--version"},
-		Notes: "Runs only the Lint and Security cops, with settings of Release Guard: the .rubocop.yml of the project is ignored, as its require entries load Ruby code. Style is not checked.",
+		Notes: "Runs only the Lint and Security cops, with settings of ReleaseGuard: the .rubocop.yml of the project is ignored, as its require entries load Ruby code. Style is not checked.",
 	}
 }
 

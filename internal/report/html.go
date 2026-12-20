@@ -7,7 +7,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 //go:embed assets/report.html.tmpl

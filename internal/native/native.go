@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
-	"github.com/midsonlajeanty/release-guard/internal/tools"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/tools"
 )
 
 const (
@@ -27,7 +27,7 @@ func define(id, name string, caps []string, status tools.Status, notes string) t
 	return tools.Definition{
 		ID: id, Name: name, Kind: "native", License: "Apache-2.0", Capabilities: caps,
 		Platforms: []string{"all"}, Network: "none", Risk: tools.RiskPassive, Timeout: 5 * time.Minute,
-		Status: status, OutputFormat: "release-guard findings", OnError: "control marked ERROR", Notes: notes,
+		Status: status, OutputFormat: "releaseguard findings", OnError: "control marked ERROR", Notes: notes,
 	}
 }
 
@@ -37,7 +37,7 @@ func finish(id string, findings []tools.RawFinding, attest map[string]model.Stat
 		Findings []tools.RawFinding     `json:"findings"`
 		Attest   map[string]model.State `json:"attest,omitempty"`
 	}{id, findings, attest}, "", "  ")
-	return tools.Output{Command: []string{"release-guard", "native", id}, Raw: raw, Findings: findings, Status: model.ExecOK, Attest: attest}
+	return tools.Output{Command: []string{"releaseguard", "native", id}, Raw: raw, Findings: findings, Status: model.ExecOK, Attest: attest}
 }
 
 type fileVisitor func(rel string, lines []string, content []byte)

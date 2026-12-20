@@ -6,7 +6,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/midsonlajeanty/release-guard/internal/discovery"
+	"github.com/midsonlajeanty/releaseguard/internal/discovery"
 )
 
 //go:embed rules/semgrep/*.yaml

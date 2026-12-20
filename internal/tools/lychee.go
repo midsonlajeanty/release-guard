@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 type lycheeAdapter struct{}
@@ -20,7 +20,7 @@ func (lycheeAdapter) Definition() Definition {
 	return Definition{
 		ID: "lychee", Name: "lychee", Kind: "external", Binary: "lychee", Homepage: "https://lychee.cli.rs",
 		License: "MIT OR Apache-2.0", Capabilities: []string{"link-check"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install lychee", "cargo install --locked lychee"}, Network: "none",
+		Install: []string{"releaseguard tools install lychee", "cargo install --locked lychee"}, Network: "none",
 		Risk: RiskPassive, Timeout: 3 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"--version"},
 		Notes: "Checks links between files of the project and their anchors, always offline: web links are never requested. Links that start with / or leave the project are not judged. The project's lychee.toml and .lycheeignore are ignored.",
 	}

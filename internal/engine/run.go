@@ -14,12 +14,12 @@ import (
 	"sync"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/discovery"
-	"github.com/midsonlajeanty/release-guard/internal/model"
-	"github.com/midsonlajeanty/release-guard/internal/policy"
-	"github.com/midsonlajeanty/release-guard/internal/redact"
-	"github.com/midsonlajeanty/release-guard/internal/tools"
-	"github.com/midsonlajeanty/release-guard/internal/version"
+	"github.com/midsonlajeanty/releaseguard/internal/discovery"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/policy"
+	"github.com/midsonlajeanty/releaseguard/internal/redact"
+	"github.com/midsonlajeanty/releaseguard/internal/tools"
+	"github.com/midsonlajeanty/releaseguard/internal/version"
 )
 
 const defaultToolTimeout = 10 * time.Minute
@@ -39,7 +39,7 @@ func Execute(ctx context.Context, p *Plan) (*model.AuditRun, error) {
 	if err != nil {
 		return nil, err
 	}
-	tmp, err := os.MkdirTemp("", "release-guard-")
+	tmp, err := os.MkdirTemp("", "releaseguard-")
 	if err != nil {
 		return nil, err
 	}
@@ -288,7 +288,7 @@ func randomHex(n int) string {
 	return hex.EncodeToString(b)
 }
 
-var ErrNoRun = errors.New("no audit run found; run `release-guard audit` first")
+var ErrNoRun = errors.New("no audit run found; run `releaseguard audit` first")
 
 var suppressionNames = []string{
 	".gitleaks.toml", ".gitleaksignore", ".semgrepignore", ".trivyignore", ".trivyignore.yaml",

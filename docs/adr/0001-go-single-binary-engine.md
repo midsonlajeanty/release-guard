@@ -5,7 +5,7 @@
 
 ## Context
 
-Release Guard must run on developer machines, CI runners and inside AI agent sessions, on Linux, macOS and Windows, against projects in any language. It orchestrates external scanners, enforces permissions and produces a reproducible decision. Candidates were Go, Rust, Python and TypeScript.
+ReleaseGuard must run on developer machines, CI runners and inside AI agent sessions, on Linux, macOS and Windows, against projects in any language. It orchestrates external scanners, enforces permissions and produces a reproducible decision. Candidates were Go, Rust, Python and TypeScript.
 
 ## Decision
 

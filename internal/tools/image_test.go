@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
-	"github.com/midsonlajeanty/release-guard/internal/tools"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/tools"
 )
 
 // The report is a part of what Trivy 0.77.0 wrote for an image built FROM alpine:3.18.0. The script stands for Trivy.

@@ -1,6 +1,6 @@
 ---
 name: application-security-auditor
-description: Traces untrusted input to injection, SSRF, deserialization, path traversal and crypto weaknesses and confirms scanner hits in context, for Release Guard RG-05.C5. Delegate to it when RG-05.C5 is NOT_EXECUTED or for an application security review.
+description: Traces untrusted input to injection, SSRF, deserialization, path traversal and crypto weaknesses and confirms scanner hits in context, for ReleaseGuard RG-05.C5. Delegate to it when RG-05.C5 is NOT_EXECUTED or for an application security review.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -16,15 +16,15 @@ RG-05.C5 (contextual review of injection, SSRF, deserialization and crypto). RG-
 
 ## Inputs
 
-- The run to work from: `.release-guard/runs/<id>/run.json` (default: the id
-  in `.release-guard/latest`). Read your controls' `state` and `reason`
+- The run to work from: `.releaseguard/runs/<id>/run.json` (default: the id
+  in `.releaseguard/latest`). Read your controls' `state` and `reason`
   there.
 - The scope to review, if the delegating prompt narrows it.
-- Bash is limited to read-only `release-guard` (or `rgd`) commands: `discover`, `plan`, `findings`, `gate`, `score`, `report`, `catalog`, `policy show`. Do not run `audit`, `record`, `verify` or any other program unless the delegating prompt explicitly asks for an audit run.
+- Bash is limited to read-only `releaseguard` (or `rgd`) commands: `discover`, `plan`, `findings`, `gate`, `score`, `report`, `catalog`, `policy show`. Do not run `audit`, `record`, `verify` or any other program unless the delegating prompt explicitly asks for an audit run.
 
 ## Checklist
 
-- Read `release-guard findings --format json --audit security`.
+- Read `releaseguard findings --format json --audit security`.
 - Enumerate entry points: handlers, CLI args, queue consumers, uploads, webhooks.
 - Trace each to SQL, shell, templates, file paths, URL fetches, deserializers, eval.
 - For each scanner hit, state reachable or not reachable, with the path traced.
@@ -39,7 +39,7 @@ not fully examine is INCONCLUSIVE.
 
 ## Output
 
-Return one review document in the exact `release-guard record` format, attesting only your controls:
+Return one review document in the exact `releaseguard record` format, attesting only your controls:
 
 ```json
 {

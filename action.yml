@@ -1,5 +1,5 @@
-name: Release Guard
-description: Run Release Guard audits and evaluate the release gate
+name: ReleaseGuard
+description: Run ReleaseGuard audits and evaluate the release gate
 branding:
   icon: shield
   color: blue
@@ -21,7 +21,7 @@ inputs:
     default: "false"
   out:
     description: Directory for reports
-    default: release-guard-report
+    default: releaseguard-report
 outputs:
   decision:
     description: Release decision
@@ -31,7 +31,7 @@ runs:
   steps:
     - shell: bash
       working-directory: ${{ github.action_path }}
-      run: go build -trimpath -o "$RUNNER_TEMP/release-guard" ./cmd/release-guard
+      run: go build -trimpath -o "$RUNNER_TEMP/releaseguard" ./cmd/releaseguard
     - id: gate
       shell: bash
       env:
@@ -49,9 +49,9 @@ runs:
         if [ "$RG_STRICT" = "true" ]; then args+=(--strict); fi
         read -r -a audits <<< "$RG_AUDITS"
         set +e
-        "$RUNNER_TEMP/release-guard" "${args[@]}" "${audits[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+        "$RUNNER_TEMP/releaseguard" "${args[@]}" "${audits[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
         code=${PIPESTATUS[0]}
         set -e
-        decision=$(jq -r '.gate.decision' "$RG_OUT/release-guard-report.json" 2>/dev/null || echo ERROR)
+        decision=$(jq -r '.gate.decision' "$RG_OUT/releaseguard-report.json" 2>/dev/null || echo ERROR)
         echo "decision=$decision" >> "$GITHUB_OUTPUT"
         exit "$code"
