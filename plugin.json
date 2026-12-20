@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "release-guard",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "description": "Evidence-driven release readiness audits: real scanners, normalized findings, scores and a release gate, driven by agents through the release-guard CLI.",
   "author": {
     "name": "Release Guard contributors"
