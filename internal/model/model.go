@@ -338,28 +338,29 @@ type RiskAcceptance struct {
 }
 
 type AuditRun struct {
-	SchemaVersion string           `json:"schema_version"`
-	RunID         string           `json:"run_id"`
-	GuardVersion  string           `json:"release_guard_version"`
-	StartedAt     time.Time        `json:"started_at"`
-	FinishedAt    time.Time        `json:"finished_at"`
-	Root          string           `json:"root"`
-	Revision      Revision         `json:"revision"`
-	Profile       string           `json:"profile"`
-	ConfigHash    string           `json:"config_hash"`
-	Selection     []string         `json:"selection,omitempty"`
-	Permissions   Permissions      `json:"permissions"`
-	Project       ProjectProfile   `json:"project"`
-	Audits        []AuditResult    `json:"audits"`
-	Executions    []ToolExecution  `json:"executions"`
-	Findings      []Finding        `json:"findings"`
-	Evidence      []Evidence       `json:"evidence"`
-	AcceptedRisks []RiskAcceptance `json:"accepted_risks,omitempty"`
-	Score         Score            `json:"score"`
-	Gate          GateResult       `json:"gate"`
-	Partial       bool             `json:"partial"`
-	Suppressions  []string         `json:"suppressions,omitempty"`
-	BaselineRunID string           `json:"baseline_run_id,omitempty"`
+	SchemaVersion  string           `json:"schema_version"`
+	RunID          string           `json:"run_id"`
+	GuardVersion   string           `json:"release_guard_version"`
+	StartedAt      time.Time        `json:"started_at"`
+	FinishedAt     time.Time        `json:"finished_at"`
+	Root           string           `json:"root"`
+	Revision       Revision         `json:"revision"`
+	Profile        string           `json:"profile"`
+	ConfigHash     string           `json:"config_hash"`
+	Selection      []string         `json:"selection,omitempty"`
+	Permissions    Permissions      `json:"permissions"`
+	Project        ProjectProfile   `json:"project"`
+	Audits         []AuditResult    `json:"audits"`
+	Executions     []ToolExecution  `json:"executions"`
+	Findings       []Finding        `json:"findings"`
+	Evidence       []Evidence       `json:"evidence"`
+	AcceptedRisks  []RiskAcceptance `json:"accepted_risks,omitempty"`
+	Score          Score            `json:"score"`
+	Gate           GateResult       `json:"gate"`
+	Partial        bool             `json:"partial"`
+	Suppressions   []string         `json:"suppressions,omitempty"`
+	BaselineRunID  string           `json:"baseline_run_id,omitempty"`
+	IgnoredReviews int              `json:"ignored_reviews,omitempty"`
 }
 
 type Permissions struct {

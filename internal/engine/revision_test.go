@@ -2,6 +2,7 @@ package engine
 
 import (
 	"context"
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -123,5 +124,41 @@ func TestTreeFingerprintIsBoundToTheMachine(t *testing.T) {
 	t.Setenv("RELEASEGUARD_HOME", t.TempDir())
 	if first != again || first == treeFingerprint(root) {
 		t.Fatal("the same tree must give the same fingerprint on one machine and a different one elsewhere")
+	}
+}
+
+func TestShippedReviewsCountOnlyWhenSealedHereOrCommitted(t *testing.T) {
+	t.Setenv("RELEASEGUARD_HOME", t.TempDir())
+	root := gitProject(t)
+	ctx := context.Background()
+	rev := Revision(ctx, root)
+	shipped := Reviews{Items: []Review{{Reviewer: "agent:x", Revision: rev.Key(), Controls: []ReviewControl{{ID: "RG-01.C1", State: model.StatePass, Summary: "s"}}}}}
+	data, _ := json.Marshal(shipped)
+	put(t, root, filepath.Join(StateDir, "reviews.json"), string(data), 0o600)
+	load := func() (*Reviews, int) {
+		t.Helper()
+		rs, err := LoadReviews(root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return rs, rs.trusted(ctx, root)
+	}
+	if rs, ignored := load(); ignored != 1 || len(rs.Items) != 0 {
+		t.Fatalf("an untracked shipped review was trusted: ignored %d, kept %d", ignored, len(rs.Items))
+	}
+	if err := RecordReview(root, Review{Reviewer: "agent:y", Controls: []ReviewControl{{ID: "RG-01.C2", State: model.StatePass, Summary: "s"}}}, rev); err != nil {
+		t.Fatal(err)
+	}
+	if rs, ignored := load(); ignored != 1 || len(rs.Items) != 1 || rs.Items[0].Reviewer != "agent:y" {
+		t.Fatalf("a review recorded here was not kept alone: ignored %d, %+v", ignored, rs.Items)
+	}
+	t.Setenv("RELEASEGUARD_HOME", t.TempDir())
+	if _, ignored := load(); ignored != 2 {
+		t.Fatalf("a review sealed on another machine was trusted: ignored %d", ignored)
+	}
+	gitIn(t, root, "add", "-f", filepath.Join(StateDir, "reviews.json"))
+	gitIn(t, root, "commit", "-qm", "reviews")
+	if rs, ignored := load(); ignored != 0 || len(rs.Items) != 2 {
+		t.Fatalf("committed reviews were dropped: ignored %d, kept %d", ignored, len(rs.Items))
 	}
 }

@@ -66,6 +66,7 @@ func Execute(ctx context.Context, p *Plan) (*model.AuditRun, error) {
 	if err != nil {
 		return nil, err
 	}
+	run.IgnoredReviews = reviews.trusted(ctx, p.Root)
 	attest := map[string]attestation{}
 	reviewed, err := reviews.apply(p, attest)
 	if err != nil {

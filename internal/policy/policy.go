@@ -389,6 +389,9 @@ func limits(run *model.AuditRun, eff Effective) []string {
 	if run.Project.Has(model.TraitPrivate) {
 		out = append(out, "Audited as a private project (--private): open-source checks were left out (branch protection and code review on GitHub, project license, SECURITY.md).")
 	}
+	if run.IgnoredReviews > 0 {
+		out = append(out, fmt.Sprintf("%d recorded review(s) in reviews.json were ignored: they were not recorded on this machine and reviews.json is not committed unchanged in git.", run.IgnoredReviews))
+	}
 	if len(run.Suppressions) > 0 {
 		out = append(out, "Scanners honored suppression files committed in the repository: "+strings.Join(run.Suppressions, ", ")+". Review them as part of the release.")
 	}
