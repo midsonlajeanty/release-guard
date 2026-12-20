@@ -15,7 +15,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/midsonlajeanty/release-guard/internal/execx"
+	"github.com/midsonlajeanty/release-guard/internal/gitx"
 	"github.com/midsonlajeanty/release-guard/internal/model"
 )
 
@@ -60,16 +60,16 @@ type oasdiffLocation struct {
 }
 
 func (oasdiffAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
-	git, ok := execx.LookPath("git")
+	git, ok := gitx.Open(ctx, rc.Root)
 	if !ok {
 		return Output{Status: model.ExecNoInput, Reason: "git is needed to read the last release"}, nil
 	}
-	tag := lastRelease(ctx, git, rc.Root)
+	tag := lastRelease(ctx, git)
 	if tag == "" {
 		return Output{Status: model.ExecNoInput, Reason: "no earlier release tag to compare with (a shallow clone has none)"}, nil
 	}
 	released := func(rel string) ([]byte, error) {
-		return gitOutput(ctx, git, rc.Root, "cat-file", "blob", tag+":./"+rel)
+		return git.Output(ctx, maxSpecBytes, "cat-file", "blob", tag+":./"+rel)
 	}
 	combined := Output{Status: model.ExecOK}
 	compared := 0
@@ -157,38 +157,25 @@ func breakingChange(changes []oasdiffChange, spec, tag string) RawFinding {
 }
 
 // lastRelease starts before HEAD when HEAD itself is tagged, so a release is compared with the one before it.
-func lastRelease(ctx context.Context, git, root string) string {
+func lastRelease(ctx context.Context, git *gitx.Repo) string {
 	describe := []string{"describe", "--tags", "--abbrev=0", "--match", "*[0-9]*.[0-9]*", "--exclude", "*-rc*", "--exclude", "*-beta*", "--exclude", "*-alpha*"}
 	from := "HEAD"
-	if _, err := gitOutput(ctx, git, root, append(describe, "--exact-match", from)...); err == nil {
+	if _, err := git.Output(ctx, 0, append(describe, "--exact-match", from)...); err == nil {
 		from = "HEAD^"
 	}
-	out, err := gitOutput(ctx, git, root, append(describe, from)...)
+	out, err := git.Output(ctx, 0, append(describe, from)...)
 	if err != nil {
 		return ""
 	}
 	return strings.TrimSpace(string(out))
 }
 
-// gitOutput is for commands that read objects only: describe and cat-file run no hook, filter or textconv program of the repository.
-func gitOutput(ctx context.Context, git, root string, args ...string) ([]byte, error) {
-	res, err := execx.Run(ctx, execx.Command{Path: git, Args: append([]string{"-C", root}, args...), Timeout: time.Minute, MaxOutput: maxSpecBytes})
-	if err != nil {
-		return nil, err
-	}
-	if res.ExitCode != 0 || res.TimedOut || res.Canceled || res.Truncated {
-		return nil, fmt.Errorf("git %s failed", args[0])
-	}
-	return res.Stdout, nil
-}
-
-// TrackedFiles lists the regular files git tracks below root. fsmonitor is off because the configuration of a repository can make it a program.
 func TrackedFiles(ctx context.Context, root string) ([]string, error) {
-	git, ok := execx.LookPath("git")
+	git, ok := gitx.Open(ctx, root)
 	if !ok {
 		return nil, errors.New("git is not installed")
 	}
-	raw, err := gitOutput(ctx, git, root, "-c", "core.fsmonitor=false", "ls-files", "--stage", "-z")
+	raw, err := git.Output(ctx, maxSpecBytes, "ls-files", "--stage", "-z")
 	if err != nil {
 		return nil, errors.New("not a git repository, or git cannot read it")
 	}
