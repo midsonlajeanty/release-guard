@@ -101,6 +101,9 @@ func (r Review) Validate() error {
 	if strings.TrimSpace(r.Reviewer) == "" {
 		errs = append(errs, "reviewer is required (for example agent:application-security-auditor or human:jane)")
 	}
+	if r.Kind != "" && r.Kind != reviewerKind(r.Reviewer) {
+		errs = append(errs, fmt.Sprintf("kind %q does not match the reviewer; leave it out", r.Kind))
+	}
 	allowed := map[model.State]bool{model.StatePass: true, model.StateFail: true, model.StateWarning: true, model.StateInconclusive: true}
 	withFinding := map[string]bool{}
 	for _, f := range r.Findings {
@@ -167,18 +170,39 @@ func RecordReview(root string, r Review, revision model.Revision) error {
 	}
 	r.Revision = revision.Key()
 	r.RecordedAt = time.Now().UTC()
-	if r.Kind == "" {
-		r.Kind = "agent"
-		if strings.HasPrefix(r.Reviewer, "human:") {
-			r.Kind = "manual"
-		}
-	}
+	r.Kind = reviewerKind(r.Reviewer)
+	redactReview(&r)
 	all.Items = append(all.Items, r)
 	data, err := json.MarshalIndent(all, "", "  ")
 	if err != nil {
 		return err
 	}
 	return WriteFileAtomic(reviewsPath(root), data)
+}
+
+func reviewerKind(reviewer string) string {
+	if strings.HasPrefix(reviewer, "human:") {
+		return "manual"
+	}
+	return "agent"
+}
+
+// redactReview runs before writing because reviews.json is the one state file kept in git.
+func redactReview(r *Review) {
+	for i := range r.Controls {
+		c := &r.Controls[i]
+		c.Summary = redact.String(c.Summary)
+		for j := range c.Evidence {
+			c.Evidence[j] = redact.String(c.Evidence[j])
+		}
+	}
+	for i := range r.Findings {
+		f := &r.Findings[i]
+		f.Title, f.Description, f.Recommendation = redact.String(f.Title), redact.String(f.Description), redact.String(f.Recommendation)
+	}
+	for i := range r.Triage {
+		r.Triage[i].Reason = redact.String(r.Triage[i].Reason)
+	}
 }
 
 // apply re-validates stored reviews: reviews.json can be edited by hand, and
@@ -194,16 +218,13 @@ func (rs *Reviews) apply(p *Plan, attest map[string]attestation) ([]model.Findin
 		if err := r.Validate(); err != nil {
 			return nil, fmt.Errorf("%s: review by %s: %w", reviewsPath(p.Root), r.Reviewer, err)
 		}
-		if r.Kind != "agent" && r.Kind != "manual" || (r.Kind == "manual") != strings.HasPrefix(r.Reviewer, "human:") {
-			return nil, fmt.Errorf("%s: review by %s: kind %q does not match the reviewer", reviewsPath(p.Root), r.Reviewer, r.Kind)
-		}
 		for _, c := range r.Controls {
 			if active[c.ID] {
 				attest[c.ID] = attestation{state: c.State, reviewer: r.Reviewer, summary: c.Summary}
 			}
 		}
 		source := model.SourceAgent
-		if r.Kind == "manual" {
+		if reviewerKind(r.Reviewer) == "manual" {
 			source = model.SourceManual
 		}
 		for _, f := range r.Findings {

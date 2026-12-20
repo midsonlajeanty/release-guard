@@ -300,7 +300,6 @@ func TestStoredReviewsAreValidatedWhenApplied(t *testing.T) {
 		"tool control":  {Reviewer: "agent:x", Kind: "agent", Controls: []ReviewControl{{ID: "RG-05.C1", State: model.StatePass, Summary: "s"}}},
 		"invalid state": {Reviewer: "agent:x", Kind: "agent", Controls: []ReviewControl{{ID: "RG-05.C5", State: "GREAT", Summary: "s"}}},
 		"forged manual": {Reviewer: "agent:x", Kind: "manual", Controls: []ReviewControl{{ID: "RG-05.C5", State: model.StatePass, Summary: "s"}}},
-		"missing kind":  {Reviewer: "agent:x", Controls: []ReviewControl{{ID: "RG-05.C5", State: model.StatePass, Summary: "s"}}},
 	}
 	for name, r := range cases {
 		r.Revision = p.Revision.Key()
@@ -365,5 +364,27 @@ func TestLineCacheSkipsHugeFiles(t *testing.T) {
 	c := newLineCache(root)
 	if c.get("big.py", 1) != "" || c.get("small.py", 2) != "b" {
 		t.Fatal("huge files must stay out of the line cache, small ones must be read")
+	}
+}
+
+func TestRecordRefusesAMismatchedKind(t *testing.T) {
+	if _, err := ParseReview([]byte(`{"reviewer":"agent:x","kind":"manual","controls":[{"id":"RG-05.C5","state":"PASS","summary":"s"}]}`)); err == nil {
+		t.Fatal("a kind that does not match the reviewer must be refused at record time")
+	}
+}
+
+func TestRecordedReviewIsRedacted(t *testing.T) {
+	root := t.TempDir()
+	key := "AKIA" + "ABCDEFGHIJKLMNOP"
+	r := Review{Reviewer: "agent:x", Findings: []ReviewFinding{{ControlID: "RG-05.C5", Title: "key " + key, Severity: model.SeverityLow, Confidence: model.ConfidenceHigh}}}
+	if err := RecordReview(root, r, model.Revision{Commit: "abc"}); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(reviewsPath(root))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(data), key) {
+		t.Fatal("reviews.json kept a secret")
 	}
 }
