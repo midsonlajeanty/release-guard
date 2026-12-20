@@ -1,6 +1,6 @@
 # ReleaseGuard
 
-ReleaseGuard (`releaseguard`, alias `rgd`; never `rg`, which is ripgrep)
+ReleaseGuard (`releaseguard`)
 audits a project for release readiness with scanners, built-in checks and
 recorded reviews, then evaluates a policy gate.
 

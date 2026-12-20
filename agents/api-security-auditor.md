@@ -20,7 +20,7 @@ RG-07.C3 (authorization, exposure and rate limiting per endpoint). RG-07.C1, C2,
   in `.releaseguard/latest`). Read your controls' `state` and `reason`
   there.
 - The scope to review, if the delegating prompt narrows it.
-- Bash is limited to read-only `releaseguard` (or `rgd`) commands: `discover`, `plan`, `findings`, `gate`, `score`, `report`, `catalog`, `policy show`. Do not run `audit`, `record`, `verify` or any other program unless the delegating prompt explicitly asks for an audit run.
+- Bash is limited to read-only `releaseguard` commands: `discover`, `plan`, `findings`, `gate`, `score`, `report`, `catalog`, `policy show`. Do not run `audit`, `record`, `verify` or any other program unless the delegating prompt explicitly asks for an audit run.
 
 ## Checklist
 

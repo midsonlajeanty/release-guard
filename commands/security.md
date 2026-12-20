@@ -1,7 +1,7 @@
 ---
 description: Run the ReleaseGuard security audits and contextual security reviews (AppSec, auth, API, data integrity)
 argument-hint: "[path or focus] [--target URL only for an environment you own or are authorized to test]"
-allowed-tools: Bash(releaseguard:*), Bash(rgd:*), Read, Grep, Glob, Write
+allowed-tools: Bash(releaseguard:*), Read, Grep, Glob, Write
 ---
 
 Use the `releaseguard-security` skill.

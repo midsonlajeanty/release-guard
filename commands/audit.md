@@ -1,7 +1,7 @@
 ---
 description: Audit the project for release readiness with ReleaseGuard and report the evidence-based decision
 argument-hint: "[audit slugs...] [--profile quick|standard|comprehensive|production|high-assurance]"
-allowed-tools: Bash(releaseguard:*), Bash(rgd:*), Read, Grep, Glob, Write
+allowed-tools: Bash(releaseguard:*), Read, Grep, Glob, Write
 ---
 
 Use the `releaseguard` skill to audit this project.

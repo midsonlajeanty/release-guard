@@ -24,7 +24,7 @@ delegating prompt passes to you.
 
 - The user's request (scope, profile, any authorized target).
 - Optionally an existing run: `.releaseguard/runs/<id>/run.json`.
-- Bash is limited to `releaseguard` (or `rgd`) commands.
+- Bash is limited to `releaseguard` commands.
 - Write is limited to review files under `.releaseguard/`, for example
   `.releaseguard/review-security.json`. Never write anywhere else.
 

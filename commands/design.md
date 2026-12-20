@@ -1,7 +1,7 @@
 ---
 description: Run the ReleaseGuard UI design, UX and accessibility audits and heuristic reviews
 argument-hint: "[screens, journeys or paths to focus on]"
-allowed-tools: Bash(releaseguard:*), Bash(rgd:*), Read, Grep, Glob, Write
+allowed-tools: Bash(releaseguard:*), Read, Grep, Glob, Write
 ---
 
 Use the `releaseguard-design` skill.

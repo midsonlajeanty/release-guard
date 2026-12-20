@@ -1,7 +1,7 @@
 ---
 description: Run the ReleaseGuard production go/no-go gate and write release notes with the decision limits
 argument-hint: "[--allow-exec only if you consent to running project code]"
-allowed-tools: Bash(releaseguard:*), Bash(rgd:*), Read, Grep, Glob, Write
+allowed-tools: Bash(releaseguard:*), Read, Grep, Glob, Write
 ---
 
 Use the `releaseguard-release` skill.
