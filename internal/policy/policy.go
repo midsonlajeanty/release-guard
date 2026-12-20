@@ -145,6 +145,13 @@ func Resolve(name string, cfg *config.Config) (Effective, error) {
 			eff.Relaxations = append(eff.Relaxations, "tools disabled in mandatory audit "+a.Slug+": "+strings.Join(off, ", "))
 		}
 	}
+	if r := cfg.Tools.Semgrep.RegistryRulesets; r != nil && !slices.Contains(r, "p/default") {
+		replacement := strings.Join(r, ", ")
+		if replacement == "" {
+			replacement = "nothing"
+		}
+		eff.Relaxations = append(eff.Relaxations, "Semgrep default rules (p/default) replaced by "+replacement)
+	}
 	for sevName, limit := range cfg.Thresholds.MaxOpen {
 		sev, _ := model.ParseSeverity(sevName)
 		if cur, blocking := eff.BlockOpen[sev]; blocking && limit > cur {

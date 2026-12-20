@@ -9,6 +9,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -158,6 +159,8 @@ func Parse(data []byte) (*Config, error) {
 	return &cfg, nil
 }
 
+var registryRuleset = regexp.MustCompile(`^(p|r)/[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$`)
+
 var knownProfiles = map[string]bool{"quick": true, "standard": true, "comprehensive": true, "production": true, "high-assurance": true, "custom": true}
 
 var knownFormats = map[string]bool{"terminal": true, "md": true, "markdown": true, "json": true, "html": true, "sarif": true, "junit": true}
@@ -170,6 +173,11 @@ func (c *Config) Validate() error {
 	}
 	if c.Profile != "" && !knownProfiles[c.Profile] {
 		add("unknown profile %q", c.Profile)
+	}
+	for _, r := range c.Tools.Semgrep.RegistryRulesets {
+		if !registryRuleset.MatchString(r) {
+			add("tools.semgrep.registry_rulesets: %q is not a Semgrep registry id (p/<name> or r/<rule>)", r)
+		}
 	}
 	cat := catalog.MustLoad()
 	for _, group := range [][]string{c.Audits.Include, c.Audits.Exclude, c.Audits.Mandatory} {

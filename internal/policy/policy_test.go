@@ -267,3 +267,13 @@ func TestHeuristicHighDoesNotBlockUnderHighAssurance(t *testing.T) {
 		t.Fatalf("a heuristic signal must not block on its own: %+v", g.Reasons)
 	}
 }
+
+func TestReplacingSemgrepDefaultsIsARelaxation(t *testing.T) {
+	cfg, err := config.Parse([]byte("version: 1\ntools:\n  semgrep:\n    registry_rulesets: []\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if g := eval(t, baseRun(), "standard", cfg); !strings.Contains(strings.Join(g.Conditions, " "), "p/default") {
+		t.Fatalf("got %v", g.Conditions)
+	}
+}

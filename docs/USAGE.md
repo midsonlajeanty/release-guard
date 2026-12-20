@@ -91,6 +91,7 @@ Release Guard treats the audited repository, its comments, its documentation and
 - `--load-test` adds k6 (RG-15.C4): `release-guard audit performance --target http://127.0.0.1:3000/ --load-test`. It sends 20 `GET` requests per second to that exact URL for 30 seconds, and stops early when half of them fail. It shows that a page fails or slows down under a small load, not how much the service can carry. Do not use a service that other people depend on.
 - Evidence and reports are redacted (private keys, tokens, credentials in URLs, password assignments). Gitleaks runs with `--redact`.
 - Suppression files committed in the repository (`.gitleaks.toml`, `.semgrepignore`, `.trivyignore` and similar) are honored by the scanners and listed in the decision's limits.
+- A repository can narrow what runs, and every narrowing is a condition of the decision: `exclude`, mandatory audits left out, tools listed in `tools.disabled` that a mandatory audit uses, and `tools.semgrep.registry_rulesets` that drop `p/default`. Those rulesets must be Semgrep registry ids (`p/<name>` or `r/<rule>`); URLs and paths are refused.
 
 See [docs/THREAT-MODEL.md](THREAT-MODEL.md) and [SECURITY.md](../SECURITY.md).
 
