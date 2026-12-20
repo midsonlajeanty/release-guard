@@ -32,6 +32,7 @@ func TestParseRejects(t *testing.T) {
 		"exception no reason":  "version: 1\nexceptions:\n  - {id: E1, rule_id: x, owner: team}\n",
 		"exception bad expiry": "version: 1\nexceptions:\n  - {id: E1, rule_id: x, owner: t, justification: j, expires: tomorrow}\n",
 		"bad timeout":          "version: 1\ntools:\n  timeout: forever\n",
+		"short fingerprint":    "version: 1\nexceptions:\n  - {id: E1, fingerprint: a, owner: t, justification: j, expires: 2099-01-01}\n",
 		"bad coverage":         "version: 1\nthresholds:\n  min_coverage: 2\n",
 	}
 	for name, doc := range cases {

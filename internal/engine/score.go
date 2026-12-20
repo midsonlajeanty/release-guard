@@ -109,7 +109,7 @@ func withFindings(state model.State, fs []model.Finding) model.State {
 			}
 		}
 	}
-	if worst == model.StateWarning && (state == model.StatePass || state.Executed()) {
+	if worst == model.StateWarning && state == model.StatePass {
 		return model.StateWarning
 	}
 	return state

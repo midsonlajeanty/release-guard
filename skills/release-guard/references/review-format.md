@@ -78,6 +78,8 @@ They follow the gate rules for their severity.
   triaged). Fixes are confirmed by
   `release-guard verify`; risk acceptance is an owner decision in
   `release-guard.yaml` `exceptions`.
+- Never edit `.release-guard/reviews.json` by hand: every audit checks the
+  stored reviews of the audited revision again and stops on an invalid one.
 - Write review files under `.release-guard/` (ignored by git), for example
   `.release-guard/review-security.json`.
 
