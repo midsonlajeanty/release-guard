@@ -184,6 +184,9 @@ func cmdVerify(ctx context.Context, a *App, g *globals, args []string) error {
 	if f.profile == "" {
 		f.profile = base.Profile
 	}
+	if base.Project.Has(model.TraitPrivate) != f.private {
+		return usageErr("the baseline run was audited %s --private; verify with the same setting so open-source checks are compared alike", map[bool]string{true: "with", false: "without"}[base.Project.Has(model.TraitPrivate)])
+	}
 	opts, err := a.options(ctx, g, f, base.Selection)
 	if err != nil {
 		return err

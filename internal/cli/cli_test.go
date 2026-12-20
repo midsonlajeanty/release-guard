@@ -145,6 +145,9 @@ func TestEndToEndNativeAudit(t *testing.T) {
 	}
 
 	os.WriteFile(filepath.Join(dir, "app.py"), []byte("def verify_token(token):\n    return token in VALID\n"), 0o644)
+	if code, _, _ := run(t, dir, "", "verify", "--private", "--format", "json"); code != ExitUsage {
+		t.Fatalf("verify must refuse a private setting that differs from the baseline: exit %d", code)
+	}
 	code, out, _ = run(t, dir, "", "verify", "--format", "json")
 	var v struct {
 		Verified  int `json:"verified"`
