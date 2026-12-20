@@ -327,7 +327,7 @@ audits:
       - {id: RG-16.C5, title: "Container runtime defaults", method: native, tools: [rg-config], applies_when: [containers]}
       - {id: RG-16.C6, title: "Deployment, rollback and branch protection reviewed", method: agent, applies_when: [ci]}
       - {id: RG-16.C7, title: "Kubernetes manifests and Helm charts lint (KubeLinter)", method: tool, tools: [kube-linter], applies_when: [kubernetes]}
-      - {id: RG-16.C8, title: "Branch protection and code review on GitHub (Scorecard)", method: tool, tools: [scorecard], applies_when: [github-repo]}
+      - {id: RG-16.C8, title: "Branch protection and code review on GitHub (Scorecard)", method: tool, tools: [scorecard], applies_when: [github-public]}
       - {id: RG-16.C9, title: "Laravel route, config and view caches build for deployment", method: tool, tools: [laravel], applies_when: [laravel-artisan], exec_project: true}
 
   - id: RG-17
@@ -372,7 +372,7 @@ audits:
     failure: Undeclared license or unmanaged personal data.
     remediation: Declare a license, inventory personal data, define retention and deletion.
     controls:
-      - {id: RG-19.C1, title: "Project license declared", method: native, tools: [rg-docs]}
+      - {id: RG-19.C1, title: "Project license declared", method: native, tools: [rg-docs], applies_when: [public]}
       - {id: RG-19.C2, title: "Personal data inventory, retention and consent reviewed", method: agent}
       - {id: RG-19.C3, title: "Dependency licenses compatible with distribution", method: tool, tools: [osv-licenses], applies_when: [dependencies]}
 

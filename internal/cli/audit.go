@@ -113,7 +113,7 @@ func (a *App) options(ctx context.Context, g *globals, f *auditFlags, selection 
 	managed, _ := toolman.BinDir()
 	opts := engine.Options{
 		Root: r, ConfigPath: g.config, Profile: f.profile, Selection: selection, Permissions: perms,
-		Concurrency: f.concurrency, Timeout: f.timeout, Baseline: f.baseline, ManagedDirs: []string{managed}, Release: release, GitHubRepo: f.githubRepo, Coverage: reports, Image: f.image,
+		Concurrency: f.concurrency, Timeout: f.timeout, Baseline: f.baseline, ManagedDirs: []string{managed}, Release: release, GitHubRepo: f.githubRepo, Private: f.private, Coverage: reports, Image: f.image,
 	}
 	if !g.quiet {
 		opts.Progress = func(e engine.Event) {

@@ -16,6 +16,9 @@ import (
 // TraitGitHubRepo is set by the command line of the user, never by the content of the project.
 const TraitGitHubRepo = "github-repo"
 
+// TraitGitHubPublic marks a --github-repo audit that also judges open-source collaboration rules.
+const TraitGitHubPublic = "github-public"
+
 // TraitCoverage is set by --coverage, never by a report found in the project.
 const TraitCoverage = "coverage-report"
 
@@ -55,7 +58,7 @@ func (scorecardAdapter) Definition() Definition {
 		License: "Apache-2.0", Capabilities: []string{"repository-settings"}, Platforms: allPlatforms,
 		Install: []string{"release-guard tools install scorecard"}, Network: "asks the GitHub API about the repository named by --github-repo",
 		Risk: RiskPassive, Timeout: 5 * time.Minute, Status: StatusImplemented, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"version"},
-		Notes: "Needs --github-repo OWNER/NAME and a read-only token in GITHUB_AUTH_TOKEN, which is only given to Scorecard. Runs the three checks that the files of the project cannot answer: branch protection, code review and signed releases. Reads what is on GitHub, not the local copy. Nothing of the project is sent except its name. Not yet run with a real token by the authors.",
+		Notes: "Needs --github-repo OWNER/NAME and a read-only token in GITHUB_AUTH_TOKEN, which is only given to Scorecard. Runs the three checks that the files of the project cannot answer: branch protection, code review and signed releases; with --private, signed releases only. Reads what is on GitHub, not the local copy. Nothing of the project is sent except its name. Not yet run with a real token by the authors.",
 	}
 }
 
@@ -71,8 +74,12 @@ func (scorecardAdapter) Run(ctx context.Context, rc RunContext) (Output, error) 
 	if err := CheckGitHubRepo(repo, rc.Offline()); err != nil {
 		return Output{Status: model.ExecSkipped, Reason: err.Error()}, nil
 	}
+	checks := "--checks=Branch-Protection,Code-Review,Signed-Releases"
+	if rc.Profile.Has(model.TraitPrivate) {
+		checks = "--checks=Signed-Releases"
+	}
 	out, err := run(ctx, rc, rc.TempDir, map[string]string{scorecardToken: os.Getenv(scorecardToken)},
-		"--repo=github.com/"+repo, "--checks=Branch-Protection,Code-Review,Signed-Releases", "--format=json", "--show-details")
+		"--repo=github.com/"+repo, checks, "--format=json", "--show-details")
 	if err != nil {
 		return out, err
 	}

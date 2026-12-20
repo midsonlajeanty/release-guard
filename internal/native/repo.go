@@ -258,10 +258,11 @@ func (docs) Run(ctx context.Context, rc tools.RunContext) (tools.Output, error) 
 			})
 		}
 	}
-	if _, ok := exists(rc.Root, "LICENSE", "LICENSE.md", "LICENSE.txt", "COPYING", "LICENCE"); !ok {
+	private := rc.Profile.Has(model.TraitPrivate)
+	if _, ok := exists(rc.Root, "LICENSE", "LICENSE.md", "LICENSE.txt", "COPYING", "LICENCE"); !ok && !private {
 		missing("rg.docs.missing-license", "No license file", "RG-19.C1", model.SeverityMedium, "Declare a license (SPDX identifier) in a LICENSE file, or state that the code is proprietary.")
 	}
-	if _, ok := exists(rc.Root, "SECURITY.md", ".github/SECURITY.md", "docs/SECURITY.md"); !ok {
+	if _, ok := exists(rc.Root, "SECURITY.md", ".github/SECURITY.md", "docs/SECURITY.md"); !ok && !private {
 		missing("rg.docs.missing-security-policy", "No security policy (SECURITY.md)", "RG-20.C1", model.SeverityLow, "Add SECURITY.md with a private vulnerability reporting channel.")
 	}
 	if _, ok := exists(rc.Root, "CHANGELOG.md", "CHANGELOG", "CHANGES.md", "HISTORY.md"); !ok {

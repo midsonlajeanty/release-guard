@@ -17,6 +17,12 @@ type Component struct {
 	Dependencies   int      `json:"dependencies"`
 }
 
+// TraitPrivate is set by the --private flag of the operator, never by the project.
+const TraitPrivate = "private"
+
+// TraitPublic marks controls that only matter for open-source projects; it is absent with --private.
+const TraitPublic = "public"
+
 type ProjectProfile struct {
 	Name           string              `json:"name"`
 	Root           string              `json:"root"`

@@ -166,7 +166,7 @@ C4 k6 (`--load-test`). Manual: C2 (load test, active).
 
 ## RG-16 infrastructure
 
-Tools: C1 hadolint, C2 actionlint, C3 zizmor, C4 trivy, C7 kube-linter, C8 scorecard (only with `--github-repo`), C9 laravel (only with `--allow-exec`; it also makes RG-16 apply to a Laravel application). Native: C5. Agent: C6.
+Tools: C1 hadolint, C2 actionlint, C3 zizmor, C4 trivy, C7 kube-linter, C8 scorecard (only with `--github-repo`, not applicable with `--private`), C9 laravel (only with `--allow-exec`; it also makes RG-16 apply to a Laravel application). Native: C5. Agent: C6.
 
 - **RG-16.C6** deployment, rollback, branch protection: documented deploy
   procedure, rollback path, environment promotion, protected branches and
@@ -192,7 +192,7 @@ Native: C1. Agent: C2.
 
 ## RG-19 compliance
 
-Native: C1. Agent: C2. Tools: C3 osv-licenses (needs network).
+Native: C1 (not applicable with `--private`). Agent: C2. Tools: C3 osv-licenses (needs network).
 
 - **RG-19.C2** personal data inventory, retention, consent: list personal
   data fields, where stored, retention and deletion paths, consent capture.

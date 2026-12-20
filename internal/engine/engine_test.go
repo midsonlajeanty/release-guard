@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -420,5 +421,39 @@ func BenchmarkDedupeManyFindingsInOneFile(b *testing.B) {
 	b.ResetTimer()
 	for b.Loop() {
 		dedupe(in)
+	}
+}
+
+func TestPrivateModeLeavesOpenSourceControlsOut(t *testing.T) {
+	root := t.TempDir()
+	for rel, body := range map[string]string{"main.go": "package main\n", ".github/workflows/ci.yml": "on: push\njobs: {}\n", "go.mod": "module x\n"} {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(root, rel)), 0o700); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, rel), []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	state := func(private bool) map[string]model.State {
+		p, err := BuildPlan(context.Background(), Options{Root: root, GitHubRepo: "o/r", Private: private, Permissions: model.Permissions{Network: model.NetworkOff}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		out := map[string]model.State{}
+		for _, a := range p.Audits {
+			for _, c := range a.Controls {
+				out[c.Control.ID] = c.State
+			}
+		}
+		return out
+	}
+	public, private := state(false), state(true)
+	for _, id := range []string{"RG-16.C8", "RG-19.C1"} {
+		if public[id] == model.StateNotApplicable || private[id] != model.StateNotApplicable {
+			t.Errorf("%s: public %s, private %s", id, public[id], private[id])
+		}
+	}
+	if private["RG-04.C11"] == model.StateNotApplicable {
+		t.Error("signed releases still matter for a private project")
 	}
 }
