@@ -367,7 +367,7 @@ Containers, Kubernetes, Terraform, CI/CD pipelines, secrets handling, network ex
 | RG-16.C5 Container runtime defaults | native | rg-config | containers | - |
 | RG-16.C6 Deployment, rollback and branch protection reviewed | agent | - | ci | - |
 | RG-16.C7 Kubernetes manifests and Helm charts lint (KubeLinter) | tool | kube-linter | kubernetes | - |
-| RG-16.C8 Branch protection and code review on GitHub (Scorecard) | tool | scorecard | github-repo | - |
+| RG-16.C8 Branch protection and code review on GitHub (Scorecard) | tool | scorecard | github-public | - |
 | RG-16.C9 Laravel route, config and view caches build for deployment | tool | laravel | laravel-artisan | executes project code |
 
 ## RG-17 Reliability and Disaster Recovery Audit (`reliability`)
@@ -421,7 +421,7 @@ Personal data, minimization, consent, retention, deletion and licensing, in cont
 
 | Control | Method | Tools | Applies when | Flags |
 |---|---|---|---|---|
-| RG-19.C1 Project license declared | native | rg-docs | - | - |
+| RG-19.C1 Project license declared | native | rg-docs | public | - |
 | RG-19.C2 Personal data inventory, retention and consent reviewed | agent | - | - | - |
 | RG-19.C3 Dependency licenses compatible with distribution | tool | osv-licenses | dependencies | - |
 

@@ -109,6 +109,7 @@ compliance, documentation.
 | Tests and business logic | `release-guard audit functional testing` |
 | Infrastructure, CI/CD | `release-guard audit infrastructure dependencies` |
 | Privacy, licensing, docs | `release-guard audit compliance documentation` |
+| Private project (no open-source checks) | `release-guard audit --private` |
 | Production go/no-go | `release-guard audit --all --profile production` |
 | Dynamic checks on a user-authorized URL | `release-guard audit pentest --target URL` |
 | Passive security checks of every linked page, on a user-authorized test URL | `release-guard audit pentest --target URL --crawl` |

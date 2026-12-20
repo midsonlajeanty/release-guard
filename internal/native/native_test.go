@@ -178,3 +178,17 @@ func TestIntegrityIgnoresPatternsInsideStrings(t *testing.T) {
 		t.Fatalf("real occurrences must still be found: %d %d", len(got["rg.integrity.not-implemented"]), len(got["rg.integrity.trivial-assertion"]))
 	}
 }
+
+func TestPrivateProjectSkipsOpenSourceDocuments(t *testing.T) {
+	root, prof := project(t, map[string]string{"main.go": "package main\nfunc main() {}\n", "go.mod": "module x\n\ngo 1.22\n"})
+	prof.Traits = append(prof.Traits, model.TraitPrivate)
+	got := runAll(t, root, prof)
+	for _, rule := range []string{"rg.docs.missing-license", "rg.docs.missing-security-policy"} {
+		if len(got[rule]) != 0 {
+			t.Errorf("%s raised for a private project", rule)
+		}
+	}
+	if len(got["rg.docs.missing-readme"]) == 0 {
+		t.Error("a private project still needs a README")
+	}
+}

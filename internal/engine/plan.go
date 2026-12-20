@@ -32,6 +32,7 @@ type Options struct {
 	GitHubRepo  string
 	Coverage    []string
 	Image       string
+	Private     bool
 }
 
 type Event struct {
@@ -121,6 +122,14 @@ func BuildPlan(ctx context.Context, opts Options) (*Plan, error) {
 	}
 	if opts.GitHubRepo != "" {
 		profile.Traits = append(profile.Traits, tools.TraitGitHubRepo)
+	}
+	switch {
+	case opts.Private:
+		profile.Traits = append(profile.Traits, model.TraitPrivate)
+	case opts.GitHubRepo != "":
+		profile.Traits = append(profile.Traits, model.TraitPublic, tools.TraitGitHubPublic)
+	default:
+		profile.Traits = append(profile.Traits, model.TraitPublic)
 	}
 	cat, err := catalog.Load()
 	if err != nil {

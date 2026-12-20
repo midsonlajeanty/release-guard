@@ -384,6 +384,9 @@ func limits(run *model.AuditRun, eff Effective) []string {
 		"Based only on the tools that ran: " + strings.Join(tools, ", ") + ".",
 		"A READY decision is not a guarantee that the software is free of vulnerabilities or defects.",
 	}
+	if run.Project.Has(model.TraitPrivate) {
+		out = append(out, "Audited as a private project (--private): open-source checks were left out (branch protection and code review on GitHub, project license, SECURITY.md).")
+	}
 	if len(run.Suppressions) > 0 {
 		out = append(out, "Scanners honored suppression files committed in the repository: "+strings.Join(run.Suppressions, ", ")+". Review them as part of the release.")
 	}
