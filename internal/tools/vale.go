@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/discovery"
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/discovery"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 const (
@@ -26,9 +26,9 @@ func (valeAdapter) Definition() Definition {
 	return Definition{
 		ID: "vale", Name: "Vale", Kind: "external", Binary: "vale", Homepage: "https://vale.sh",
 		License: "MIT", Capabilities: []string{"prose-lint"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install vale", "brew install vale"}, Network: "none",
+		Install: []string{"releaseguard tools install vale", "brew install vale"}, Network: "none",
 		Risk: RiskPassive, Timeout: 3 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"--version"},
-		Notes: "Checks the .md files with the writing rules the project chose in .vale.ini; Release Guard brings no rule of its own. Style packages are never downloaded: run vale sync before the audit when the project does not commit them. Runs without access to other programs, because the configuration can start converters. Suggestions are not reported. Configurations below testdata and fixtures are not used.",
+		Notes: "Checks the .md files with the writing rules the project chose in .vale.ini; ReleaseGuard brings no rule of its own. Style packages are never downloaded: run vale sync before the audit when the project does not commit them. Runs without access to other programs, because the configuration can start converters. Suggestions are not reported. Configurations below testdata and fixtures are not used.",
 	}
 }
 

@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/catalog"
-	"github.com/midsonlajeanty/release-guard/internal/config"
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/catalog"
+	"github.com/midsonlajeanty/releaseguard/internal/config"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 type Profile struct {
@@ -79,7 +79,7 @@ func Get(name string) (Profile, bool) {
 	if name == "custom" {
 		p := profiles["standard"]
 		p.Name = "custom"
-		p.Description = "Standard profile adjusted by release-guard.yaml thresholds."
+		p.Description = "Standard profile adjusted by releaseguard.yaml thresholds."
 		return clone(p), true
 	}
 	p, ok := profiles[name]

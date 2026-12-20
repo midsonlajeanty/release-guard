@@ -12,10 +12,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/midsonlajeanty/release-guard/internal/config"
-	"github.com/midsonlajeanty/release-guard/internal/discovery"
-	"github.com/midsonlajeanty/release-guard/internal/gitx"
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/config"
+	"github.com/midsonlajeanty/releaseguard/internal/discovery"
+	"github.com/midsonlajeanty/releaseguard/internal/gitx"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 const gitlinkMode = "160000 "

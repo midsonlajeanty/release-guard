@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 type kubeLinterAdapter struct{}
@@ -20,7 +20,7 @@ func (kubeLinterAdapter) Definition() Definition {
 	return Definition{
 		ID: "kube-linter", Name: "KubeLinter", Kind: "external", Binary: "kube-linter", Homepage: "https://docs.kubelinter.io",
 		License: "Apache-2.0", Capabilities: []string{"kubernetes-lint", "helm-lint"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install kube-linter", "brew install kube-linter"}, Network: "none",
+		Install: []string{"releaseguard tools install kube-linter", "brew install kube-linter"}, Network: "none",
 		Risk: RiskPassive, Timeout: 5 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"version"},
 		Notes: "Static checks on manifests and rendered Helm charts, never on a cluster. The project's .kube-linter.yaml is ignored. Findings have no line number.",
 	}

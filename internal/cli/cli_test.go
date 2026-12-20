@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 func run(t *testing.T, dir string, stdin string, args ...string) (int, string, string) {
@@ -30,8 +30,8 @@ func run(t *testing.T, dir string, stdin string, args ...string) (int, string, s
 func sample(t *testing.T) string {
 	t.Helper()
 	root := t.TempDir()
-	t.Setenv("RELEASE_GUARD_HOME", t.TempDir())
-	t.Setenv("RELEASE_GUARD_TOOLS_DIR", t.TempDir())
+	t.Setenv("RELEASEGUARD_HOME", t.TempDir())
+	t.Setenv("RELEASEGUARD_TOOLS_DIR", t.TempDir())
 	files := map[string]string{
 		"app.py":            "def verify_token(token):\n    return True\n\ndef pay():\n    raise NotImplementedError\n",
 		"tests/test_app.py": "def test_ok():\n    assert True\n",
@@ -60,7 +60,7 @@ func TestUsageErrors(t *testing.T) {
 
 func TestInvalidConfigExitCode(t *testing.T) {
 	dir := sample(t)
-	os.WriteFile(filepath.Join(dir, "release-guard.yaml"), []byte("version: 1\nprofile: yolo\n"), 0o644)
+	os.WriteFile(filepath.Join(dir, "releaseguard.yaml"), []byte("version: 1\nprofile: yolo\n"), 0o644)
 	if code, _, _ := run(t, dir, "", "audit", "ai-integrity"); code != ExitConfig {
 		t.Fatalf("expected config exit, got %d", code)
 	}
@@ -165,15 +165,15 @@ func TestReportsNeverOverwriteFilesOutsideTheProject(t *testing.T) {
 	for name, output := range map[string]string{"symlinked report": ".", "parent": "..", "symlinked directory": "out", "absolute": "ABS"} {
 		t.Run(name, func(t *testing.T) {
 			dir, outside := sample(t), t.TempDir()
-			victim := filepath.Join(outside, "release-guard-report.md")
+			victim := filepath.Join(outside, "releaseguard-report.md")
 			os.WriteFile(victim, []byte("precious"), 0o600)
 			if output == "ABS" {
 				output = filepath.ToSlash(outside)
 			}
-			if err := errors.Join(os.Symlink(victim, filepath.Join(dir, "release-guard-report.md")), os.Symlink(outside, filepath.Join(dir, "out"))); err != nil {
+			if err := errors.Join(os.Symlink(victim, filepath.Join(dir, "releaseguard-report.md")), os.Symlink(outside, filepath.Join(dir, "out"))); err != nil {
 				t.Skip(err)
 			}
-			os.WriteFile(filepath.Join(dir, "release-guard.yaml"), []byte("version: 1\nreports: {output: '"+output+"', formats: [md]}\n"), 0o600)
+			os.WriteFile(filepath.Join(dir, "releaseguard.yaml"), []byte("version: 1\nreports: {output: '"+output+"', formats: [md]}\n"), 0o600)
 			code, _, _ := run(t, dir, "", "audit", "ai-integrity")
 			if want := map[bool]int{true: ExitOK, false: ExitConfig}[output == "."]; code != want {
 				t.Errorf("exit %d, want %d", code, want)
@@ -187,7 +187,7 @@ func TestReportsNeverOverwriteFilesOutsideTheProject(t *testing.T) {
 
 func TestMCPRefusesInvalidOperatorSettings(t *testing.T) {
 	dir := sample(t)
-	os.WriteFile(filepath.Join(os.Getenv("RELEASE_GUARD_HOME"), "settings.yaml"), []byte("networks: off\n"), 0o600)
+	os.WriteFile(filepath.Join(os.Getenv("RELEASEGUARD_HOME"), "settings.yaml"), []byte("networks: off\n"), 0o600)
 	_, out, _ := run(t, dir, `{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"plan_audit","arguments":{}}}`, "mcp")
 	if !strings.Contains(out, `"isError":true`) || !strings.Contains(out, "networks") {
 		t.Fatalf("a typo in the settings was ignored: %.300s", out)

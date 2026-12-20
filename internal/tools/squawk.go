@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 type squawkAdapter struct{}
@@ -18,7 +18,7 @@ func (squawkAdapter) Definition() Definition {
 	return Definition{
 		ID: "squawk", Name: "Squawk", Kind: "external", Binary: "squawk", Homepage: "https://squawkhq.com",
 		License: "Apache-2.0", Capabilities: []string{"sql-migration-safety"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install squawk", "npm install -g squawk-cli"}, Network: "none",
+		Install: []string{"releaseguard tools install squawk", "npm install -g squawk-cli"}, Network: "none",
 		Risk: RiskPassive, Timeout: 5 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"--version"},
 		Notes: "PostgreSQL only. Reads plain SQL migrations, not the ones written in application code. Style and timeout rules are not reported.",
 	}

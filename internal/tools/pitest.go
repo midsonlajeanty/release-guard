@@ -13,8 +13,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/midsonlajeanty/release-guard/internal/discovery"
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/discovery"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 type pitestAdapter struct{}
@@ -104,7 +104,7 @@ func topDirs(dirs []string) []string {
 }
 
 // copySkipped holds caches and installs only: build output and vendor trees can be needed by the copied project.
-var copySkipped = []string{".git", ".release-guard", "target", "node_modules", ".venv", "venv", "mutants", "coverage", ".cache", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".tox", ".nox"}
+var copySkipped = []string{".git", ".releaseguard", "target", "node_modules", ".venv", "venv", "mutants", "coverage", ".cache", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".tox", ".nox"}
 
 func copyProject(ctx context.Context, from, to string, skip ...string) error {
 	return filepath.WalkDir(from, func(p string, e fs.DirEntry, err error) error {

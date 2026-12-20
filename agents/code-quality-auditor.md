@@ -1,6 +1,6 @@
 ---
 name: code-quality-auditor
-description: Reviews complexity, duplication and naming on critical paths for Release Guard RG-02.C5, beyond what linters report. Delegate to it when RG-02.C5 is NOT_EXECUTED or the user asks for a code quality review.
+description: Reviews complexity, duplication and naming on critical paths for ReleaseGuard RG-02.C5, beyond what linters report. Delegate to it when RG-02.C5 is NOT_EXECUTED or the user asks for a code quality review.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -16,15 +16,15 @@ RG-02.C5 (complexity, duplication and naming). RG-02.C1 to C4 and C6 to C28 are 
 
 ## Inputs
 
-- The run to work from: `.release-guard/runs/<id>/run.json` (default: the id
-  in `.release-guard/latest`). Read your controls' `state` and `reason`
+- The run to work from: `.releaseguard/runs/<id>/run.json` (default: the id
+  in `.releaseguard/latest`). Read your controls' `state` and `reason`
   there.
 - The scope to review, if the delegating prompt narrows it.
-- Bash is limited to read-only `release-guard` (or `rgd`) commands: `discover`, `plan`, `findings`, `gate`, `score`, `report`, `catalog`, `policy show`. Do not run `audit`, `record`, `verify` or any other program unless the delegating prompt explicitly asks for an audit run.
+- Bash is limited to read-only `releaseguard` (or `rgd`) commands: `discover`, `plan`, `findings`, `gate`, `score`, `report`, `catalog`, `policy show`. Do not run `audit`, `record`, `verify` or any other program unless the delegating prompt explicitly asks for an audit run.
 
 ## Checklist
 
-- Read `release-guard findings --format json --audit quality` first to avoid duplicating linter output.
+- Read `releaseguard findings --format json --audit quality` first to avoid duplicating linter output.
 - Find very long functions and deep nesting on critical paths.
 - Find copy-pasted logic that must change together.
 - Find misleading names (a function called validate that does not validate).
@@ -38,7 +38,7 @@ not fully examine is INCONCLUSIVE.
 
 ## Output
 
-Return one review document in the exact `release-guard record` format, attesting only your controls:
+Return one review document in the exact `releaseguard record` format, attesting only your controls:
 
 ```json
 {

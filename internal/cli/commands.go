@@ -12,14 +12,14 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/catalog"
-	"github.com/midsonlajeanty/release-guard/internal/config"
-	"github.com/midsonlajeanty/release-guard/internal/discovery"
-	"github.com/midsonlajeanty/release-guard/internal/model"
-	"github.com/midsonlajeanty/release-guard/internal/pentest"
-	"github.com/midsonlajeanty/release-guard/internal/policy"
-	"github.com/midsonlajeanty/release-guard/internal/tools"
-	"github.com/midsonlajeanty/release-guard/internal/version"
+	"github.com/midsonlajeanty/releaseguard/internal/catalog"
+	"github.com/midsonlajeanty/releaseguard/internal/config"
+	"github.com/midsonlajeanty/releaseguard/internal/discovery"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/pentest"
+	"github.com/midsonlajeanty/releaseguard/internal/policy"
+	"github.com/midsonlajeanty/releaseguard/internal/tools"
+	"github.com/midsonlajeanty/releaseguard/internal/version"
 )
 
 func mustCatalog() *catalog.Catalog { return catalog.MustLoad() }
@@ -55,7 +55,7 @@ func cmdVersion(_ context.Context, a *App, _ *globals, args []string) error {
 	if *format == "json" {
 		return writeJSON(a.Stdout, info)
 	}
-	fmt.Fprintf(a.Stdout, "release-guard %s (%s, %s, schema %s)\n", version.Version, info["platform"], info["go"], model.SchemaVersion)
+	fmt.Fprintf(a.Stdout, "releaseguard %s (%s, %s, schema %s)\n", version.Version, info["platform"], info["go"], model.SchemaVersion)
 	return nil
 }
 
@@ -85,7 +85,7 @@ func cmdInit(_ context.Context, a *App, g *globals, args []string) error {
 	if err := os.WriteFile(target, []byte(content), 0o644); err != nil { //nolint:gosec // project configuration meant to be committed
 		return err
 	}
-	fmt.Fprintf(a.Stdout, "Created %s\n\nNext steps:\n  release-guard doctor     check that the scanners are installed\n  release-guard plan       preview the audit plan\n  release-guard audit      run the audits\n", target)
+	fmt.Fprintf(a.Stdout, "Created %s\n\nNext steps:\n  releaseguard doctor     check that the scanners are installed\n  releaseguard plan       preview the audit plan\n  releaseguard audit      run the audits\n", target)
 	return nil
 }
 
@@ -195,7 +195,7 @@ func (f *auditFlags) bind(fs *flag.FlagSet) {
 	fs.StringVar(&f.profile, "profile", "", "policy profile: quick, standard, comprehensive, production, high-assurance, custom")
 	fs.StringVar(&f.format, "format", "terminal", "stdout format: terminal, json, md")
 	fs.StringVar(&f.reports, "report", "", "report files to write, comma separated (md,json,html,sarif,junit); default from config or md,json,html")
-	fs.StringVar(&f.out, "out", "", "directory for report files (default: the run directory under .release-guard/runs)")
+	fs.StringVar(&f.out, "out", "", "directory for report files (default: the run directory under .releaseguard/runs)")
 	fs.BoolVar(&f.allowExec, "allow-exec", false, "allow running project code: its test command, and tools that load or build it (PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter, Deptrac, Psalm, PHP_CodeSniffer, Playwright, Django checks, the mypy of the project, tsc, .NET builds, Laravel caches)")
 	fs.BoolVar(&f.mutation, "mutation-tests", false, "with --allow-exec, also change the code in a temporary copy and check that the tests notice (cargo-mutants, Stryker, PIT, mutmut); can take 30 minutes per tool")
 	fs.StringVar(&f.image, "image", "", "name of a container image built on this machine: check the packages of its system for known vulnerabilities (Trivy); never pulled")

@@ -1,6 +1,6 @@
 ---
 name: sre-reliability-auditor
-description: Reviews retries, timeouts, circuit breakers, degradation, backup and restore readiness, alerting, incident handling and audit logging, for Release Guard RG-17 and RG-18. Delegate to it when those agent controls are NOT_EXECUTED or for a reliability review.
+description: Reviews retries, timeouts, circuit breakers, degradation, backup and restore readiness, alerting, incident handling and audit logging, for ReleaseGuard RG-17 and RG-18. Delegate to it when those agent controls are NOT_EXECUTED or for a reliability review.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -16,11 +16,11 @@ RG-17.C2 (backup, restore, RPO, RTO), RG-17.C3 (retries, circuit breakers, degra
 
 ## Inputs
 
-- The run to work from: `.release-guard/runs/<id>/run.json` (default: the id
-  in `.release-guard/latest`). Read your controls' `state` and `reason`
+- The run to work from: `.releaseguard/runs/<id>/run.json` (default: the id
+  in `.releaseguard/latest`). Read your controls' `state` and `reason`
   there.
 - The scope to review, if the delegating prompt narrows it.
-- Bash is limited to read-only `release-guard` (or `rgd`) commands: `discover`, `plan`, `findings`, `gate`, `score`, `report`, `catalog`, `policy show`. Do not run `audit`, `record`, `verify` or any other program unless the delegating prompt explicitly asks for an audit run.
+- Bash is limited to read-only `releaseguard` (or `rgd`) commands: `discover`, `plan`, `findings`, `gate`, `score`, `report`, `catalog`, `policy show`. Do not run `audit`, `record`, `verify` or any other program unless the delegating prompt explicitly asks for an audit run.
 
 ## Checklist
 
@@ -38,7 +38,7 @@ not fully examine is INCONCLUSIVE.
 
 ## Output
 
-Return one review document in the exact `release-guard record` format, attesting only your controls:
+Return one review document in the exact `releaseguard record` format, attesting only your controls:
 
 ```json
 {

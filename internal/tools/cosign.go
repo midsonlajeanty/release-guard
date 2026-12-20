@@ -20,7 +20,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 // TraitReleaseFiles is set by the command line of the user, never by the content of the project.
@@ -69,7 +69,7 @@ func (cosignAdapter) Definition() Definition {
 	return Definition{
 		ID: "cosign", Name: "Cosign", Kind: "external", Binary: "cosign", Homepage: "https://docs.sigstore.dev",
 		License: "Apache-2.0", Capabilities: []string{"release-signatures"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install cosign"}, Network: "downloads the public keys of Sigstore when network=metadata",
+		Install: []string{"releaseguard tools install cosign"}, Network: "downloads the public keys of Sigstore when network=metadata",
 		Risk: RiskPassive, Timeout: 5 * time.Minute, Status: StatusTested, OutputFormat: "text", OnError: "control marked ERROR", VersionArgs: []string{"version"},
 		Notes: "Needs --release-files and --signer. Checks the *.sigstore.json signature next to each file of the folder, then the files listed in a signed SHA-256 list. Nothing is sent: only the keys of Sigstore are downloaded, and kept for --offline. Subfolders, PGP signatures, signatures made with a key, attestations and container images are not checked.",
 	}

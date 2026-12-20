@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/execx"
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/execx"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 type Status string
@@ -229,14 +229,14 @@ func (o *Output) unanalyzed(rel string, line int, reason string) {
 func OSVCacheDir() string { return cacheDir("osv") }
 
 func cacheDir(name string) string {
-	if d := os.Getenv("RELEASE_GUARD_CACHE_DIR"); d != "" {
+	if d := os.Getenv("RELEASEGUARD_CACHE_DIR"); d != "" {
 		return filepath.Join(d, name)
 	}
 	d, err := os.UserCacheDir()
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(d, "release-guard", name)
+	return filepath.Join(d, "releaseguard", name)
 }
 
 func firstLine(s string) string {

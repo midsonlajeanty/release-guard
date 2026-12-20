@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:release-guard:schema:config:1",
-  "title": "Release Guard project configuration",
-  "description": "release-guard.yaml. Repository configuration can restrict the engine but never grant it permissions: network access, project code execution and active testing come from the operator.",
+  "$id": "urn:releaseguard:schema:config:1",
+  "title": "ReleaseGuard project configuration",
+  "description": "releaseguard.yaml. Repository configuration can restrict the engine but never grant it permissions: network access, project code execution and active testing come from the operator.",
   "type": "object",
   "additionalProperties": false,
   "required": [

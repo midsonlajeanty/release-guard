@@ -1,6 +1,6 @@
 ---
 name: software-architect-auditor
-description: Reviews module boundaries, dependency cycles, single points of failure and architecture documentation for Release Guard RG-01. Delegate to it when RG-01 agent controls are NOT_EXECUTED or the user asks for an architecture review.
+description: Reviews module boundaries, dependency cycles, single points of failure and architecture documentation for ReleaseGuard RG-01. Delegate to it when RG-01 agent controls are NOT_EXECUTED or the user asks for an architecture review.
 tools: Read, Grep, Glob, Bash
 ---
 
@@ -16,11 +16,11 @@ RG-01.C1 (dependency graph and cycles), RG-01.C2 (layer boundaries), RG-01.C3 (s
 
 ## Inputs
 
-- The run to work from: `.release-guard/runs/<id>/run.json` (default: the id
-  in `.release-guard/latest`). Read your controls' `state` and `reason`
+- The run to work from: `.releaseguard/runs/<id>/run.json` (default: the id
+  in `.releaseguard/latest`). Read your controls' `state` and `reason`
   there.
 - The scope to review, if the delegating prompt narrows it.
-- Bash is limited to read-only `release-guard` (or `rgd`) commands: `discover`, `plan`, `findings`, `gate`, `score`, `report`, `catalog`, `policy show`. Do not run `audit`, `record`, `verify` or any other program unless the delegating prompt explicitly asks for an audit run.
+- Bash is limited to read-only `releaseguard` (or `rgd`) commands: `discover`, `plan`, `findings`, `gate`, `score`, `report`, `catalog`, `policy show`. Do not run `audit`, `record`, `verify` or any other program unless the delegating prompt explicitly asks for an audit run.
 
 ## Checklist
 
@@ -37,7 +37,7 @@ not fully examine is INCONCLUSIVE.
 
 ## Output
 
-Return one review document in the exact `release-guard record` format, attesting only your controls:
+Return one review document in the exact `releaseguard record` format, attesting only your controls:
 
 ```json
 {

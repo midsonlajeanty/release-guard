@@ -13,15 +13,15 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/midsonlajeanty/release-guard/internal/discovery"
-	"github.com/midsonlajeanty/release-guard/internal/model"
-	"github.com/midsonlajeanty/release-guard/internal/tools"
+	"github.com/midsonlajeanty/releaseguard/internal/discovery"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/tools"
 )
 
 type supply struct{}
 
 func (supply) Definition() tools.Definition {
-	return define("rg-supply", "Release Guard supply chain hygiene", []string{"lockfiles", "pinning", "update-tool"}, tools.StatusTested, "")
+	return define("rg-supply", "ReleaseGuard supply chain hygiene", []string{"lockfiles", "pinning", "update-tool"}, tools.StatusTested, "")
 }
 
 func (supply) Applicable(p model.ProjectProfile) (bool, string) {
@@ -115,7 +115,7 @@ func displayPath(p string) string {
 type configCheck struct{}
 
 func (configCheck) Definition() tools.Definition {
-	return define("rg-config", "Release Guard configuration checks", []string{"env-files", "container-defaults"}, tools.StatusTested, "")
+	return define("rg-config", "ReleaseGuard configuration checks", []string{"env-files", "container-defaults"}, tools.StatusTested, "")
 }
 
 func (configCheck) Applicable(model.ProjectProfile) (bool, string) { return true, "" }
@@ -224,7 +224,7 @@ func gitignorePatterns(root string) []string {
 type docs struct{}
 
 func (docs) Definition() tools.Definition {
-	return define("rg-docs", "Release Guard documentation checks", []string{"readme", "license", "security-policy", "changelog", "env-vars", "api-contract"}, tools.StatusTested, "")
+	return define("rg-docs", "ReleaseGuard documentation checks", []string{"readme", "license", "security-policy", "changelog", "env-vars", "api-contract"}, tools.StatusTested, "")
 }
 
 func (docs) Applicable(model.ProjectProfile) (bool, string) { return true, "" }
@@ -331,7 +331,7 @@ func documentationText(rc tools.RunContext) string {
 type testInventory struct{}
 
 func (testInventory) Definition() tools.Definition {
-	return define("rg-tests", "Release Guard test inventory", []string{"test-presence"}, tools.StatusTested, "Counts test files per component; never treats volume as proof of quality.")
+	return define("rg-tests", "ReleaseGuard test inventory", []string{"test-presence"}, tools.StatusTested, "Counts test files per component; never treats volume as proof of quality.")
 }
 
 func (testInventory) Applicable(p model.ProjectProfile) (bool, string) {

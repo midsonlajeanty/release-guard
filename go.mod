@@ -1,4 +1,4 @@
-module github.com/midsonlajeanty/release-guard
+module github.com/midsonlajeanty/releaseguard
 
 go 1.25
 

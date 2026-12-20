@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/execx"
+	"github.com/midsonlajeanty/releaseguard/internal/execx"
 )
 
 type Repo struct {

@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 type magoAdapter struct{}
@@ -18,9 +18,9 @@ func (magoAdapter) Definition() Definition {
 	return Definition{
 		ID: "mago", Name: "Mago", Kind: "external", Binary: "mago", Homepage: "https://mago.carthage.software",
 		License: "MIT OR Apache-2.0", Capabilities: []string{"php-lint"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install mago", "brew install mago"}, Network: "none",
+		Install: []string{"releaseguard tools install mago", "brew install mago"}, Network: "none",
 		Risk: RiskPassive, Timeout: 5 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"--version"},
-		Notes: "Lint only, with Release Guard's own configuration and external extensions disabled: the project's mago.toml is ignored. Style rules are not reported.",
+		Notes: "Lint only, with ReleaseGuard's own configuration and external extensions disabled: the project's mago.toml is ignored. Style rules are not reported.",
 	}
 }
 

@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
-	"github.com/midsonlajeanty/release-guard/internal/tools"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/tools"
 )
 
 // The report is the one OpenSSF published for pallets/flask on 2026-11-30. The script stands for Scorecard, which needs a token.

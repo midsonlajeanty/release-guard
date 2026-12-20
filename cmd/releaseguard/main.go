@@ -6,7 +6,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/midsonlajeanty/release-guard/internal/cli"
+	"github.com/midsonlajeanty/releaseguard/internal/cli"
 )
 
 func main() {

@@ -1,6 +1,6 @@
 # Architecture
 
-Release Guard is one Go binary. The engine is deterministic: the same revision, configuration, tool versions and permissions produce the same plan and the same normalized findings. AI agents sit outside the engine and talk to it through the CLI or MCP.
+ReleaseGuard is one Go binary. The engine is deterministic: the same revision, configuration, tool versions and permissions produce the same plan and the same normalized findings. AI agents sit outside the engine and talk to it through the CLI or MCP.
 
 ```
             agents (skills, commands, subagents)        CI (action, GitLab, Jenkins)
@@ -27,13 +27,13 @@ Release Guard is one Go binary. The engine is deterministic: the same revision, 
 
 | Package | Responsibility |
 |---|---|
-| `cmd/release-guard` | Entry point; cancels the context on SIGINT and SIGTERM |
+| `cmd/releaseguard` | Entry point; cancels the context on SIGINT and SIGTERM |
 | `internal/cli` | Commands, flags, exit codes, report files |
 | `internal/mcp` | JSON-RPC 2.0 over stdio, nine typed tools, unknown arguments refused |
 | `internal/model` | Versioned data model (`SchemaVersion`): findings, evidence, executions, controls, audits, scores, gate, run |
 | `internal/discovery` | Walks the tree without following symlinks, detects languages, manifests, lockfiles, frameworks, CI, IaC, OpenAPI, tests, traits; glob exclusions |
 | `internal/catalog` | Embedded audit catalog (`data/audits.yaml`), validation, applicability conditions |
-| `internal/config` | `release-guard.yaml` (strict YAML, size limit, validation, hash) and operator settings |
+| `internal/config` | `releaseguard.yaml` (strict YAML, size limit, validation, hash) and operator settings |
 | `internal/policy` | Profiles, repository adjustments recorded as relaxations, gate evaluation and decision limits |
 | `internal/engine` | Plan, execution, evidence, normalization, deduplication, reviews, exceptions, baseline, scoring, run store |
 | `internal/tools` | Adapter interface, registry, version probing, external scanner adapters, bundled Semgrep rules, planned tools |
@@ -52,7 +52,7 @@ Release Guard is one Go binary. The engine is deterministic: the same revision, 
 
 1. **Discovery** builds a `ProjectProfile`: languages with file counts, components (one per manifest, with ecosystem, lockfiles, package manager, frameworks, dependencies), traits such as `backend`, `web-ui`, `api`, `containers`, `kubernetes`, `github-actions`, `tests`, `monorepo`, and file groups used by adapters.
 2. **Applicability**: each audit and control declares `applies_when` conditions (traits or `lang:X`). Non-applicable items are kept in the plan as `NOT_APPLICABLE` with the reason.
-3. **Selection and policy**: the profile and `release-guard.yaml` decide which audits run and which are mandatory. Unselected audits stay in the run as `SKIPPED`.
+3. **Selection and policy**: the profile and `releaseguard.yaml` decide which audits run and which are mandatory. Unselected audits stay in the run as `SKIPPED`.
 4. **Authorization**: controls marked `active` need `--target` plus confirmation; controls marked `exec_project` need `--allow-exec`. Otherwise they are `SKIPPED` with the flag to pass.
 5. **Tool resolution**: each needed tool is looked up in the managed tools directory, then `PATH`, and its version probed. Missing tools make their controls `NOT_EXECUTED` with an install hint.
 6. **Execution**: a worker pool (default 4) runs adapters with per-tool timeouts, panic recovery and context cancellation. Each adapter returns raw output and `RawFinding` values. Raw output is redacted, hashed and stored as evidence.
@@ -64,7 +64,7 @@ Release Guard is one Go binary. The engine is deterministic: the same revision, 
 12. **States**: control state from tool status and findings (`FAIL` for an open non-heuristic finding of medium or higher, `WARNING` for low or heuristic, `PASS` when the tool ran cleanly, `ERROR`, `NOT_EXECUTED`, `SKIPPED`). Audit state aggregates its controls and says when it is partial.
 13. **Scores**: per audit `100 * exp(-penalty / 80)` with penalties critical 40, high 20, medium 7, low 2 (heuristic and low confidence halve the penalty, minor penalties capped at 20). Domain score is the mean of its audits that executed at least one control; the overall score is the weighted mean of domains with a score. Coverage is executed controls over applicable controls of selected audits.
 14. **Gate**: see below.
-15. **Store**: `run.json` is written atomically under `.release-guard/runs/<id>/`, `latest` points to it, and the directory ignores itself in git except for `reviews.json`. A `.release-guard` or `.release-guard/runs` that is a link, and a `latest` that does not hold a run id, are refused.
+15. **Store**: `run.json` is written atomically under `.releaseguard/runs/<id>/`, `latest` points to it, and the directory ignores itself in git except for `reviews.json`. A `.releaseguard` or `.releaseguard/runs` that is a link, and a `latest` that does not hold a run id, are refused.
 
 ## Gate evaluation
 
@@ -87,6 +87,6 @@ A mandatory control is a tool or native control flagged `required` in a mandator
 2. Parse the tool's machine output into `RawFinding` with relative paths, severity, confidence and CWE when available; route to controls with `ControlID` or let normalization map it.
 3. Reference the tool from the relevant controls in `internal/catalog/data/audits.yaml`.
 4. Add the tool to the real-tool test in `internal/tools/external_test.go` and an expectation in a fixture.
-5. Regenerate `docs/TOOL-REGISTRY.md` with `release-guard tools list --format md`.
+5. Regenerate `docs/TOOL-REGISTRY.md` with `releaseguard tools list --format md`.
 
 Design decisions are recorded in [adr/](adr/).

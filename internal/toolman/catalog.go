@@ -78,7 +78,7 @@ var releases = []Release{
 	},
 	{
 		Tool: "shellcheck", Version: "0.11.0", License: "GPL-3.0",
-		ChecksumSource: "computed by Release Guard maintainers from the upstream release assets on 2026-12-14; upstream publishes no checksum file",
+		ChecksumSource: "computed by ReleaseGuard maintainers from the upstream release assets on 2026-12-14; upstream publishes no checksum file",
 		Assets: map[string]Asset{
 			"linux/amd64":  {gh + "koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.x86_64.tar.gz", "b7af85e41cc99489dcc21d66c6d5f3685138f06d34651e6d34b42ec6d54fe6f6", "tar.gz", "shellcheck-v0.11.0/shellcheck"},
 			"linux/arm64":  {gh + "koalaman/shellcheck/releases/download/v0.11.0/shellcheck-v0.11.0.linux.aarch64.tar.gz", "68a8133197a50beb8803f8d42f9908d1af1c5540d4bb05fdfca8c1fa47decefc", "tar.gz", "shellcheck-v0.11.0/shellcheck"},

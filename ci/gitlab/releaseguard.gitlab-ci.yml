@@ -1,0 +1,14 @@
+releaseguard:
+  stage: test
+  image: golang:1.26
+  variables:
+    RG_PROFILE: standard
+  script:
+    - go install github.com/midsonlajeanty/releaseguard/cmd/releaseguard@latest
+    - releaseguard --ci audit --profile "$RG_PROFILE" --report md,json,html,sarif,junit --out releaseguard-report --gate
+  artifacts:
+    when: always
+    paths:
+      - releaseguard-report/
+    reports:
+      junit: releaseguard-report/releaseguard-report.junit.xml

@@ -1,12 +1,12 @@
-description = "Run the Release Guard production go/no-go gate and write release notes with the decision limits"
+description = "Run the ReleaseGuard production go/no-go gate and write release notes with the decision limits"
 prompt = """
-Run the production gate with Release Guard, following skills/release-guard-release/SKILL.md from the Release Guard extension.
+Run the production gate with ReleaseGuard, following skills/releaseguard-release/SKILL.md from the ReleaseGuard extension.
 
 Arguments: {{args}}
 
-1. Run `release-guard doctor` and `release-guard audit --all --profile production --no-color`.
-2. From `release-guard gate --format json`, list mandatory agent controls NOT_EXECUTED. Review them with `file:line` evidence, record each review from `.release-guard/`, then re-run the full audit.
-3. Evaluate `release-guard gate --format json` again.
+1. Run `releaseguard doctor` and `releaseguard audit --all --profile production --no-color`.
+2. From `releaseguard gate --format json`, list mandatory agent controls NOT_EXECUTED. Review them with `file:line` evidence, record each review from `.releaseguard/`, then re-run the full audit.
+3. Evaluate `releaseguard gate --format json` again.
 
 Pass `--allow-exec` only if the user explicitly consents to running project code. Never record PASS to unblock a release; a scope you could not fully examine is INCONCLUSIVE. Do not modify code or the policy.
 

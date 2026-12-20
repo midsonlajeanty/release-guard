@@ -15,7 +15,7 @@ func TestRecordReviewRefusesHumanReviewers(t *testing.T) {
 	if _, err := s.call(context.Background(), "record_review", raw); err == nil {
 		t.Fatal("an MCP client recorded a human attestation")
 	}
-	if _, err := os.Stat(filepath.Join(root, ".release-guard", "reviews.json")); err == nil {
+	if _, err := os.Stat(filepath.Join(root, ".releaseguard", "reviews.json")); err == nil {
 		t.Fatal("reviews.json was written")
 	}
 }

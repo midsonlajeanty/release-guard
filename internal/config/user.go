@@ -29,14 +29,14 @@ type UserSettings struct {
 }
 
 func UserDir() (string, error) {
-	if d := os.Getenv("RELEASE_GUARD_HOME"); d != "" {
+	if d := os.Getenv("RELEASEGUARD_HOME"); d != "" {
 		return d, nil
 	}
 	base, err := os.UserConfigDir()
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(base, "release-guard"), nil
+	return filepath.Join(base, "releaseguard"), nil
 }
 
 func LoadUser() (*UserSettings, error) {

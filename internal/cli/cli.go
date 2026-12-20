@@ -9,9 +9,9 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/midsonlajeanty/release-guard/internal/config"
-	"github.com/midsonlajeanty/release-guard/internal/engine"
-	"github.com/midsonlajeanty/release-guard/internal/policy"
+	"github.com/midsonlajeanty/releaseguard/internal/config"
+	"github.com/midsonlajeanty/releaseguard/internal/engine"
+	"github.com/midsonlajeanty/releaseguard/internal/policy"
 )
 
 const (
@@ -69,7 +69,7 @@ type command struct {
 
 func (a *App) commands() []command {
 	return []command{
-		{"init", "Create release-guard.yaml for the project", "init [--profile name] [--force]", cmdInit},
+		{"init", "Create releaseguard.yaml for the project", "init [--profile name] [--force]", cmdInit},
 		{"doctor", "Check the environment, configuration and tools", "doctor [--format terminal|json]", cmdDoctor},
 		{"discover", "Detect languages, frameworks, infrastructure and tests", "discover [--format terminal|json]", cmdDiscover},
 		{"plan", "Show which audits, controls and tools would run", "plan [audit...] [--profile name] [--format terminal|json]", cmdPlan},
@@ -85,7 +85,7 @@ func (a *App) commands() []command {
 		{"policy", "List, show or validate policies", "policy list|show <profile>|validate", cmdPolicy},
 		{"catalog", "Print the audit catalog", "catalog [--format md|json]", cmdCatalog},
 		{"sbom", "Generate a software bill of materials", "sbom [--format cyclonedx|spdx] [--output file]", cmdSBOM},
-		{"mcp", "Serve Release Guard over the Model Context Protocol (stdio)", "mcp", cmdMCP},
+		{"mcp", "Serve ReleaseGuard over the Model Context Protocol (stdio)", "mcp", cmdMCP},
 		{"version", "Print the version", "version [--format terminal|json]", cmdVersion},
 	}
 }
@@ -98,26 +98,26 @@ func (a *App) Run(ctx context.Context, args []string) int {
 	var ee *exitError
 	if errors.As(err, &ee) {
 		if ee.err != nil {
-			fmt.Fprintln(a.Stderr, "release-guard:", ee.err)
+			fmt.Fprintln(a.Stderr, "releaseguard:", ee.err)
 			if ee.code == ExitUsage {
-				fmt.Fprintln(a.Stderr, "Run 'release-guard help' for usage.")
+				fmt.Fprintln(a.Stderr, "Run 'releaseguard help' for usage.")
 			}
 		}
 		return ee.code
 	}
 	if errors.Is(err, context.Canceled) {
-		fmt.Fprintln(a.Stderr, "release-guard: interrupted")
+		fmt.Fprintln(a.Stderr, "releaseguard: interrupted")
 		return ExitInterrupted
 	}
 	if errors.Is(err, config.ErrInvalid) {
-		fmt.Fprintln(a.Stderr, "release-guard:", err)
+		fmt.Fprintln(a.Stderr, "releaseguard:", err)
 		return ExitConfig
 	}
 	if errors.Is(err, engine.ErrNoRun) || errors.Is(err, policy.ErrUnknownProfile) {
-		fmt.Fprintln(a.Stderr, "release-guard:", err)
+		fmt.Fprintln(a.Stderr, "releaseguard:", err)
 		return ExitUsage
 	}
-	fmt.Fprintln(a.Stderr, "release-guard:", err)
+	fmt.Fprintln(a.Stderr, "releaseguard:", err)
 	return ExitInternal
 }
 
@@ -225,10 +225,10 @@ func parse(fs *flag.FlagSet, args []string) ([]string, error) {
 }
 
 func (a *App) help() {
-	fmt.Fprintf(a.Stdout, `Release Guard: evidence-driven release readiness for any stack.
+	fmt.Fprintf(a.Stdout, `ReleaseGuard: evidence-driven release readiness for any stack.
 
 Usage:
-  release-guard [global flags] <command> [flags]
+  releaseguard [global flags] <command> [flags]
 
 Commands:
 `)
@@ -239,7 +239,7 @@ Commands:
 	fmt.Fprintf(a.Stdout, `
 Global flags:
   -C, --dir path    Project directory (default: current directory)
-  --config file     Configuration file (default: release-guard.yaml)
+  --config file     Configuration file (default: releaseguard.yaml)
   --offline         Forbid any network access by scanners
   --ci              Non-interactive, no color
   --no-color        Disable colors
@@ -258,14 +258,14 @@ Exit codes:
   10 internal error
   130 interrupted
 
-Run 'release-guard help <command>' for command flags.
+Run 'releaseguard help <command>' for command flags.
 `, strings.Join(auditSlugs(), ", "))
 }
 
 func (a *App) helpFor(name string) error {
 	for _, c := range a.commands() {
 		if c.name == name {
-			fmt.Fprintf(a.Stdout, "%s\n\nUsage:\n  release-guard %s\n", c.summary, c.usage)
+			fmt.Fprintf(a.Stdout, "%s\n\nUsage:\n  releaseguard %s\n", c.summary, c.usage)
 			if fs := flagsFor(name); fs != nil {
 				fmt.Fprintln(a.Stdout, "\nFlags:")
 				fs.SetOutput(a.Stdout)

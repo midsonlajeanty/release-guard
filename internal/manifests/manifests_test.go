@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/midsonlajeanty/release-guard/internal/version"
+	"github.com/midsonlajeanty/releaseguard/internal/version"
 )
 
 const root = "../.."
@@ -53,7 +53,7 @@ func TestPluginManifestsAgree(t *testing.T) {
 	want := strings.TrimSuffix(version.Version, "-dev")
 	for _, rel := range []string{"plugin.json", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json", ".cursor-plugin/plugin.json", "gemini-extension.json"} {
 		m := load(t, rel)
-		if m.Name != "release-guard" {
+		if m.Name != "releaseguard" {
 			t.Errorf("%s: name %q", rel, m.Name)
 		}
 		if m.Version != want {
@@ -82,9 +82,9 @@ func TestMCPConfigsStartTheServer(t *testing.T) {
 		if err := json.Unmarshal(data, &doc); err != nil {
 			t.Fatalf("%s: %v", rel, err)
 		}
-		s, ok := doc.MCPServers["release-guard"]
-		if !ok || s.Command != "release-guard" || len(s.Args) != 1 || s.Args[0] != "mcp" {
-			t.Errorf("%s must run `release-guard mcp`, got %+v", rel, s)
+		s, ok := doc.MCPServers["releaseguard"]
+		if !ok || s.Command != "releaseguard" || len(s.Args) != 1 || s.Args[0] != "mcp" {
+			t.Errorf("%s must run `releaseguard mcp`, got %+v", rel, s)
 		}
 	}
 }
@@ -106,7 +106,7 @@ func TestMarketplacesPointAtRoot(t *testing.T) {
 	if err := json.Unmarshal(data, &codex); err != nil {
 		t.Fatal(err)
 	}
-	if len(codex.Plugins) != 1 || codex.Plugins[0].Source.Path != "./" || codex.Plugins[0].Name != "release-guard" {
+	if len(codex.Plugins) != 1 || codex.Plugins[0].Source.Path != "./" || codex.Plugins[0].Name != "releaseguard" {
 		t.Fatalf("unexpected Codex marketplace: %+v", codex)
 	}
 }

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/discovery"
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/discovery"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 var swiftlintRules = []string{
@@ -25,9 +25,9 @@ func (swiftlintAdapter) Definition() Definition {
 	return Definition{
 		ID: "swiftlint", Name: "SwiftLint", Kind: "external", Binary: "swiftlint", Homepage: "https://realm.github.io/SwiftLint",
 		License: "MIT", Capabilities: []string{"swift-lint"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install swiftlint", "brew install swiftlint"}, Network: "none",
+		Install: []string{"releaseguard tools install swiftlint", "brew install swiftlint"}, Network: "none",
 		Risk: RiskPassive, Timeout: 10 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"version"},
-		Notes: "Runs only rules that point at likely crashes and bugs (force casts, force try, duplicate cases, identical operands, retain cycles), with settings of Release Guard: the .swiftlint.yml files of the project are ignored, as they can fetch remote settings. Style is not checked. SwiftLint does not report files it cannot parse.",
+		Notes: "Runs only rules that point at likely crashes and bugs (force casts, force try, duplicate cases, identical operands, retain cycles), with settings of ReleaseGuard: the .swiftlint.yml files of the project are ignored, as they can fetch remote settings. Style is not checked. SwiftLint does not report files it cannot parse.",
 	}
 }
 

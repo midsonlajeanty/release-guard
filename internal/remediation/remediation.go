@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 type Item struct {
@@ -82,7 +82,7 @@ func Build(run *model.AuditRun) Plan {
 		t := Task{
 			Kind: kind, Title: lead.Title, Severity: string(lead.Severity), AuditID: lead.AuditID, RuleID: k,
 			Recommendation: lead.Recommendation,
-			Verification:   "release-guard verify --run " + run.RunID,
+			Verification:   "releaseguard verify --run " + run.RunID,
 		}
 		for _, f := range fs {
 			loc := f.Location.Path
@@ -121,7 +121,7 @@ func Build(run *model.AuditRun) Plan {
 		Notes: []string{
 			"Audit, correction and verification are separate steps: apply fixes only after the owner approves the task.",
 			"Heuristic findings start with triage: confirm or record them as false positives before changing code.",
-			"Re-run `release-guard verify` after fixing; a task is done only when its findings disappear on a new revision.",
+			"Re-run `releaseguard verify` after fixing; a task is done only when its findings disappear on a new revision.",
 		},
 	}
 }
@@ -138,7 +138,7 @@ func priority(f model.Finding) int {
 }
 
 func criteria(f model.Finding, n int) []string {
-	out := []string{fmt.Sprintf("The %d finding(s) of rule %s are absent from a `release-guard verify` run on the fixed revision.", n, f.RuleID)}
+	out := []string{fmt.Sprintf("The %d finding(s) of rule %s are absent from a `releaseguard verify` run on the fixed revision.", n, f.RuleID)}
 	switch {
 	case strings.HasPrefix(f.RuleID, "gitleaks."), strings.HasPrefix(f.RuleID, "rg.config.env-file"):
 		out = append(out, "Every exposed credential is rotated at its provider; removing it from the code alone is not enough.", "If the secret is in git history, history is rewritten or the secret is considered compromised.")
@@ -181,7 +181,7 @@ func Markdown(w io.Writer, p Plan) error {
 		fmt.Fprintf(&b, "- Verify with: `%s`\n", t.Verification)
 	}
 	if len(p.Reviews) > 0 {
-		b.WriteString("\n## Reviews still required\n\nThese controls need an agent or human review, recorded with `release-guard record`:\n\n")
+		b.WriteString("\n## Reviews still required\n\nThese controls need an agent or human review, recorded with `releaseguard record`:\n\n")
 		for _, r := range p.Reviews {
 			m := ""
 			if r.Mandatory {

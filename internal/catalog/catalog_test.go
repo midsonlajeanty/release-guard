@@ -3,7 +3,7 @@ package catalog
 import (
 	"testing"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 func TestCatalogHasTwentyMandatoryAudits(t *testing.T) {

@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/midsonlajeanty/release-guard/internal/discovery"
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/discovery"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 // mirror copies only the listed files, so a tool that loads configuration next to them finds none from the project.

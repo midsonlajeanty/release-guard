@@ -1,3 +1,3 @@
 # TypeScript Express fixture
 
-Synthetic vulnerable application used to measure Release Guard detection. Never deploy.
+Synthetic vulnerable application used to measure ReleaseGuard detection. Never deploy.

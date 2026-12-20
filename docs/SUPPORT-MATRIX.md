@@ -21,7 +21,7 @@ Status as of 2026-12-20 (version 0.4.2). "Tested" means covered by an automated 
 
 Notes:
 - OSV-Scanner checks lockfiles, not manifests (Maven `pom.xml` is the exception). Without a lockfile, `RG-04.C1` is reported `NOT_EXECUTED` and `rg.supply.missing-lockfile` is raised; the dependency risk is not silently treated as clean.
-- Semgrep registry rules (`p/default`, or the registry ids set in `tools.semgrep.registry_rulesets`) need network metadata mode. Offline, only Release Guard's bundled rules run.
+- Semgrep registry rules (`p/default`, or the registry ids set in `tools.semgrep.registry_rulesets`) need network metadata mode. Offline, only ReleaseGuard's bundled rules run.
 - golangci-lint needs module sources; offline without a module cache it may report `ERROR`.
 
 - Lizard measures function complexity in every ecosystem above that it parses, including C, C++ and Swift.
@@ -39,7 +39,7 @@ Notes:
 | PostgreSQL migrations (`.sql`) | Squawk | Tested; needs PostgreSQL to be detected, and migrations written in application code are not read |
 | Terraform | Trivy config | Implemented (no fixture yet) |
 | Docker Compose | discovery only | Partial |
-| GitLab CI, Jenkins, CircleCI | discovery only; Release Guard templates provided for GitLab and Jenkins | Partial |
+| GitLab CI, Jenkins, CircleCI | discovery only; ReleaseGuard templates provided for GitLab and Jenkins | Partial |
 | Shell scripts | ShellCheck | Tested |
 
 ## Audits by automation level
@@ -86,6 +86,6 @@ On Unix each scanner runs in its own process group, killed as a whole on timeout
 | Claude Code | `.claude-plugin/`, `skills/`, `commands/*.md`, `agents/`, `.mcp.json` | `claude plugin validate . --strict` passes |
 | Codex | `plugin.json`, `.codex-plugin/plugin.json`, `.agents/plugins/marketplace.json`, `mcp.json`, `.mcp.json`, `skills/`, `AGENTS.md` | manifests modeled on openai/plugins examples and checked by `internal/manifests`; not installed in a Codex session (Codex is not installed on the development machine) |
 | Gemini CLI | `gemini-extension.json`, `GEMINI.md`, `commands/*.toml` | not installed in a Gemini session |
-| Cursor | `.cursor-plugin/plugin.json` (skills, agents, rules, `mcp.json`), `.cursor/rules/release-guard.mdc` | manifest modeled on cursor/plugins examples and checked by `internal/manifests`; not loaded in Cursor (not installed on the development machine) |
+| Cursor | `.cursor-plugin/plugin.json` (skills, agents, rules, `mcp.json`), `.cursor/rules/releaseguard.mdc` | manifest modeled on cursor/plugins examples and checked by `internal/manifests`; not loaded in Cursor (not installed on the development machine) |
 | OpenCode | `.opencode/` | not loaded in OpenCode |
-| MCP clients | `release-guard mcp` | protocol handshake, tool listing and calls covered by tests |
+| MCP clients | `releaseguard mcp` | protocol handshake, tool listing and calls covered by tests |

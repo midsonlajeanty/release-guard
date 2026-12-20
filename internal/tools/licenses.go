@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 type licenseAdapter struct{}
@@ -18,7 +18,7 @@ func (licenseAdapter) Definition() Definition {
 	return Definition{
 		ID: "osv-licenses", Name: "OSV-Scanner (licenses)", Kind: "external", Binary: "osv-scanner", Homepage: "https://google.github.io/osv-scanner/",
 		License: "Apache-2.0", Capabilities: []string{"dependency-licenses"}, Platforms: allPlatforms,
-		Install: []string{"release-guard tools install osv-scanner", "brew install osv-scanner"},
+		Install: []string{"releaseguard tools install osv-scanner", "brew install osv-scanner"},
 		Network: "sends package names and versions to api.osv.dev and deps.dev when network=metadata; does not run offline",
 		Risk:    RiskPassive, Timeout: 10 * time.Minute, Status: StatusTested, OutputFormat: "json",
 		OnError: "no lockfile or offline leaves the control NOT_EXECUTED; other errors mark it ERROR", VersionArgs: []string{"--version"},

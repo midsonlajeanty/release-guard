@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 type sarifLog struct {
@@ -132,7 +132,7 @@ func SARIF(w io.Writer, run *model.AuditRun) error {
 		ids = append(ids, id)
 	}
 	sort.Strings(ids)
-	driver := sarifDriver{Name: "Release Guard", Version: run.GuardVersion, InformationURI: "https://github.com/midsonlajeanty/release-guard"}
+	driver := sarifDriver{Name: "ReleaseGuard", Version: run.GuardVersion, InformationURI: "https://github.com/midsonlajeanty/releaseguard"}
 	for _, id := range ids {
 		driver.Rules = append(driver.Rules, rules[id])
 	}
@@ -193,7 +193,7 @@ type junitMessage struct {
 }
 
 func JUnit(w io.Writer, run *model.AuditRun) error {
-	doc := junitSuites{Name: "release-guard " + run.Project.Name}
+	doc := junitSuites{Name: "releaseguard " + run.Project.Name}
 	byControl := map[string][]model.Finding{}
 	for _, f := range run.Findings {
 		if f.Status.IsOpen() {

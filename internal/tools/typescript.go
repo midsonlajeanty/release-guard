@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/discovery"
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/discovery"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 var tscMessage = regexp.MustCompile(`(?m)^(.+?)\((\d+),(\d+)\): (error|warning) (TS\d+): (.+)$`)

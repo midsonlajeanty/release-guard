@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 type palette struct{ on bool }
@@ -31,7 +31,7 @@ func (p palette) severity(s model.Severity) string {
 func Terminal(w io.Writer, run *model.AuditRun, color bool) error {
 	p := palette{on: color}
 	c := counts(run)
-	fmt.Fprintf(w, "\n%s  %s\n", p.wrap("1", "Release Guard"), run.Project.Name)
+	fmt.Fprintf(w, "\n%s  %s\n", p.wrap("1", "ReleaseGuard"), run.Project.Name)
 	fmt.Fprintf(w, "revision %s  profile %s  run %s\n\n", run.Revision.String(), run.Profile, run.RunID)
 	fmt.Fprintf(w, "Decision   %s\n", p.decision(run.Gate.Decision))
 	fmt.Fprintf(w, "Score      %s/100  (security %s, quality %s)\n", score(run.Score.Overall), score(run.Score.Security), score(run.Score.Quality))
@@ -93,7 +93,7 @@ func Terminal(w io.Writer, run *model.AuditRun, color bool) error {
 			}
 		}
 		if open > shown {
-			fmt.Fprintf(w, "  ... %d more: release-guard findings\n", open-shown)
+			fmt.Fprintf(w, "  ... %d more: releaseguard findings\n", open-shown)
 		}
 	}
 	fmt.Fprintln(w)
@@ -135,7 +135,7 @@ func Markdown(w io.Writer, run *model.AuditRun) error {
 	var b strings.Builder
 	c := counts(run)
 	pf := func(format string, a ...any) { fmt.Fprintf(&b, format, a...) }
-	pf("# Release Guard report: %s\n\n", cell(run.Project.Name))
+	pf("# ReleaseGuard report: %s\n\n", cell(run.Project.Name))
 	pf("> **Decision: %s** under the `%s` policy. Score %s/100, %.0f%% control coverage, %s confidence.\n\n", decisionLabel(run.Gate.Decision), run.Profile, score(run.Score.Overall), run.Score.Coverage*100, run.Score.Confidence)
 
 	pf("## Executive summary\n\n")
@@ -150,7 +150,7 @@ func Markdown(w io.Writer, run *model.AuditRun) error {
 	if run.Revision.Branch != "" {
 		pf("| Branch | %s |\n", cell(run.Revision.Branch))
 	}
-	pf("| Run | `%s` |\n| Started | %s |\n| Finished | %s |\n| Release Guard | %s |\n| Configuration hash | `%s` |\n\n",
+	pf("| Run | `%s` |\n| Started | %s |\n| Finished | %s |\n| ReleaseGuard | %s |\n| Configuration hash | `%s` |\n\n",
 		run.RunID, run.StartedAt.Format(time.RFC3339), run.FinishedAt.Format(time.RFC3339), run.GuardVersion, run.ConfigHash)
 
 	pf("## Technology profile\n\n")
@@ -331,7 +331,7 @@ func Markdown(w io.Writer, run *model.AuditRun) error {
 		}
 		pf("\n")
 	}
-	pf("## Next steps\n\n- `release-guard fix-plan` builds a prioritized remediation plan from these findings.\n- `release-guard verify` re-runs the tools and confirms which findings are resolved.\n- Agent or human reviews of controls marked NOT_EXECUTED can be recorded with `release-guard record`.\n")
+	pf("## Next steps\n\n- `releaseguard fix-plan` builds a prioritized remediation plan from these findings.\n- `releaseguard verify` re-runs the tools and confirms which findings are resolved.\n- Agent or human reviews of controls marked NOT_EXECUTED can be recorded with `releaseguard record`.\n")
 	_, err := io.WriteString(w, b.String())
 	return err
 }

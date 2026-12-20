@@ -14,11 +14,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/catalog"
-	"github.com/midsonlajeanty/release-guard/internal/discovery"
-	"github.com/midsonlajeanty/release-guard/internal/model"
-	"github.com/midsonlajeanty/release-guard/internal/redact"
-	"github.com/midsonlajeanty/release-guard/internal/tools"
+	"github.com/midsonlajeanty/releaseguard/internal/catalog"
+	"github.com/midsonlajeanty/releaseguard/internal/discovery"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/redact"
+	"github.com/midsonlajeanty/releaseguard/internal/tools"
 )
 
 func activeControls(p *Plan) map[string]bool {
@@ -142,7 +142,7 @@ func toFinding(p *Plan, r toolResult, raw tools.RawFinding, control string, rela
 		Location: model.Location{Path: raw.Path, StartLine: raw.Line, EndLine: raw.EndLine, Column: raw.Column},
 		Snippet:  snippet, EvidenceIDs: evidence, References: dedupeRefs(refs), Recommendation: raw.Recommendation,
 		Impact:             impactFor(audit, raw.Severity),
-		ResolutionCriteria: "The finding no longer appears when " + r.tool.ID + " re-runs on a new revision (release-guard verify), or a reviewer records it as a false positive.",
+		ResolutionCriteria: "The finding no longer appears when " + r.tool.ID + " re-runs on a new revision (releaseguard verify), or a reviewer records it as a false positive.",
 		Status:             status, ProjectRevision: p.Revision.String(),
 		Occurrences: []model.Occurrence{{Tool: r.tool.ID, RuleID: raw.RuleID, Fingerprint: fp, Title: title, Severity: raw.Severity,
 			Location: model.Location{Path: raw.Path, StartLine: raw.Line}, EvidenceID: r.exec.EvidenceID}},

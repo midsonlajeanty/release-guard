@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
 type phpstanAdapter struct{}
@@ -25,7 +25,7 @@ func (phpstanAdapter) Definition() Definition {
 		License: "MIT", Capabilities: []string{"php-types"}, Platforms: allPlatforms,
 		Install: []string{"composer global require phpstan/phpstan"}, Network: "none",
 		Risk: RiskExecProject, Timeout: 15 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"--version"},
-		Notes: fmt.Sprintf("Requires --allow-exec: it loads the project's vendor/autoload.php, which runs code. Level %d with Release Guard's own configuration, without magic methods and properties, which frameworks such as Laravel rely on, nor Blade templates; needs the Composer dependencies installed.", phpstanLevel),
+		Notes: fmt.Sprintf("Requires --allow-exec: it loads the project's vendor/autoload.php, which runs code. Level %d with ReleaseGuard's own configuration, without magic methods and properties, which frameworks such as Laravel rely on, nor Blade templates; needs the Composer dependencies installed.", phpstanLevel),
 	}
 }
 

@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/catalog"
-	"github.com/midsonlajeanty/release-guard/internal/model"
-	"github.com/midsonlajeanty/release-guard/internal/pentest"
-	"github.com/midsonlajeanty/release-guard/internal/tools"
+	"github.com/midsonlajeanty/releaseguard/internal/catalog"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/pentest"
+	"github.com/midsonlajeanty/releaseguard/internal/tools"
 )
 
 func finding(tool, rule, path string, line int, sev model.Severity, control string, cwe ...string) model.Finding {

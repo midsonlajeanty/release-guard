@@ -28,11 +28,11 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 - With `--coverage`, a coverage report from Cobertura, LCOV, JaCoCo or Go: files that no test runs.
 - Manifests without a lockfile: npm, Composer and Cargo versions resolved today and checked with OSV-Scanner.
 - With `--allow-exec`, Laravel route, config and view caches are built in a copy, as at deployment.
-- SwiftLint for Swift: likely crashes and bugs only, with settings of Release Guard.
+- SwiftLint for Swift: likely crashes and bugs only, with settings of ReleaseGuard.
 - With `--allow-exec`, .NET projects are built in a copy and their compiler and analyzer warnings reported.
 - Cppcheck for C and C++: likely memory and pointer bugs.
 - dart analyze for Dart and Flutter: errors and warnings, without the analyzer plugins of the project.
-- RuboCop for Ruby: likely bugs and security cops, with settings of Release Guard.
+- RuboCop for Ruby: likely bugs and security cops, with settings of ReleaseGuard.
 - With `--image`, the packages of a container image built on this machine (Trivy).
 - With `--allow-exec`, the project's own Psalm and PHP_CodeSniffer settings (PHP).
 - With `--allow-exec --mutation-tests`, mutation tests: cargo-mutants (Rust) and the project's own Stryker (JavaScript, TypeScript), PIT (Java, Maven) and mutmut (Python).
@@ -48,7 +48,7 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 - `--private`: open-source checks (branch protection and code review on GitHub, project license, SECURITY.md) are not applicable.
 - Mandatory audits in error or skipped count as missing evidence; tools disabled in a mandatory audit and replaced Semgrep defaults are reported as relaxations; heuristic signals never block on their own.
 - Reviews: kind checked at record time, `reviews.json` redacted, MCP `record_review` for agents only, fingerprints outside git bound to the machine.
-- A linked `.release-guard/runs` or a forged `latest` is refused; the local proxy requires a random key when a login header is used; Semgrep rulesets are limited to registry ids.
+- A linked `.releaseguard/runs` or a forged `latest` is refused; the local proxy requires a random key when a login header is used; Semgrep rulesets are limited to registry ids.
 - The release job waits for CI and the security scans.
 
 ## 0.6: depth and runtime checks

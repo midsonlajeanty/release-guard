@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/midsonlajeanty/release-guard/internal/model"
-	"github.com/midsonlajeanty/release-guard/internal/tools"
+	"github.com/midsonlajeanty/releaseguard/internal/model"
+	"github.com/midsonlajeanty/releaseguard/internal/tools"
 )
 
 func TestReleaseFilesNeedASigner(t *testing.T) {
@@ -68,11 +68,11 @@ func TestCosignChecksReleaseFiles(t *testing.T) {
 	}
 	same := func(func(string, string)) {}
 
-	t.Setenv("RELEASE_GUARD_CACHE_DIR", t.TempDir())
+	t.Setenv("RELEASEGUARD_CACHE_DIR", t.TempDir())
 	if out, _ := check(signer, same); out.Status != model.ExecFailed || !strings.Contains(out.Reason, "public keys") {
 		t.Errorf("without keys: status %s: %s", out.Status, out.Reason)
 	}
-	t.Setenv("RELEASE_GUARD_CACHE_DIR", cache)
+	t.Setenv("RELEASEGUARD_CACHE_DIR", cache)
 	for name, c := range map[string]struct {
 		signer, rules, reason string
 		change                func(func(string, string))

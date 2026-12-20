@@ -1,9 +1,9 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
-    "release-guard": {
+    "releaseguard": {
       "type": "stdio",
-      "command": "release-guard",
+      "command": "releaseguard",
       "args": ["mcp"]
     }
   }

@@ -9,7 +9,7 @@ Legend: **done** (implemented and covered by automated tests), **partial** (impl
 Discovery, audit selection, real scanners, evidence, normalization, report and gate work end to end. Verified by:
 - `internal/cli/cli_test.go`: `init`, `policy validate`, `audit` (JSON), SARIF, JUnit, HTML, `fix-plan`, `findings`, `record` (accepted and forged reviews), re-audit with attestation, `verify` after a fix, exit codes, MCP handshake.
 - `internal/benchmark`: six fixtures, every scanner installed. Offline: 101/101 planted flaws detected, 0/29 clean probes flagged. With network metadata: 109/109, 0/29.
-- Self-audit of this repository (`release-guard audit --github-repo midsonlajeanty/release-guard`, standard profile, 2026-12-20): READY WITH CONDITIONS, score 87, coverage 60% without agent reviews (80% with the reviews of the previous revision), confidence medium. The only condition is the paths excluded on purpose (`fixtures/`, `bin/`, `dist/`).
+- Self-audit of this repository (`releaseguard audit --github-repo midsonlajeanty/releaseguard`, standard profile, 2026-12-20): READY WITH CONDITIONS, score 87, coverage 60% without agent reviews (80% with the reviews of the previous revision), confidence medium. The only condition is the paths excluded on purpose (`fixtures/`, `bin/`, `dist/`).
 
 ## Components
 
@@ -28,7 +28,7 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 | Baseline and new findings | done | `engine_test.go` |
 | Scoring, coverage, confidence | done | engine tests; formula in ARCHITECTURE.md |
 | Reports: terminal, Markdown, JSON, HTML, SARIF 2.1.0, JUnit | done | CLI test validates JSON, SARIF structure, JUnit XML, HTML CSP |
-| SBOM (`release-guard sbom`) | partial | delegates to OSV-Scanner CycloneDX 1.5 or SPDX 2.3; not covered by an automated test |
+| SBOM (`releaseguard sbom`) | partial | delegates to OSV-Scanner CycloneDX 1.5 or SPDX 2.3; not covered by an automated test |
 | Remediation plan and verification | done | CLI test |
 | Agent reviews (attestations, review findings, heuristic triage), bound to revision | done | engine and CLI tests |
 | MCP server (stdio, typed tools) | done | CLI test (initialize, tools/list, refusal of unknown tools and arguments, discover call) |
@@ -79,11 +79,11 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 
 ## Open items and known gaps
 
-- Repository location and module path: `github.com/midsonlajeanty/release-guard`. The source repository is public and releases are published on GitHub since v0.2.0; no package registry or marketplace listing has been published.
+- Repository location and module path: `github.com/midsonlajeanty/releaseguard`. The source repository is public and releases are published on GitHub since v0.2.0; no package registry or marketplace listing has been published.
 - Without a committed lockfile, JavaScript, PHP and Rust dependencies are checked at the versions resolved today (RG-04.C13), which may differ from the deployed ones.
 - RG-12 and RG-13 rely on contextual reviews only; RG-01 and RG-15 add tool checks only for some stacks or with `--allow-exec` or `--target`.
 - Windows: child processes of a timed-out scanner may survive.
 - Trivy Sigstore signatures are not verified by `tools install`; ShellCheck checksums were computed by the maintainers because upstream publishes none.
 - An audit shows PASS when the controls that ran passed even if others were not executed; the `controls n/m` column and coverage show the gap.
-- `audit` without `--gate` or `--ci` exits 0 whatever the decision; use `--gate` or `release-guard gate` in pipelines.
+- `audit` without `--gate` or `--ci` exits 0 whatever the decision; use `--gate` or `releaseguard gate` in pipelines.
 - Fixtures are synthetic. Precision on real projects has not been measured.
