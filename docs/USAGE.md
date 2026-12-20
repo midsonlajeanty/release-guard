@@ -119,7 +119,7 @@ The file is validated strictly (unknown keys are errors). Every exception needs 
 
 | Variable | Effect |
 |---|---|
-| `RELEASE_GUARD_HOME` | Directory of the operator settings (`settings.yaml`) |
+| `RELEASE_GUARD_HOME` | Directory of the operator settings (`settings.yaml`) and of `machine.key`, which binds reviews recorded outside git to this machine |
 | `RELEASE_GUARD_TOOLS_DIR` | Directory of the tools installed by `release-guard tools install` |
 | `XDG_DATA_HOME` | Base of that directory when `RELEASE_GUARD_TOOLS_DIR` is not set (`$XDG_DATA_HOME/release-guard/tools`) |
 | `RELEASE_GUARD_CACHE_DIR` | Directory of the scanner caches, for example the offline OSV database |
@@ -127,7 +127,7 @@ The file is validated strictly (unknown keys are errors). Every exception needs 
 
 ## Reports
 
-Each run is stored under `.release-guard/runs/<run-id>/` with `run.json` (versioned schema), the output of every tool under `evidence/`, redacted before it is written, with SHA-256 hashes, and reports in Markdown, JSON and a self-contained HTML dashboard. SARIF 2.1.0 and JUnit are available for CI. Runs are kept until you delete them: remove old directories under `.release-guard/runs/` when they are no longer needed, and keep `reviews.json`, which holds the recorded reviews. Evidence can contain redacted snippets of the code, so treat the directory as sensitive.
+Each run is stored under `.release-guard/runs/<run-id>/` with `run.json` (versioned schema), the output of every tool under `evidence/`, redacted before it is written, with SHA-256 hashes, and reports in Markdown, JSON and a self-contained HTML dashboard. SARIF 2.1.0 and JUnit are available for CI. Runs are kept until you delete them: remove old directories under `.release-guard/runs/` when they are no longer needed, and keep `reviews.json`, which holds the recorded reviews. `reviews.json` is the one state file that git tracks: its text is redacted before it is written, but it names the reviewers (`human:<name>`), so review it before committing. Evidence can contain redacted snippets of the code, so treat the directory as sensitive.
 
 ## Files that could not be analyzed
 
