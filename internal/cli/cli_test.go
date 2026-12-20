@@ -227,3 +227,19 @@ func TestMCPHandshake(t *testing.T) {
 		t.Fatal("discover_project should report the language")
 	}
 }
+
+func TestGateRefusesALatestRunFromAnotherRevision(t *testing.T) {
+	dir := sample(t)
+	if code, _, e := run(t, dir, "", "audit", "ai-integrity"); code != 0 {
+		t.Fatalf("audit: %d %s", code, e)
+	}
+	if code, _, e := run(t, dir, "", "gate"); code == ExitUsage || code == ExitInternal || strings.Contains(e, "revision") {
+		t.Fatalf("gate on the audited revision: %d %s", code, e)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "app.py"), []byte("x = 2\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if code, _, e := run(t, dir, "", "gate"); code == 0 || !strings.Contains(e, "audit again") {
+		t.Fatalf("gate after an edit: %d %s", code, e)
+	}
+}

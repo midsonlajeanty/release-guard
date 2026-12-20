@@ -352,7 +352,7 @@ func loadRun(g *globals, ref string) (*model.AuditRun, string, error) {
 	return run, r, err
 }
 
-func cmdGate(_ context.Context, a *App, g *globals, args []string) error {
+func cmdGate(ctx context.Context, a *App, g *globals, args []string) error {
 	fs := newFlags("gate")
 	ref := fs.String("run", "latest", "run id or path to run.json")
 	profile := fs.String("profile", "", "re-evaluate with this policy profile")
@@ -364,6 +364,11 @@ func cmdGate(_ context.Context, a *App, g *globals, args []string) error {
 	run, r, err := loadRun(g, *ref)
 	if err != nil {
 		return err
+	}
+	if *ref == "latest" {
+		if err := engine.CheckCurrent(ctx, r, run); err != nil {
+			return err
+		}
 	}
 	if *profile != "" {
 		cfg, err := config.Load(r, g.config)

@@ -14,7 +14,7 @@ Installation and a quick start are in the [README](../README.md).
 | `report` | Render a stored run in another format |
 | `findings` | Filter findings by severity, audit, status, new |
 | `score` | Scores by domain, coverage, confidence |
-| `gate` | Re-evaluate the decision, optionally under another profile |
+| `gate` | Re-evaluate the decision, optionally under another profile; the latest run must match the current revision |
 | `fix-plan` | Remediation plan; never changes code |
 | `verify` | Compare a new run with a previous one |
 | `record` | Record an agent or human review of contextual controls |

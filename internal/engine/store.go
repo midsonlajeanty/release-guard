@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -148,4 +149,12 @@ func WriteFileAtomic(path string, data []byte) error {
 		return err
 	}
 	return os.Rename(tmp.Name(), path)
+}
+
+// CheckCurrent refuses a run made on another revision: run files committed or shipped in the repository must not stand in for an audit.
+func CheckCurrent(ctx context.Context, root string, run *model.AuditRun) error {
+	if now := Revision(ctx, root); now.Key() != run.Revision.Key() {
+		return fmt.Errorf("run %s was made on revision %s, but the project is now at %s: run releaseguard audit again, or pass --run to read an older run", run.RunID, run.Revision.String(), now.String())
+	}
+	return nil
 }
