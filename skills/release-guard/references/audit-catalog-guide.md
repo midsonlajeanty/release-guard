@@ -170,7 +170,7 @@ Tools: C1 hadolint, C2 actionlint, C3 zizmor, C4 trivy, C7 kube-linter, C8 score
 
 - **RG-16.C6** deployment, rollback, branch protection: documented deploy
   procedure, rollback path, environment promotion, protected branches and
-  required checks (from repo config or docs; say when it is not visible in
+  required checks (not expected with `--private`; from repo config or docs; say when it is not visible in
   the repository).
 
 ## RG-17 reliability
@@ -200,7 +200,7 @@ Native: C1 (not applicable with `--private`). Agent: C2. Tools: C3 osv-licenses 
 
 ## RG-20 documentation
 
-Native: C1, C2. Tools: C4 markdownlint, C5 lychee (local links only),
+Native: C1 (no SECURITY.md finding with `--private`), C2. Tools: C4 markdownlint, C5 lychee (local links only),
 C6 vale (only with a Vale configuration in the project). Agent: C3.
 
 - **RG-20.C3** runbooks and incident procedures: startup, configuration,

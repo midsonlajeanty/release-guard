@@ -1,13 +1,13 @@
 # Support matrix
 
-Status as of 2026-12-15. "Tested" means covered by an automated test that runs the real scanner on a fixture with planted flaws (`internal/tools/external_test.go`, `internal/benchmark`). "Partial" means some audits apply but known gaps exist. Nothing here claims complete coverage of a language.
+Status as of 2026-12-20 (version 0.4.2). "Tested" means covered by an automated test that runs the real scanner on a fixture with planted flaws (`internal/tools/external_test.go`, `internal/benchmark`). "Partial" means some audits apply but known gaps exist. Nothing here claims complete coverage of a language.
 
 ## Languages and ecosystems
 
 | Ecosystem | Discovery | Dependency vulnerabilities | Static analysis | Integrity heuristics | Test execution (`--allow-exec`) | Fixture | Status |
 |---|---|---|---|---|---|---|---|
 | Python (pip, Poetry, Pipenv, uv) | manifests, lockfiles, Flask, Django, FastAPI | OSV-Scanner (lockfile or pinned requirements) | Semgrep bundled rules + registry, Bandit, Ruff, Vulture, mypy; with `--allow-exec`, Import Linter, the checks of Django and the mypy of the project | yes | `pytest -q` | `python-api` | Tested |
-| JavaScript / TypeScript (npm, pnpm, yarn, bun) | package.json, lockfiles, React, Next.js, Vue, Express, NestJS and others | OSV-Scanner, **lockfile required** | Semgrep bundled rules + registry, Biome, Knip, ESLint and tsc (`--allow-exec`) | yes | `npm test` or the detected manager | `typescript-express` | Partial: without a lockfile, only the versions resolved today are checked |
+| JavaScript / TypeScript (npm, pnpm, yarn, bun) | package.json, lockfiles, React, Next.js, Vue, Express, NestJS and others | OSV-Scanner on the lockfile, else versions resolved today | Semgrep bundled rules + registry, Biome, Knip, ESLint and tsc (`--allow-exec`) | yes | `npm test` or the detected manager | `typescript-express` | Partial: without a lockfile, only the versions resolved today are checked |
 | PHP (Composer) | composer.json, composer.lock, Laravel, Symfony | OSV-Scanner, composer.lock, else versions resolved today | Semgrep bundled rules + registry, Mago; PHPStan and the project's own Psalm and PHP_CodeSniffer (`--allow-exec`); Laravel route, config and view caches (`--allow-exec`) | yes | `vendor/bin/pest` or `phpunit` | `php-laravel` | Partial: without a lockfile, only the versions resolved today are checked |
 | Go (modules) | go.mod, go.sum, Gin, Echo, Fiber, Chi | OSV-Scanner, govulncheck (reachability) | Semgrep bundled rules, golangci-lint (gosec, errcheck, staticcheck) | yes | `go test ./...` | `go-gin` | Tested |
 | Rust (Cargo) | Cargo.toml, Cargo.lock, Axum, Actix, Rocket | OSV-Scanner, Cargo.lock, else versions resolved today | Semgrep bundled rules + registry, Clippy and cargo-deny (`--allow-exec`) | yes | `cargo test` | `rust-axum` | Partial: Clippy and cargo-deny need a lockfile |
@@ -21,7 +21,7 @@ Status as of 2026-12-15. "Tested" means covered by an automated test that runs t
 
 Notes:
 - OSV-Scanner checks lockfiles, not manifests (Maven `pom.xml` is the exception). Without a lockfile, `RG-04.C1` is reported `NOT_EXECUTED` and `rg.supply.missing-lockfile` is raised; the dependency risk is not silently treated as clean.
-- Semgrep registry rules (`p/default` and language packs) need network metadata mode. Offline, only Release Guard's bundled rules run.
+- Semgrep registry rules (`p/default`, or the registry ids set in `tools.semgrep.registry_rulesets`) need network metadata mode. Offline, only Release Guard's bundled rules run.
 - golangci-lint needs module sources; offline without a module cache it may report `ERROR`.
 
 - Lizard measures function complexity in every ecosystem above that it parses, including C, C++ and Swift.
@@ -61,11 +61,11 @@ Notes:
 | RG-13 UX | none | yes |
 | RG-14 Accessibility | static markup checks, Lighthouse with axe-core (with `--target` and `--browser`) | keyboard and screen reader |
 | RG-15 Performance | on an authorized target, Lighthouse (`--browser`) and a small k6 load test (`--load-test`) | hotspots, load tests against objectives |
-| RG-16 Infrastructure | Hadolint, actionlint, zizmor, Trivy, KubeLinter, configuration checks; Scorecard with `--github-repo` | deployment |
+| RG-16 Infrastructure | Hadolint, actionlint, zizmor, Trivy, KubeLinter, configuration checks; Scorecard with `--github-repo` (not with `--private`) | deployment |
 | RG-17 Reliability | Semgrep timeout rules | backups, retries |
 | RG-18 Observability | native signals | alerting |
-| RG-19 Compliance | license presence, dependency licenses | personal data |
-| RG-20 Documentation | native documentation checks, markdownlint, lychee, Vale with the project's own rules | runbooks |
+| RG-19 Compliance | license presence (not with `--private`), dependency licenses | personal data |
+| RG-20 Documentation | native documentation checks (no SECURITY.md check with `--private`), markdownlint, lychee, Vale with the project's own rules | runbooks |
 
 The full list of controls and their methods is in [AUDIT-CATALOG.md](AUDIT-CATALOG.md).
 

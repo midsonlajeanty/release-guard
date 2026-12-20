@@ -12,7 +12,7 @@ Check that the project can be deployed and rolled back safely, complementing had
 
 ## Controls owned
 
-RG-16.C6 (deployment, rollback and branch protection). RG-16.C1 to C5 and C7 are tool or native: never attest them.
+RG-16.C6 (deployment, rollback and branch protection). RG-16.C1 to C5 and C7 to C9 are tool or native: never attest them.
 
 ## Inputs
 
@@ -27,7 +27,7 @@ RG-16.C6 (deployment, rollback and branch protection). RG-16.C1 to C5 and C7 are
 - Read `release-guard findings --format json --audit infrastructure`.
 - Documented deploy procedure and rollback path; environment promotion (staging before production).
 - Workflow permissions minimal; secrets only from the CI secret store.
-- Branch protection and required checks, from repository config or docs. Say when they are not visible in the repository.
+- Branch protection and required checks, from repository config or docs. Say when they are not visible in the repository. When the run used `--private` (trait `private`, stated in `gate.limits`), do not expect branch protection or required reviewers; review deployment and rollback only.
 - Images pinned by digest; containers run as non-root.
 
 ## Evidence

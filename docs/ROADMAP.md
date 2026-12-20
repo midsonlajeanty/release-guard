@@ -43,13 +43,17 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 - Vale: the writing rules the project declares in `.vale.ini`.
 - Native checks: compiled files committed to git, and a missing Dependabot or Renovate configuration.
 
-## 0.5: depth where decisions need it
+## 0.5: private projects and a stricter gate (next)
 
-- Dependency checks without lockfiles: resolve manifests for npm, Composer and Cargo (or require and generate a lockfile in a sandbox).
+- `--private`: open-source checks (branch protection and code review on GitHub, project license, SECURITY.md) are not applicable.
+- Mandatory audits in error or skipped count as missing evidence; tools disabled in a mandatory audit and replaced Semgrep defaults are reported as relaxations; heuristic signals never block on their own.
+- Reviews: kind checked at record time, `reviews.json` redacted, MCP `record_review` for agents only, fingerprints outside git bound to the machine.
+- A linked `.release-guard/runs` or a forged `latest` is refused; the local proxy requires a random key when a login header is used; Semgrep rulesets are limited to registry ids.
+- The release job waits for CI and the security scans.
+
+## 0.6: depth and runtime checks
+
 - Real-project benchmark: run on a corpus of open-source projects, triage, publish precision per rule.
-
-## 0.6: rendered and runtime checks
-
 - Schemathesis write operations, on a test environment the operator declares disposable.
 
 ## 0.7: architecture and incremental runs

@@ -57,22 +57,22 @@ Release Guard is one Go binary. The engine is deterministic: the same revision, 
 5. **Tool resolution**: each needed tool is looked up in the managed tools directory, then `PATH`, and its version probed. Missing tools make their controls `NOT_EXECUTED` with an install hint.
 6. **Execution**: a worker pool (default 4) runs adapters with per-tool timeouts, panic recovery and context cancellation. Each adapter returns raw output and `RawFinding` values. Raw output is redacted, hashed and stored as evidence.
 7. **Normalization**: paths become relative and slash separated, excluded paths are dropped, findings are routed to a control (adapter hint, `rg_control` metadata in bundled rules, CWE mapping, then a per-tool default), snippets are read from disk and redacted, fingerprints computed.
-8. **Reviews** recorded for the same revision are applied: attestations on agent or manual controls and review findings.
+8. **Reviews** recorded for the same revision are applied: attestations on agent or manual controls, review findings and heuristic triage. `record` checks the kind against the reviewer and redacts the text before writing `reviews.json`.
 9. **Deduplication** merges findings on the same file when they share a topic, or the same line with a shared CWE, or the same line within the same merge class. Merged findings keep every original occurrence; nothing is dropped silently.
 10. **Exceptions** from configuration mark matching findings `accepted_risk` until their expiry date. A merged finding needs an exception for each of its rules, or one that names its fingerprint.
 11. **Baseline**: with `--baseline`, findings absent from the baseline run are marked new.
 12. **States**: control state from tool status and findings (`FAIL` for an open non-heuristic finding of medium or higher, `WARNING` for low or heuristic, `PASS` when the tool ran cleanly, `ERROR`, `NOT_EXECUTED`, `SKIPPED`). Audit state aggregates its controls and says when it is partial.
 13. **Scores**: per audit `100 * exp(-penalty / 80)` with penalties critical 40, high 20, medium 7, low 2 (heuristic and low confidence halve the penalty, minor penalties capped at 20). Domain score is the mean of its audits that executed at least one control; the overall score is the weighted mean of domains with a score. Coverage is executed controls over applicable controls of selected audits.
 14. **Gate**: see below.
-15. **Store**: `run.json` is written atomically under `.release-guard/runs/<id>/`, `latest` points to it, and the directory ignores itself in git except for `reviews.json`.
+15. **Store**: `run.json` is written atomically under `.release-guard/runs/<id>/`, `latest` points to it, and the directory ignores itself in git except for `reviews.json`. A `.release-guard` or `.release-guard/runs` that is a link, and a `latest` that does not hold a run id, are refused.
 
 ## Gate evaluation
 
 Reasons are collected, then the strongest wins: `BLOCKED` > `INCONCLUSIVE` > `READY_WITH_CONDITIONS` > `READY`.
 
 - `BLOCKED`: open non-heuristic findings above the profile's blocking thresholds.
-- `INCONCLUSIVE` (or `BLOCKED` under profiles that treat missing mandatory evidence as blocking): mandatory controls not executed or in error (with `gate --profile`, also mandatory audits the stored run left out), coverage below the profile minimum, no score at all, partial (interrupted) run.
-- `READY_WITH_CONDITIONS`: findings above the warning thresholds, score below the minimum, open heuristic signals, high or critical accepted risks, repository relaxations of the profile.
+- `INCONCLUSIVE` (or `BLOCKED` under profiles that treat missing mandatory evidence as blocking): mandatory controls or whole mandatory audits not executed, skipped or in error (with `gate --profile`, also mandatory audits the stored run left out), coverage below the profile minimum, no score at all, a discovery that stopped at its file limit, a partial (interrupted) run.
+- `READY_WITH_CONDITIONS`: findings above the warning thresholds, score below the minimum, open heuristic signals (which never block on their own), controls whose tool failed outside mandatory audits, files a scanner could not analyze, high or critical accepted risks, repository relaxations of the profile.
 - Every decision lists its limits: revision, scope, policy, tools that actually ran, suppression files honored, and that `READY` is not a guarantee.
 
 A mandatory control is a tool or native control flagged `required` in a mandatory audit, or an agent control in a mandatory audit when the profile requires reviews (`comprehensive`, `production`, `high-assurance`). Manual controls never block automatically.

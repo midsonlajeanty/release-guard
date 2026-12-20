@@ -12,7 +12,7 @@ Check that a newcomer could install, configure, operate and report a vulnerabili
 
 ## Controls owned
 
-RG-20.C3 (operational runbooks and incident procedures). RG-20.C1, C2, C4 and C5 are native or tool: never attest them.
+RG-20.C3 (operational runbooks and incident procedures). RG-20.C1, C2 and C4 to C6 are native or tool: never attest them.
 
 ## Inputs
 
@@ -27,7 +27,7 @@ RG-20.C3 (operational runbooks and incident procedures). RG-20.C1, C2, C4 and C5
 - Read `release-guard findings --format json --audit documentation`.
 - Installation and configuration steps match the code (commands exist, variables are read).
 - Runbooks: startup, shutdown, common failures, scaling, escalation.
-- Incident procedure and security contact (SECURITY.md).
+- Incident procedure and security contact (SECURITY.md, not expected with `--private`).
 - Changelog and versioning practice.
 
 ## Evidence

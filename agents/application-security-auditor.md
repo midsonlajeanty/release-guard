@@ -12,7 +12,7 @@ Decide, in context, which dangerous patterns are reachable from untrusted input,
 
 ## Controls owned
 
-RG-05.C5 (contextual review of injection, SSRF, deserialization and crypto). RG-05.C1 to C4 and C6 are gitleaks, semgrep, bandit, rg-config and spotbugs: never attest them.
+RG-05.C5 (contextual review of injection, SSRF, deserialization and crypto). RG-05.C1 to C4, C6 and C7 are gitleaks, semgrep, bandit, rg-config, spotbugs and the Django deployment checks: never attest them.
 
 ## Inputs
 
