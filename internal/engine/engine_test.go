@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -408,5 +409,16 @@ func TestLinkedRunsDirAndForgedLatestAreRefused(t *testing.T) {
 	}
 	if _, err := (Store{Root: root}).Load("latest"); err == nil || !strings.Contains(err.Error(), "run id") {
 		t.Fatalf("a forged latest file was followed: %v", err)
+	}
+}
+
+func BenchmarkDedupeManyFindingsInOneFile(b *testing.B) {
+	in := make([]model.Finding, 5000)
+	for i := range in {
+		in[i] = finding("semgrep", fmt.Sprintf("rule.%d", i), "big.js", i, model.SeverityLow, "RG-05.C2")
+	}
+	b.ResetTimer()
+	for b.Loop() {
+		dedupe(in)
 	}
 }
