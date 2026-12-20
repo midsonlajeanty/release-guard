@@ -172,12 +172,21 @@ func RecordReview(root string, r Review, revision model.Revision) error {
 	return WriteFileAtomic(reviewsPath(root), data)
 }
 
-func (rs *Reviews) apply(p *Plan, attest map[string]attestation) []model.Finding {
+// apply re-validates stored reviews: reviews.json can be edited by hand, and
+// only record enforces that reviews never attest tool or native controls.
+func (rs *Reviews) apply(p *Plan, attest map[string]attestation) ([]model.Finding, error) {
 	active := activeControls(p)
 	var out []model.Finding
+	seen := map[string]bool{}
 	for _, r := range rs.Items {
 		if r.Revision != p.Revision.Key() {
 			continue
+		}
+		if err := r.Validate(); err != nil {
+			return nil, fmt.Errorf("%s: review by %s: %w", reviewsPath(p.Root), r.Reviewer, err)
+		}
+		if r.Kind != "agent" && r.Kind != "manual" || (r.Kind == "manual") != strings.HasPrefix(r.Reviewer, "human:") {
+			return nil, fmt.Errorf("%s: review by %s: kind %q does not match the reviewer", reviewsPath(p.Root), r.Reviewer, r.Kind)
 		}
 		for _, c := range r.Controls {
 			if active[c.ID] {
@@ -194,6 +203,10 @@ func (rs *Reviews) apply(p *Plan, attest map[string]attestation) []model.Finding
 			}
 			audit, _, _ := catalog.MustLoad().Control(f.ControlID)
 			fp := hash("review", f.ControlID, f.Path, f.Title)
+			if seen[fp] {
+				continue
+			}
+			seen[fp] = true
 			path := filepath.ToSlash(filepath.Clean(f.Path))
 			if f.Path == "" {
 				path = ""
@@ -210,7 +223,7 @@ func (rs *Reviews) apply(p *Plan, attest map[string]attestation) []model.Finding
 			})
 		}
 	}
-	return out
+	return out, nil
 }
 
 // applyTriage lets a review settle heuristic signals only; findings confirmed

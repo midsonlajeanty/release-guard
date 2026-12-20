@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/midsonlajeanty/release-guard/internal/catalog"
 	"github.com/midsonlajeanty/release-guard/internal/model"
 	"github.com/midsonlajeanty/release-guard/internal/pentest"
 	"github.com/midsonlajeanty/release-guard/internal/tools"
@@ -280,5 +281,54 @@ func TestHeaderMissingForProbeAndCrawlIsOneFinding(t *testing.T) {
 	})
 	if len(out) != 3 {
 		t.Fatalf("want 3 findings, got %d: %+v", len(out), out)
+	}
+}
+
+func reviewPlan(ids ...string) *Plan {
+	var controls []PlannedControl
+	for _, id := range ids {
+		_, c, _ := catalog.MustLoad().Control(id)
+		controls = append(controls, PlannedControl{Control: c})
+	}
+	return &Plan{Revision: model.Revision{Commit: "abc"}, Audits: []PlannedAudit{{Selected: true, Applicable: true, Controls: controls}}}
+}
+
+func TestStoredReviewsAreValidatedWhenApplied(t *testing.T) {
+	p := reviewPlan("RG-05.C1", "RG-05.C5")
+	cases := map[string]Review{
+		"tool control":  {Reviewer: "agent:x", Kind: "agent", Controls: []ReviewControl{{ID: "RG-05.C1", State: model.StatePass, Summary: "s"}}},
+		"invalid state": {Reviewer: "agent:x", Kind: "agent", Controls: []ReviewControl{{ID: "RG-05.C5", State: "GREAT", Summary: "s"}}},
+		"forged manual": {Reviewer: "agent:x", Kind: "manual", Controls: []ReviewControl{{ID: "RG-05.C5", State: model.StatePass, Summary: "s"}}},
+		"missing kind":  {Reviewer: "agent:x", Controls: []ReviewControl{{ID: "RG-05.C5", State: model.StatePass, Summary: "s"}}},
+	}
+	for name, r := range cases {
+		r.Revision = p.Revision.Key()
+		attest := map[string]attestation{}
+		if _, err := (&Reviews{Items: []Review{r}}).apply(p, attest); err == nil || len(attest) != 0 {
+			t.Errorf("%s: applied a review that record would refuse (err %v, attest %v)", name, err, attest)
+		}
+	}
+	old := Review{Reviewer: "agent:x", Kind: "agent", Revision: "other@", Controls: []ReviewControl{{ID: "RG-05.C1", State: model.StatePass, Summary: "s"}}}
+	if _, err := (&Reviews{Items: []Review{old}}).apply(p, map[string]attestation{}); err != nil {
+		t.Errorf("reviews of other revisions must not stop the run: %v", err)
+	}
+}
+
+func TestRecordingAReviewTwiceCountsItsFindingsOnce(t *testing.T) {
+	p := reviewPlan("RG-05.C5")
+	r := Review{Reviewer: "agent:x", Kind: "agent", Revision: p.Revision.Key(), Findings: []ReviewFinding{{ControlID: "RG-05.C5", Title: "t", Severity: model.SeverityMedium, Confidence: model.ConfidenceHigh, Path: "a.go", Line: 3}}}
+	out, err := (&Reviews{Items: []Review{r, r}}).apply(p, map[string]attestation{})
+	if err != nil || len(out) != 1 {
+		t.Fatalf("expected one finding, got %d (%v)", len(out), err)
+	}
+}
+
+func TestLowFindingNeverSoftensAFail(t *testing.T) {
+	low := finding("agent:x", "review.RG-05.C5", "a.go", 3, model.SeverityLow, "RG-05.C5")
+	if got := withFindings(model.StateFail, []model.Finding{low}); got != model.StateFail {
+		t.Fatalf("FAIL became %s", got)
+	}
+	if got := withFindings(model.StatePass, []model.Finding{low}); got != model.StateWarning {
+		t.Fatalf("PASS with a low finding became %s", got)
 	}
 }

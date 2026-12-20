@@ -67,7 +67,11 @@ func Execute(ctx context.Context, p *Plan) (*model.AuditRun, error) {
 		return nil, err
 	}
 	attest := map[string]attestation{}
-	findings = append(findings, reviews.apply(p, attest)...)
+	reviewed, err := reviews.apply(p, attest)
+	if err != nil {
+		return nil, err
+	}
+	findings = append(findings, reviewed...)
 	findings = dedupe(findings)
 	reviews.applyTriage(p.Revision, findings)
 	run.AcceptedRisks = applyExceptions(findings, p.Config.Exceptions, started)
