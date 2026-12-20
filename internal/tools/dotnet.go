@@ -38,7 +38,7 @@ func (dotnetAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 		return execRefused(), nil
 	}
 	dir := filepath.Join(rc.TempDir, "copy")
-	if err := copyProject(rc.Root, dir, "bin", "obj"); err != nil {
+	if err := copyProject(ctx, rc.Root, dir, "bin", "obj"); err != nil {
 		return Output{}, err
 	}
 	env := map[string]string{"DOTNET_CLI_TELEMETRY_OPTOUT": "1", "DOTNET_NOLOGO": "1", "DOTNET_CLI_USE_MSBUILD_SERVER": "0", "DOTNET_SKIP_FIRST_TIME_EXPERIENCE": "1"}

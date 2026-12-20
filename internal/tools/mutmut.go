@@ -52,7 +52,7 @@ func (mutmutAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 		}
 		rc.Binary = python
 		dir := filepath.Join(rc.TempDir, fmt.Sprintf("mutmut-%d", i))
-		if err := copyProject(from, dir); err != nil {
+		if err := copyProject(ctx, from, dir); err != nil {
 			return Output{}, err
 		}
 		out, err := run(ctx, rc, dir, nil, "-m", "mutmut", "run")

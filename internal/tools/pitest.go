@@ -60,7 +60,7 @@ func (pitestAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	var summaries []string
 	for i, pkg := range topDirs(configDirs(rc.Profile, discovery.GroupPitest)) {
 		dir := filepath.Join(rc.TempDir, fmt.Sprintf("pitest-%d", i))
-		if err := copyProject(filepath.Join(rc.Root, filepath.FromSlash(pkg)), dir); err != nil {
+		if err := copyProject(ctx, filepath.Join(rc.Root, filepath.FromSlash(pkg)), dir); err != nil {
 			return Output{}, err
 		}
 		out, err := run(ctx, rc, dir, env, args...)
@@ -103,9 +103,15 @@ func topDirs(dirs []string) []string {
 	})
 }
 
-func copyProject(from, to string, skip ...string) error {
+// copySkipped holds caches and installs only: build output and vendor trees can be needed by the copied project.
+var copySkipped = []string{".git", ".release-guard", "target", "node_modules", ".venv", "venv", "mutants", "coverage", ".cache", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".tox", ".nox"}
+
+func copyProject(ctx context.Context, from, to string, skip ...string) error {
 	return filepath.WalkDir(from, func(p string, e fs.DirEntry, err error) error {
 		if err != nil {
+			return err
+		}
+		if err := ctx.Err(); err != nil {
 			return err
 		}
 		rel, err := filepath.Rel(from, p)
@@ -114,7 +120,7 @@ func copyProject(from, to string, skip ...string) error {
 		}
 		dst := filepath.Join(to, rel)
 		switch {
-		case e.IsDir() && (slices.Contains([]string{".git", ".release-guard", "target", "node_modules", ".venv", "venv", "mutants"}, e.Name()) || slices.Contains(skip, e.Name())) && rel != ".":
+		case e.IsDir() && (slices.Contains(copySkipped, e.Name()) || slices.Contains(skip, e.Name())) && rel != ".":
 			return filepath.SkipDir
 		case e.IsDir():
 			return os.MkdirAll(dst, 0o700)
