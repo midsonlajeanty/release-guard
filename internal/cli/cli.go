@@ -6,7 +6,6 @@ import (
 	"flag"
 	"fmt"
 	"io"
-	"os"
 	"sort"
 	"strings"
 
@@ -302,14 +301,4 @@ func auditSlugs() []string {
 	return out
 }
 
-func color(g *globals, w io.Writer) bool {
-	if g.noColor {
-		return false
-	}
-	f, ok := w.(*os.File)
-	if !ok {
-		return false
-	}
-	fi, err := f.Stat()
-	return err == nil && fi.Mode()&os.ModeCharDevice != 0
-}
+func color(g *globals, w io.Writer) bool { return !g.noColor && isTerminal(w) }
