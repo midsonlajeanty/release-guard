@@ -332,3 +332,22 @@ func TestLowFindingNeverSoftensAFail(t *testing.T) {
 		t.Fatalf("PASS with a low finding became %s", got)
 	}
 }
+
+func TestLinkedStateDirIsRefused(t *testing.T) {
+	root, outside := t.TempDir(), t.TempDir()
+	if err := os.Symlink(outside, filepath.Join(root, StateDir)); err != nil {
+		t.Skip(err)
+	}
+	if _, err := (Store{Root: root}).CreateRun("20261220T000000Z-abcdef"); err == nil {
+		t.Fatal("a run was written through a linked state directory")
+	}
+	if _, err := LoadReviews(root); err == nil {
+		t.Fatal("reviews were read through a linked state directory")
+	}
+	if entries, _ := os.ReadDir(outside); len(entries) != 0 {
+		t.Fatalf("files written outside the project: %v", entries)
+	}
+	if IsRunRef("../../etc/run.json") || !IsRunRef("latest") || !IsRunRef("20261220T000000Z-abcdef") {
+		t.Fatal("run references must be latest or a run id")
+	}
+}

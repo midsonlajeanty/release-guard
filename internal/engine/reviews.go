@@ -65,6 +65,9 @@ type attestation struct {
 func reviewsPath(root string) string { return filepath.Join(root, StateDir, "reviews.json") }
 
 func LoadReviews(root string) (*Reviews, error) {
+	if err := checkStateDir(root); err != nil {
+		return nil, err
+	}
 	data, err := os.ReadFile(reviewsPath(root))
 	if errors.Is(err, fs.ErrNotExist) {
 		return &Reviews{}, nil

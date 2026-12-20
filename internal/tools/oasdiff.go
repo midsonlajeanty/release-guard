@@ -206,9 +206,15 @@ func CopySpec(root, spec, dst string) (int, error) {
 	return copySpec(projectFile(root), spec, dst)
 }
 
+// projectFile reads through os.Root so that a referenced file that is a link cannot leave the project.
 func projectFile(root string) func(rel string) ([]byte, error) {
 	return func(rel string) ([]byte, error) {
-		return os.ReadFile(filepath.Join(root, filepath.FromSlash(rel))) //nolint:gosec // copySpec only asks for paths inside the project
+		r, err := os.OpenRoot(root)
+		if err != nil {
+			return nil, err
+		}
+		defer func() { _ = r.Close() }()
+		return r.ReadFile(filepath.FromSlash(rel))
 	}
 }
 

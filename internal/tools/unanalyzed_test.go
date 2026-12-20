@@ -1226,3 +1226,21 @@ func TestMutationTestsNeedTheirOwnPermission(t *testing.T) {
 		}
 	}
 }
+
+func TestSpecReferencesCannotLeaveTheProject(t *testing.T) {
+	root, outside, dst := t.TempDir(), t.TempDir(), t.TempDir()
+	if err := os.WriteFile(filepath.Join(outside, "secret.yaml"), []byte("token: s3cr3t\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(outside, "secret.yaml"), filepath.Join(root, "data.yaml")); err != nil {
+		t.Skip(err)
+	}
+	spec := "openapi: 3.0.0\npaths:\n  /a:\n    get:\n      responses:\n        '200':\n          $ref: './data.yaml'\n"
+	if err := os.WriteFile(filepath.Join(root, "openapi.yaml"), []byte(spec), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_, _ = tools.CopySpec(root, "openapi.yaml", dst)
+	if data, err := os.ReadFile(filepath.Join(dst, "data.yaml")); err == nil && strings.Contains(string(data), "s3cr3t") {
+		t.Fatal("a referenced link was followed outside the project")
+	}
+}
