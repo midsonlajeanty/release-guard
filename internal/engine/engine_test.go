@@ -180,7 +180,7 @@ func TestReviewValidation(t *testing.T) {
 func TestStoreRoundTrip(t *testing.T) {
 	root := t.TempDir()
 	s := Store{Root: root}
-	run := &model.AuditRun{SchemaVersion: model.SchemaVersion, RunID: "20260101T000000Z-abc"}
+	run := &model.AuditRun{SchemaVersion: model.SchemaVersion, RunID: "20260101T000000Z-abc123"}
 	if _, err := s.CreateRun(run.RunID); err != nil {
 		t.Fatal(err)
 	}
@@ -386,5 +386,27 @@ func TestRecordedReviewIsRedacted(t *testing.T) {
 	}
 	if strings.Contains(string(data), key) {
 		t.Fatal("reviews.json kept a secret")
+	}
+}
+
+func TestLinkedRunsDirAndForgedLatestAreRefused(t *testing.T) {
+	root, outside := t.TempDir(), t.TempDir()
+	if err := os.Mkdir(filepath.Join(root, StateDir), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(outside, filepath.Join(root, StateDir, "runs")); err != nil {
+		t.Skip(err)
+	}
+	if _, err := (Store{Root: root}).CreateRun("20261220T000000Z-abcdef"); err == nil {
+		t.Fatal("a run was written through a linked runs directory")
+	}
+	if err := os.Remove(filepath.Join(root, StateDir, "runs")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, StateDir, "latest"), []byte("../../x\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := (Store{Root: root}).Load("latest"); err == nil || !strings.Contains(err.Error(), "run id") {
+		t.Fatalf("a forged latest file was followed: %v", err)
 	}
 }
