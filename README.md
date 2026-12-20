@@ -6,7 +6,7 @@
 
 Can this revision ship? Release Guard runs open-source scanners on your project, scores the result and returns a decision with its evidence: `READY`, `READY WITH CONDITIONS`, `BLOCKED` or `INCONCLUSIVE`. Use it as a CLI, in CI, or from a coding agent.
 
-```
+```text
 $ release-guard audit
 Decision   BLOCKED
 Score      77/100  (security 52, quality 83)
