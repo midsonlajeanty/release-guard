@@ -196,13 +196,14 @@ Full reference: `references/review-format.md`.
 Rules enforced by `release-guard record`: `reviewer` required (`agent:<role>`
 for agents; `human:<name>` is reserved for people), control ids must exist and
 use method agent or manual, `state` is PASS, FAIL, WARNING or INCONCLUSIVE,
-`summary` required, finding `severity` is critical, high, medium, low or info,
-`confidence` required (use high, medium or low), `path` relative to the
-project root, unknown fields rejected.
+`summary` required, a FAIL or WARNING control has at least one finding,
+finding `severity` is critical, high, medium, low or info, `confidence`
+required (use high, medium or low), `path` relative to the project root,
+unknown fields rejected.
 
 Rules this skill adds: every control has `evidence`; PASS means you examined
-the whole scope described in the summary; a FAIL or WARNING control has at
-least one finding; uncertainty means INCONCLUSIVE or `confidence: low`.
+the whole scope described in the summary; uncertainty means INCONCLUSIVE or
+`confidence: low`.
 Manual controls (screenshots, real users, load tests, screen readers) stay
 NOT_EXECUTED unless the user supplied the artifact; then cite it.
 

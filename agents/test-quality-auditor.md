@@ -53,7 +53,17 @@ Return one review document in the exact `release-guard record` format, attesting
       ]
     }
   ],
-  "findings": []
+  "findings": [
+    {
+      "control_id": "RG-10.C4",
+      "title": "Payment tests mock the service under test and skip declined cards",
+      "severity": "medium",
+      "confidence": "high",
+      "path": "tests/test_payments.py",
+      "line": 12,
+      "recommendation": "Mock only the payment provider and add a declined card test."
+    }
+  ]
 }
 ```
 
