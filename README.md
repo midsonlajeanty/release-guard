@@ -29,7 +29,7 @@ go install github.com/midsonlajeanty/release-guard/cmd/release-guard@latest
 release-guard doctor
 ```
 
-Without Go, download a binary from the [releases page](https://github.com/midsonlajeanty/release-guard/releases). `doctor` lists missing scanners and how to install them. To upgrade, run `go install` again (`@vX.Y.Z` for a given version) or replace the binary.
+`go install` needs Go 1.25 or later. Without Go, download a binary from the [releases page](https://github.com/midsonlajeanty/release-guard/releases). `doctor` lists missing scanners and how to install them. To upgrade, run `go install` again (`@vX.Y.Z` for a given version) or replace the binary.
 
 Check a downloaded archive against `checksums.txt`, and, for releases after 0.4.1, the checksums against their Sigstore signature:
 
