@@ -352,3 +352,18 @@ func TestLinkedStateDirIsRefused(t *testing.T) {
 		t.Fatal("run references must be latest or a run id")
 	}
 }
+
+func TestLineCacheSkipsHugeFiles(t *testing.T) {
+	root := t.TempDir()
+	big := strings.Repeat("x = 1\n", maxCachedFile/6+10)
+	if err := os.WriteFile(filepath.Join(root, "big.py"), []byte(big), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "small.py"), []byte("a\nb\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	c := newLineCache(root)
+	if c.get("big.py", 1) != "" || c.get("small.py", 2) != "b" {
+		t.Fatal("huge files must stay out of the line cache, small ones must be read")
+	}
+}

@@ -5,6 +5,7 @@ import (
 	"encoding/xml"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
 	"path"
@@ -120,12 +121,25 @@ func copyProject(from, to string, skip ...string) error {
 		case !e.Type().IsRegular():
 			return nil
 		}
-		data, err := os.ReadFile(p) //nolint:gosec // a regular file found below the project
-		if err != nil {
-			return err
-		}
-		return os.WriteFile(dst, data, 0o600) //nolint:gosec // dst is below the temporary copy
+		return streamFile(p, dst)
 	})
+}
+
+func streamFile(src, dst string) error {
+	in, err := os.Open(src) //nolint:gosec // a regular file found below the project
+	if err != nil {
+		return err
+	}
+	defer func() { _ = in.Close() }()
+	out, err := os.OpenFile(dst, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600) //nolint:gosec // dst is below the temporary copy
+	if err != nil {
+		return err
+	}
+	if _, err := io.Copy(out, in); err != nil {
+		_ = out.Close()
+		return err
+	}
+	return out.Close()
 }
 
 func pitestMutants(root, pkg, dir string) (mutants []mutant, raw []byte, err error) {

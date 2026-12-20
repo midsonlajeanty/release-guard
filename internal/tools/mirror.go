@@ -26,11 +26,7 @@ func mirrorAs(root, dst, rel, name string) error {
 	if err := os.MkdirAll(filepath.Dir(target), 0o700); err != nil {
 		return err
 	}
-	data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel))) //nolint:gosec // discovery lists regular files inside the project
-	if err != nil {
-		return err
-	}
-	return os.WriteFile(target, data, 0o600) //nolint:gosec // the target stays under the temporary copy
+	return streamFile(filepath.Join(root, filepath.FromSlash(rel)), target)
 }
 
 func sourceFiles(p model.ProjectProfile, extensions ...string) []string {
