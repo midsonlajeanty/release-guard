@@ -11,7 +11,7 @@ Ordered by value for release decisions. Items move to IMPLEMENTATION-STATUS.md o
 - Files that scanners could not analyze are reported and prevent a clean PASS.
 - Biome, govulncheck and Lizard adapters, dependency licenses through OSV-Scanner (RG-19.C3).
 
-## 0.4: static coverage (in progress)
+## 0.4: static coverage (released)
 
 - Squawk (PostgreSQL migrations), Mago (PHP), vacuum (OpenAPI), KubeLinter and jscpd (duplication) adapters.
 - Vulture (Python dead code), and with `--allow-exec` PHPStan, Clippy and cargo-deny (crate sources and versions).
