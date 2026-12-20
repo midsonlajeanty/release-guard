@@ -38,4 +38,6 @@ golangci-lint run ./...
 
 ## Pull requests
 
+`main` is protected: changes land through pull requests, and lint, the three test jobs, integration, package, self-audit, semgrep, gitleaks, osv-scanner and zizmor must pass on a branch that is up to date with `main`. Merging the release pull request runs CI and the security scans again on `main`, and the release job waits for both.
+
 Describe the change, how it was verified (commands and results), and any effect on detection (benchmark numbers before and after). Security-relevant changes (execution, network, permissions, parsing of untrusted input) need a test that exercises the hostile case.

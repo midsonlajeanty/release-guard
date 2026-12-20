@@ -2,6 +2,7 @@ package engine
 
 import (
 	"context"
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
@@ -11,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/midsonlajeanty/release-guard/internal/config"
 	"github.com/midsonlajeanty/release-guard/internal/discovery"
 	"github.com/midsonlajeanty/release-guard/internal/gitx"
 	"github.com/midsonlajeanty/release-guard/internal/model"
@@ -115,6 +117,7 @@ func hashPath(w io.Writer, p string) {
 
 func treeFingerprint(root string) string {
 	sum := sha256.New()
+	sum.Write(machineKey())
 	_ = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return nil
@@ -131,6 +134,43 @@ func treeFingerprint(root string) string {
 		return nil
 	})
 	return hex.EncodeToString(sum.Sum(nil))[:16]
+}
+
+// machineKey salts tree fingerprints so that a reviews.json shipped in an archive outside git
+// cannot be bound in advance to the revision this machine computes.
+func machineKey() []byte {
+	dir, err := config.UserDir()
+	if err != nil {
+		return randomKey()
+	}
+	path := filepath.Join(dir, "machine.key")
+	if key, err := os.ReadFile(path); err == nil && len(key) == machineKeySize {
+		return key
+	}
+	key := randomKey()
+	if err := os.MkdirAll(dir, 0o700); err != nil {
+		return key
+	}
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if err != nil {
+		if existing, err := os.ReadFile(path); err == nil && len(existing) == machineKeySize {
+			return existing
+		}
+		return key
+	}
+	_, werr := f.Write(key)
+	if cerr := f.Close(); werr != nil || cerr != nil {
+		return randomKey()
+	}
+	return key
+}
+
+const machineKeySize = 32
+
+func randomKey() []byte {
+	key := make([]byte, machineKeySize)
+	_, _ = rand.Read(key)
+	return key
 }
 
 func mustRel(root, p string) string {

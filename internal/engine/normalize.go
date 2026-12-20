@@ -336,11 +336,19 @@ func dedupe(in []model.Finding) []model.Finding {
 		}
 		return parent[i]
 	}
-	byPath := map[string][]int{}
+	// mergeable needs the same path and either the same topic or the same line, so only those buckets are compared.
+	buckets := map[string][]int{}
 	for i, f := range in {
-		byPath[f.Location.Path] = append(byPath[f.Location.Path], i)
+		if f.Location.Path == "" {
+			continue
+		}
+		line := f.Location.Path + "\x00" + strconv.Itoa(f.Location.StartLine)
+		buckets[line] = append(buckets[line], i)
+		if topic, _ := topicOf(f); topic != "" {
+			buckets[f.Location.Path+"\x00topic\x00"+topic] = append(buckets[f.Location.Path+"\x00topic\x00"+topic], i)
+		}
 	}
-	for _, idx := range byPath {
+	for _, idx := range buckets {
 		for x := 0; x < len(idx); x++ {
 			for y := x + 1; y < len(idx); y++ {
 				if mergeable(in[idx[x]], in[idx[y]]) {

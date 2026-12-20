@@ -53,7 +53,7 @@ func (laravelAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 			continue
 		}
 		dir := filepath.Join(rc.TempDir, "copy", strings.Repeat("_", i))
-		if err := copyProject(filepath.Join(rc.Root, filepath.FromSlash(pkg)), dir); err != nil {
+		if err := copyProject(ctx, filepath.Join(rc.Root, filepath.FromSlash(pkg)), dir); err != nil {
 			return Output{}, err
 		}
 		views := filepath.Join(rc.TempDir, "views", strings.Repeat("_", i))

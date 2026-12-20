@@ -60,7 +60,8 @@ They follow the gate rules for their severity.
 
 - A review is bound to the revision at record time: the git commit plus a
   fingerprint of uncommitted changes (or, outside git, a fingerprint of the
-  file tree).
+  file tree salted with a key of this machine, so reviews recorded outside
+  git apply only on the machine that recorded them).
 - Only reviews whose revision equals the audited revision apply. Any commit
   or file edit after the review invalidates it: review again.
 - Findings and attestations apply only to controls active in the run (the

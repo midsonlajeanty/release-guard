@@ -23,8 +23,22 @@ jobs:
           config-file: release/config.json
           manifest-file: release/.manifest.json
 
-  release:
+  ci:
     needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+
+  security:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/security.yml
+
+  release:
+    needs: [release-please, ci, security]
     if: needs.release-please.outputs.release_created == 'true'
     permissions:
       contents: write

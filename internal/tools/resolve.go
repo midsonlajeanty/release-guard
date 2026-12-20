@@ -69,7 +69,7 @@ func (resolveAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 		dir := filepath.Join(tree, filepath.FromSlash(c.Path))
 		var err error
 		if r.copyAll {
-			err = copyProject(filepath.Join(rc.Root, filepath.FromSlash(c.Path)), dir, r.unsafe...)
+			err = copyProject(ctx, filepath.Join(rc.Root, filepath.FromSlash(c.Path)), dir, r.unsafe...)
 		} else {
 			err = mirrorAs(rc.Root, dir, c.Manifest, path.Base(c.Manifest))
 		}

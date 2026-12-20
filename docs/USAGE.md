@@ -91,6 +91,7 @@ Release Guard treats the audited repository, its comments, its documentation and
 - `--load-test` adds k6 (RG-15.C4): `release-guard audit performance --target http://127.0.0.1:3000/ --load-test`. It sends 20 `GET` requests per second to that exact URL for 30 seconds, and stops early when half of them fail. It shows that a page fails or slows down under a small load, not how much the service can carry. Do not use a service that other people depend on.
 - Evidence and reports are redacted (private keys, tokens, credentials in URLs, password assignments). Gitleaks runs with `--redact`.
 - Suppression files committed in the repository (`.gitleaks.toml`, `.semgrepignore`, `.trivyignore` and similar) are honored by the scanners and listed in the decision's limits.
+- A repository can narrow what runs, and every narrowing is a condition of the decision: `exclude`, mandatory audits left out, tools listed in `tools.disabled` that a mandatory audit uses, and `tools.semgrep.registry_rulesets` that drop `p/default`. Those rulesets must be Semgrep registry ids (`p/<name>` or `r/<rule>`); URLs and paths are refused.
 
 See [docs/THREAT-MODEL.md](THREAT-MODEL.md) and [SECURITY.md](../SECURITY.md).
 
@@ -119,7 +120,7 @@ The file is validated strictly (unknown keys are errors). Every exception needs 
 
 | Variable | Effect |
 |---|---|
-| `RELEASE_GUARD_HOME` | Directory of the operator settings (`settings.yaml`) |
+| `RELEASE_GUARD_HOME` | Directory of the operator settings (`settings.yaml`) and of `machine.key`, which binds reviews recorded outside git to this machine |
 | `RELEASE_GUARD_TOOLS_DIR` | Directory of the tools installed by `release-guard tools install` |
 | `XDG_DATA_HOME` | Base of that directory when `RELEASE_GUARD_TOOLS_DIR` is not set (`$XDG_DATA_HOME/release-guard/tools`) |
 | `RELEASE_GUARD_CACHE_DIR` | Directory of the scanner caches, for example the offline OSV database |
@@ -127,13 +128,40 @@ The file is validated strictly (unknown keys are errors). Every exception needs 
 
 ## Reports
 
-Each run is stored under `.release-guard/runs/<run-id>/` with `run.json` (versioned schema), the output of every tool under `evidence/`, redacted before it is written, with SHA-256 hashes, and reports in Markdown, JSON and a self-contained HTML dashboard. SARIF 2.1.0 and JUnit are available for CI. Runs are kept until you delete them: remove old directories under `.release-guard/runs/` when they are no longer needed, and keep `reviews.json`, which holds the recorded reviews. Evidence can contain redacted snippets of the code, so treat the directory as sensitive.
+Each run is stored under `.release-guard/runs/<run-id>/` with `run.json` (versioned schema), the output of every tool under `evidence/`, redacted before it is written, with SHA-256 hashes, and reports in Markdown, JSON and a self-contained HTML dashboard. SARIF 2.1.0 and JUnit are available for CI. Runs are kept until you delete them: remove old directories under `.release-guard/runs/` when they are no longer needed, and keep `reviews.json`, which holds the recorded reviews. `reviews.json` is the one state file that git tracks: its text is redacted before it is written, but it names the reviewers (`human:<name>`), so review it before committing. Evidence can contain redacted snippets of the code, so treat the directory as sensitive.
+
+## Data and network
+
+What Release Guard reads, keeps and sends:
+
+| Data | Where it goes |
+|---|---|
+| Source code and file contents | Read locally by the scanners. Never sent anywhere. Snippets land, redacted, in the evidence under `.release-guard/runs/` |
+| Package names and versions | api.osv.dev (OSV-Scanner), deps.dev (licenses, RG-19.C3), vuln.go.dev and the Go proxy (govulncheck), and the npm, Packagist and crates.io registries for manifests without a lockfile (RG-04.C13). Off with `--offline` |
+| Scanner rules and databases | Semgrep registry (rulesets in `tools.semgrep.registry_rulesets`, `p/default` by default), Trivy vulnerability database, Sigstore keys (Cosign), NuGet packages for .NET builds. Off with `--offline`, which uses the caches filled by `release-guard tools update-db` |
+| Scanner binaries | Downloaded from their GitHub releases by `release-guard tools install` only, checked against pinned SHA-256 |
+| `GITHUB_AUTH_TOKEN` | Read only with `--github-repo` and passed to Scorecard alone, which reads the repository on api.github.com. Never written to the run |
+| `--auth-header-env` login header | Read from the environment and added by the local gate to requests to the authorized target only. Only the variable name is written to the run |
+| Active test traffic | Only to `--target` addresses that pass the scope check (RG-08) |
+| Git data | Commit, branch and tag of the audited project, recorded in `run.json` |
+| Recorded reviews | `.release-guard/reviews.json`, redacted, kept in git, with reviewer names |
+
+Semgrep metrics, k6 usage reports and version checks are turned off. Link checks (lychee) never request web links. `network: off` in `release-guard.yaml` or in the operator settings has the same effect as `--offline`. Run data stays until you delete it.
 
 ## Files that could not be analyzed
 
 A scanner that cannot parse a file finds nothing in it. Release Guard lists these files in every report under "Files not fully analyzed". Controls that relied on the scanner are WARNING instead of PASS, and the decision is at best READY WITH CONDITIONS. Fix the file, or add it to `exclude` if it is broken on purpose.
 
 Limits: Semgrep skips files that contain none of the patterns it looks for, so it does not report their syntax errors, and Lizard and jscpd never report syntax errors.
+
+## Troubleshooting
+
+- A control is `NOT_EXECUTED`: its scanner is missing. `release-guard doctor` lists missing scanners and how to install them; `release-guard tools install <tool>`, `tools update <tool>` and `tools uninstall <tool>` manage the verified builds.
+- A control is `ERROR`: the scanner ran and failed. The executions table of the report gives the reason, and the full output is in `.release-guard/runs/<run-id>/evidence/`. Run again with `-v` to follow each tool.
+- A scanner timed out: raise the limit with `--timeout 20m`, or lower `--concurrency` on a small machine.
+- Offline runs fail on vulnerability data: run `release-guard tools update-db` once with network access, then audit with `--offline`. golangci-lint can still fail offline when it has to download modules (see [docs/SUPPORT-MATRIX.md](SUPPORT-MATRIX.md)).
+- A run was interrupted: the decision is `INCONCLUSIVE` and the partial run is kept. Run the audit again; nothing needs to be cleaned up.
+- A recorded review is not applied: reviews only count for the exact revision they were recorded on. Commit or change a file and they no longer apply: review again.
 
 ## Dependency licenses
 

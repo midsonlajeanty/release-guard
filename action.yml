@@ -4,9 +4,6 @@ branding:
   icon: shield
   color: blue
 inputs:
-  version:
-    description: Release Guard version to build from this action's source tree
-    default: ""
   audits:
     description: Space separated audit slugs; empty runs every applicable audit
     default: ""

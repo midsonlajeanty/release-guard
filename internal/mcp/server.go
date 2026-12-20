@@ -156,7 +156,7 @@ func toolList() []map[string]any {
 		{"name": "list_audits", "description": "List the audit catalog with controls, methods, tools and standards.", "inputSchema": schema(map[string]any{}), "annotations": ro},
 		{"name": "plan_audit", "description": "Show which audits, controls and tools would run, and which are not applicable, skipped or missing.", "inputSchema": schema(map[string]any{"audits": auditsProp, "profile": profileProp}), "annotations": ro},
 		{"name": "run_audit", "description": "Run passive audits (static analysis only: no project code execution, no active testing) and return the release decision summary.", "inputSchema": schema(map[string]any{"audits": auditsProp, "profile": profileProp}), "annotations": map[string]any{"readOnlyHint": false, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false}},
-		{"name": "get_report", "description": "Read a stored run as Markdown or JSON.", "inputSchema": schema(map[string]any{"run_id": runIDProp, "format": map[string]any{"type": "string", "enum": []string{"md", "json", "sarif"}}}), "annotations": ro},
+		{"name": "get_report", "description": "Read a stored run as Markdown, JSON or SARIF.", "inputSchema": schema(map[string]any{"run_id": runIDProp, "format": map[string]any{"type": "string", "enum": []string{"md", "json", "sarif"}}}), "annotations": ro},
 		{"name": "list_findings", "description": "List findings of a stored run, filtered by minimum severity and audit.", "inputSchema": schema(map[string]any{"run_id": runIDProp, "min_severity": map[string]any{"type": "string", "enum": []string{"critical", "high", "medium", "low", "info"}}, "audit": map[string]any{"type": "string"}}), "annotations": ro},
 		{"name": "evaluate_gate", "description": "Evaluate the release decision of a stored run, optionally under another profile.", "inputSchema": schema(map[string]any{"run_id": runIDProp, "profile": profileProp}), "annotations": ro},
 		{"name": "remediation_plan", "description": "Build a prioritized remediation plan from a stored run. It never changes code.", "inputSchema": schema(map[string]any{"run_id": runIDProp}), "annotations": ro},
@@ -301,6 +301,9 @@ func (s *server) call(ctx context.Context, name string, raw json.RawMessage) (st
 		review, err := engine.ParseReview(a.Review)
 		if err != nil {
 			return "", err
+		}
+		if !strings.HasPrefix(review.Reviewer, "agent:") {
+			return "", errors.New("record_review accepts agent reviews only (reviewer agent:<role>); human reviews go through release-guard record")
 		}
 		rev := engine.Revision(ctx, s.opts.Root)
 		if err := engine.RecordReview(s.opts.Root, review, rev); err != nil {

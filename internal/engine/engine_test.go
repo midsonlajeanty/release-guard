@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -180,7 +181,7 @@ func TestReviewValidation(t *testing.T) {
 func TestStoreRoundTrip(t *testing.T) {
 	root := t.TempDir()
 	s := Store{Root: root}
-	run := &model.AuditRun{SchemaVersion: model.SchemaVersion, RunID: "20260101T000000Z-abc"}
+	run := &model.AuditRun{SchemaVersion: model.SchemaVersion, RunID: "20260101T000000Z-abc123"}
 	if _, err := s.CreateRun(run.RunID); err != nil {
 		t.Fatal(err)
 	}
@@ -300,7 +301,6 @@ func TestStoredReviewsAreValidatedWhenApplied(t *testing.T) {
 		"tool control":  {Reviewer: "agent:x", Kind: "agent", Controls: []ReviewControl{{ID: "RG-05.C1", State: model.StatePass, Summary: "s"}}},
 		"invalid state": {Reviewer: "agent:x", Kind: "agent", Controls: []ReviewControl{{ID: "RG-05.C5", State: "GREAT", Summary: "s"}}},
 		"forged manual": {Reviewer: "agent:x", Kind: "manual", Controls: []ReviewControl{{ID: "RG-05.C5", State: model.StatePass, Summary: "s"}}},
-		"missing kind":  {Reviewer: "agent:x", Controls: []ReviewControl{{ID: "RG-05.C5", State: model.StatePass, Summary: "s"}}},
 	}
 	for name, r := range cases {
 		r.Revision = p.Revision.Key()
@@ -365,5 +365,60 @@ func TestLineCacheSkipsHugeFiles(t *testing.T) {
 	c := newLineCache(root)
 	if c.get("big.py", 1) != "" || c.get("small.py", 2) != "b" {
 		t.Fatal("huge files must stay out of the line cache, small ones must be read")
+	}
+}
+
+func TestRecordRefusesAMismatchedKind(t *testing.T) {
+	if _, err := ParseReview([]byte(`{"reviewer":"agent:x","kind":"manual","controls":[{"id":"RG-05.C5","state":"PASS","summary":"s"}]}`)); err == nil {
+		t.Fatal("a kind that does not match the reviewer must be refused at record time")
+	}
+}
+
+func TestRecordedReviewIsRedacted(t *testing.T) {
+	root := t.TempDir()
+	key := "AKIA" + "ABCDEFGHIJKLMNOP"
+	r := Review{Reviewer: "agent:x", Findings: []ReviewFinding{{ControlID: "RG-05.C5", Title: "key " + key, Severity: model.SeverityLow, Confidence: model.ConfidenceHigh}}}
+	if err := RecordReview(root, r, model.Revision{Commit: "abc"}); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(reviewsPath(root))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(data), key) {
+		t.Fatal("reviews.json kept a secret")
+	}
+}
+
+func TestLinkedRunsDirAndForgedLatestAreRefused(t *testing.T) {
+	root, outside := t.TempDir(), t.TempDir()
+	if err := os.Mkdir(filepath.Join(root, StateDir), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(outside, filepath.Join(root, StateDir, "runs")); err != nil {
+		t.Skip(err)
+	}
+	if _, err := (Store{Root: root}).CreateRun("20261220T000000Z-abcdef"); err == nil {
+		t.Fatal("a run was written through a linked runs directory")
+	}
+	if err := os.Remove(filepath.Join(root, StateDir, "runs")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, StateDir, "latest"), []byte("../../x\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := (Store{Root: root}).Load("latest"); err == nil || !strings.Contains(err.Error(), "run id") {
+		t.Fatalf("a forged latest file was followed: %v", err)
+	}
+}
+
+func BenchmarkDedupeManyFindingsInOneFile(b *testing.B) {
+	in := make([]model.Finding, 5000)
+	for i := range in {
+		in[i] = finding("semgrep", fmt.Sprintf("rule.%d", i), "big.js", i, model.SeverityLow, "RG-05.C2")
+	}
+	b.ResetTimer()
+	for b.Loop() {
+		dedupe(in)
 	}
 }

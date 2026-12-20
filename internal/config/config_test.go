@@ -102,3 +102,14 @@ func TestSchemaMatchesConfigFields(t *testing.T) {
 		}
 	}
 }
+
+func TestSemgrepRulesetsMustBeRegistryIDs(t *testing.T) {
+	for _, bad := range []string{"https://evil.example/rules.yml", "/etc/rules.yml", "r/../x", "p/"} {
+		if _, err := Parse([]byte("version: 1\ntools:\n  semgrep:\n    registry_rulesets: [\"" + bad + "\"]\n")); err == nil {
+			t.Errorf("%s was accepted", bad)
+		}
+	}
+	if _, err := Parse([]byte("version: 1\ntools:\n  semgrep:\n    registry_rulesets: [p/golang, r/python.lang.security.audit]\n")); err != nil {
+		t.Fatal(err)
+	}
+}

@@ -25,18 +25,20 @@ type Store struct {
 // IsRunRef reports whether ref names a stored run rather than a file path.
 func IsRunRef(ref string) bool { return ref == "" || ref == "latest" || runIDPattern.MatchString(ref) }
 
-// checkStateDir refuses a .release-guard that is not a real directory: a repository could
-// commit it as a link and redirect run state and reviews outside the project.
+// checkStateDir refuses state directories that are not real directories: a repository could
+// commit them as links and redirect run state and reviews outside the project.
 func checkStateDir(root string) error {
-	info, err := os.Lstat(filepath.Join(root, StateDir))
-	if errors.Is(err, fs.ErrNotExist) {
-		return nil
-	}
-	if err != nil {
-		return err
-	}
-	if !info.IsDir() {
-		return fmt.Errorf("%s is not a directory (a link or a file); remove it to audit this project", filepath.Join(root, StateDir))
+	for _, dir := range []string{filepath.Join(root, StateDir), filepath.Join(root, StateDir, "runs")} {
+		info, err := os.Lstat(dir)
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if !info.IsDir() {
+			return fmt.Errorf("%s is not a directory (a link or a file); remove it to audit this project", dir)
+		}
 	}
 	return nil
 }
@@ -80,11 +82,15 @@ func (s Store) Load(ref string) (*model.AuditRun, error) {
 	path := ref
 	switch {
 	case ref == "" || ref == "latest":
-		id, err := os.ReadFile(s.dir("latest"))
+		data, err := os.ReadFile(s.dir("latest"))
 		if err != nil {
 			return nil, ErrNoRun
 		}
-		path = filepath.Join(s.RunDir(strings.TrimSpace(string(id))), "run.json")
+		id := strings.TrimSpace(string(data))
+		if !runIDPattern.MatchString(id) {
+			return nil, fmt.Errorf("%s does not hold a run id", s.dir("latest"))
+		}
+		path = filepath.Join(s.RunDir(id), "run.json")
 	case runIDPattern.MatchString(ref):
 		path = filepath.Join(s.RunDir(ref), "run.json")
 	}

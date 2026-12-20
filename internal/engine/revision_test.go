@@ -114,3 +114,14 @@ func TestReviewsFollowTheCodeTheyRead(t *testing.T) {
 		t.Errorf("unreadable git history: key %q survives an edit", before)
 	}
 }
+
+func TestTreeFingerprintIsBoundToTheMachine(t *testing.T) {
+	root := t.TempDir()
+	put(t, root, "a.txt", "a", 0o600)
+	t.Setenv("RELEASE_GUARD_HOME", t.TempDir())
+	first, again := treeFingerprint(root), treeFingerprint(root)
+	t.Setenv("RELEASE_GUARD_HOME", t.TempDir())
+	if first != again || first == treeFingerprint(root) {
+		t.Fatal("the same tree must give the same fingerprint on one machine and a different one elsewhere")
+	}
+}

@@ -156,7 +156,7 @@
               "type": "array",
               "items": {
                 "type": "string",
-                "pattern": "^(p|r)/[A-Za-z0-9._/-]+$"
+                "pattern": "^(p|r)/[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$"
               }
             }
           }
