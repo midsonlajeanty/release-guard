@@ -231,6 +231,9 @@ func (c *Config) Validate() error {
 		if e.Fingerprint == "" && e.RuleID == "" {
 			add("%s: fingerprint or rule_id is required", where)
 		}
+		if e.Fingerprint != "" && !strings.HasPrefix(e.Fingerprint, "RGF-") && len(e.Fingerprint) < 12 {
+			add("%s: fingerprint must be a finding id (RGF-...) or at least 12 characters of a fingerprint", where)
+		}
 		if _, err := time.Parse("2006-01-02", e.Expires); err != nil {
 			add("%s: expires is required, as YYYY-MM-DD", where)
 		}
