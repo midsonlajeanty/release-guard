@@ -236,3 +236,34 @@ func TestTruncatedInventoryIsInconclusive(t *testing.T) {
 		t.Fatalf("got %s", g.Decision)
 	}
 }
+
+func TestMandatoryAuditThatRanNothingIsMissingEvidence(t *testing.T) {
+	for _, state := range []model.State{model.StateError, model.StateSkipped} {
+		run := baseRun()
+		run.Audits = append(run.Audits, model.AuditResult{ID: "RG-02", Slug: "quality", Mandatory: true, Selected: true, State: state,
+			Controls: []model.ControlResult{{ID: "RG-02.C1", Method: "tool", State: state}}})
+		if g := eval(t, run, "production", nil); g.Decision != model.DecisionBlocked {
+			t.Fatalf("%s: got %s %+v", state, g.Decision, g.Reasons)
+		}
+	}
+}
+
+func TestDisabledToolOfMandatoryAuditIsARelaxation(t *testing.T) {
+	cfg, err := config.Parse([]byte("version: 1\ntools:\n  disabled: [osv-scanner]\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := eval(t, baseRun(), "standard", cfg)
+	if g.Decision != model.DecisionReadyConditions || !strings.Contains(strings.Join(g.Conditions, " "), "osv-scanner") {
+		t.Fatalf("got %s %v", g.Decision, g.Conditions)
+	}
+}
+
+func TestHeuristicHighDoesNotBlockUnderHighAssurance(t *testing.T) {
+	run := baseRun()
+	run.Score.Coverage = 1
+	run.Findings = []model.Finding{{ID: "H", Severity: model.SeverityHigh, Kind: model.KindHeuristic, Status: model.StatusNeedsReview}}
+	if g := eval(t, run, "high-assurance", nil); g.Decision == model.DecisionBlocked {
+		t.Fatalf("a heuristic signal must not block on its own: %+v", g.Reasons)
+	}
+}

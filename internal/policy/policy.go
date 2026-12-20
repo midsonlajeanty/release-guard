@@ -3,6 +3,7 @@ package policy
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -41,7 +42,7 @@ var profiles = map[string]Profile{
 		MinScore: 60, MinCoverage: 0.3, MissingMandatory: model.DecisionInconclusive,
 	},
 	"comprehensive": {
-		Name: "comprehensive", Description: "Standard plus required agent or manual reviews in mandatory audits.",
+		Name: "comprehensive", Description: "Standard plus required agent reviews in mandatory audits.",
 		Audits: []string{all}, Mandatory: []string{"security", "dependencies", "quality", "ai-integrity", "testing", "auth", "api", "infrastructure", "documentation"},
 		BlockOpen: map[model.Severity]int{model.SeverityCritical: 0, model.SeverityHigh: 0}, WarnOpen: map[model.Severity]int{model.SeverityMedium: 5},
 		MinScore: 70, MinCoverage: 0.5, RequireReview: true, MissingMandatory: model.DecisionInconclusive,
@@ -115,7 +116,7 @@ func Resolve(name string, cfg *config.Config) (Effective, error) {
 	}
 	eff := Effective{Profile: p, leftOut: map[string]bool{}}
 	for _, m := range cfg.Audits.Mandatory {
-		if !containsString(eff.Mandatory, m) && !containsString(eff.Mandatory, all) {
+		if !slices.Contains(eff.Mandatory, m) && !slices.Contains(eff.Mandatory, all) {
 			eff.Mandatory = append(eff.Mandatory, m)
 		}
 	}
@@ -126,6 +127,22 @@ func Resolve(name string, cfg *config.Config) (Effective, error) {
 		if why := cfg.Audits.LeavesOut(a); why != "" && eff.IsMandatory(a.Slug) {
 			eff.leftOut[a.Slug] = true
 			eff.Relaxations = append(eff.Relaxations, "mandatory audit "+a.Slug+" "+why)
+		}
+	}
+	for _, a := range catalog.MustLoad().Audits {
+		if !eff.IsMandatory(a.Slug) || eff.leftOut[a.Slug] {
+			continue
+		}
+		var off []string
+		for _, c := range a.Controls {
+			for _, t := range c.Tools {
+				if cfg.ToolDisabled(t) && !slices.Contains(off, t) {
+					off = append(off, t)
+				}
+			}
+		}
+		if len(off) > 0 {
+			eff.Relaxations = append(eff.Relaxations, "tools disabled in mandatory audit "+a.Slug+": "+strings.Join(off, ", "))
 		}
 	}
 	for sevName, limit := range cfg.Thresholds.MaxOpen {
@@ -151,20 +168,11 @@ func Resolve(name string, cfg *config.Config) (Effective, error) {
 }
 
 func (p Profile) Includes(slug string) bool {
-	return containsString(p.Audits, all) || containsString(p.Audits, slug)
+	return slices.Contains(p.Audits, all) || slices.Contains(p.Audits, slug)
 }
 
 func (p Profile) IsMandatory(slug string) bool {
-	return containsString(p.Mandatory, all) || containsString(p.Mandatory, slug)
-}
-
-func containsString(list []string, v string) bool {
-	for _, x := range list {
-		if x == v {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(p.Mandatory, all) || slices.Contains(p.Mandatory, slug)
 }
 
 // Reevaluate judges a stored run under another policy; mandatory audits that the run left out count as missing.
@@ -209,9 +217,6 @@ func Evaluate(run *model.AuditRun, eff Effective, now time.Time) model.GateResul
 			}
 		case f.Status.IsOpen() && f.Kind == model.KindHeuristic:
 			openHeuristic++
-			if f.Severity.Rank() >= model.SeverityHigh.Rank() {
-				open[model.SeverityMedium] = append(open[model.SeverityMedium], f.ID)
-			}
 		case f.Status.IsOpen():
 			open[f.Severity] = append(open[f.Severity], f.ID)
 		}
@@ -239,7 +244,11 @@ func Evaluate(run *model.AuditRun, eff Effective, now time.Time) model.GateResul
 				}
 			}
 		}
-		if a.State == model.StateNotExecuted && len(a.Controls) > 0 {
+		switch {
+		case len(a.Controls) == 0:
+		case a.State == model.StateError:
+			errored = append(errored, a.ID)
+		case a.State == model.StateNotExecuted, a.State == model.StateSkipped:
 			missing = append(missing, a.ID)
 		}
 	}
@@ -249,7 +258,7 @@ func Evaluate(run *model.AuditRun, eff Effective, now time.Time) model.GateResul
 			continue
 		}
 		for _, c := range a.Controls {
-			if c.State == model.StateError && !contains(errored, c.ID) {
+			if c.State == model.StateError && !slices.Contains(errored, c.ID) {
 				otherErrors = append(otherErrors, c.ID)
 			}
 		}
@@ -372,13 +381,4 @@ func limits(run *model.AuditRun, eff Effective) []string {
 		out = append(out, "Scanners honored suppression files committed in the repository: "+strings.Join(run.Suppressions, ", ")+". Review them as part of the release.")
 	}
 	return out
-}
-
-func contains(list []string, v string) bool {
-	for _, x := range list {
-		if x == v {
-			return true
-		}
-	}
-	return false
 }
