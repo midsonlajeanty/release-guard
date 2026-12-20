@@ -155,6 +155,7 @@ func TestReviewValidation(t *testing.T) {
 		`{"reviewer":"agent:x","controls":[{"id":"RG-01.C1","state":"NOT_APPLICABLE","summary":"s"}]}`,
 		`{"reviewer":"agent:x","findings":[{"control_id":"RG-01.C1","title":"t","severity":"high","confidence":"high","path":"../etc/passwd"}]}`,
 		`{"reviewer":"agent:x","grant":"network"}`,
+		`{"reviewer":"agent:x","controls":[{"id":"RG-05.C5","state":"FAIL","summary":"injection found"}]}`,
 	}
 	for _, doc := range bad {
 		if _, err := ParseReview([]byte(doc)); err == nil {

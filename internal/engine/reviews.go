@@ -102,6 +102,10 @@ func (r Review) Validate() error {
 		errs = append(errs, "reviewer is required (for example agent:application-security-auditor or human:jane)")
 	}
 	allowed := map[model.State]bool{model.StatePass: true, model.StateFail: true, model.StateWarning: true, model.StateInconclusive: true}
+	withFinding := map[string]bool{}
+	for _, f := range r.Findings {
+		withFinding[f.ControlID] = true
+	}
 	for _, c := range r.Controls {
 		_, ctl, ok := catalog.MustLoad().Control(c.ID)
 		switch {
@@ -113,6 +117,8 @@ func (r Review) Validate() error {
 			errs = append(errs, c.ID+": state must be PASS, FAIL, WARNING or INCONCLUSIVE")
 		case strings.TrimSpace(c.Summary) == "":
 			errs = append(errs, c.ID+": summary is required")
+		case (c.State == model.StateFail || c.State == model.StateWarning) && !withFinding[c.ID]:
+			errs = append(errs, c.ID+": a FAIL or WARNING needs at least one finding for this control, so that the gate counts it")
 		}
 	}
 	for i, f := range r.Findings {
