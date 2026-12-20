@@ -141,7 +141,7 @@ With network access, RG-19.C3 reads the license of each production dependency fr
 
 ## Measured detection
 
-`go test ./internal/benchmark -run TestFixtures -v` audits six synthetic projects with planted flaws (Python, TypeScript, PHP, Go, Rust, Java). On 2026-12-15 with all scanners installed: 101/101 planted flaws detected offline (network-dependent expectations excluded), 109/109 with network metadata, and 0 of 29 clean probes flagged. These fixtures measure regressions, not real-world precision.
+`go test ./internal/benchmark -run TestFixtures -v` audits six synthetic projects with planted flaws (Python, TypeScript, PHP, Go, Rust, Java). On 2026-12-15 with all scanners installed: 101/101 planted flaws detected offline (network-dependent expectations excluded), 109/109 with network metadata, and 0 of 29 clean probes flagged. A clean probe whose scanner did not run is reported as not checked, never as clean. These fixtures measure regressions, not real-world precision.
 
 ## Standards
 
