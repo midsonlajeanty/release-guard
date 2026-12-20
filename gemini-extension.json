@@ -1,6 +1,6 @@
 {
   "name": "releaseguard",
-  "version": "0.4.2",
+  "version": "0.5.0",
   "description": "Release readiness audits backed by real scanners, with a release gate.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {
