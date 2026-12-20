@@ -261,7 +261,7 @@ func Markdown(w io.Writer, run *model.AuditRun) error {
 	if files := run.UnanalyzedFiles(); len(files) > 0 {
 		pf("\n## Files not fully analyzed\n\nThe absence of findings in these files proves nothing. Fix or exclude them, then run the audit again.\n\n| File | Reason | Tools |\n|---|---|---|\n")
 		for _, f := range files {
-			pf("| `%s` | %s | %s |\n", cell(position(f)), cell(f.Reason), strings.Join(f.Tools, ", "))
+			pf("| %s | %s | %s |\n", code(position(f)), cell(f.Reason), strings.Join(f.Tools, ", "))
 		}
 	}
 
@@ -317,7 +317,7 @@ func Markdown(w io.Writer, run *model.AuditRun) error {
 				pf("- Merged from %d tool results: ", len(f.Occurrences))
 				var occ []string
 				for _, o := range f.Occurrences {
-					occ = append(occ, fmt.Sprintf("%s `%s`", o.Tool, o.RuleID))
+					occ = append(occ, o.Tool+" "+code(o.RuleID))
 				}
 				pf("%s\n", strings.Join(occ, ", "))
 			}
