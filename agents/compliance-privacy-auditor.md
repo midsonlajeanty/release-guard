@@ -53,7 +53,17 @@ Return one review document in the exact `release-guard record` format, attesting
       ]
     }
   ],
-  "findings": []
+  "findings": [
+    {
+      "control_id": "RG-19.C2",
+      "title": "Account deletion keeps email addresses on orders",
+      "severity": "medium",
+      "confidence": "medium",
+      "path": "app/account.py",
+      "line": 70,
+      "recommendation": "Anonymize or delete personal data on orders when the account is deleted."
+    }
+  ]
 }
 ```
 

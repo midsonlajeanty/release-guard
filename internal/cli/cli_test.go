@@ -53,8 +53,8 @@ func TestUsageErrors(t *testing.T) {
 	if code, _, _ := run(t, dir, "", "audit", "--profile", "yolo"); code != ExitUsage && code != ExitConfig {
 		t.Fatalf("bad profile: %d", code)
 	}
-	if code, _, _ := run(t, dir, "", "audit", "--target", "https://example.com", "--yes"); code == ExitOK {
-		t.Fatal("a public target without operator authorization must be refused")
+	if code, _, stderr := run(t, dir, "", "audit", "--target", "https://192.0.2.1", "--yes"); code != ExitUsage || !strings.Contains(stderr, "neither local/private nor authorized") {
+		t.Fatalf("a public target without operator authorization must be refused by the scope check: %d %s", code, stderr)
 	}
 }
 

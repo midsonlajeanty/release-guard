@@ -13,11 +13,11 @@ Release Guard is one Go binary. The engine is deterministic: the same revision, 
    | engine                                                                  |
    |  discovery -> catalog applicability -> policy profile -> plan           |
    |  -> tool execution (worker pool, timeouts, cancellation)                |
-   |  -> evidence store (raw output, redacted, sha256)                       |
+   |  -> evidence store (redacted tool output, sha256)                       |
    |  -> normalize -> reviews -> dedupe -> exceptions -> baseline            |
    |  -> control states -> audit states -> scores -> gate -> run.json        |
    +-------------------------------------------------------------------------+
-   | tools (external adapters) | native checks | pentest probe | toolman     |
+   | tools (external adapters) | native checks | active tests  | toolman     |
    +-------------------------------------------------------------------------+
    | execx: absolute paths, no shell, env allowlist, process groups, limits  |
    +-------------------------------------------------------------------------+
@@ -38,13 +38,15 @@ Release Guard is one Go binary. The engine is deterministic: the same revision, 
 | `internal/engine` | Plan, execution, evidence, normalization, deduplication, reviews, exceptions, baseline, scoring, run store |
 | `internal/tools` | Adapter interface, registry, version probing, external scanner adapters, bundled Semgrep rules, planned tools |
 | `internal/native` | Built-in deterministic checks (integrity heuristics, supply chain hygiene, configuration, documentation, tests inventory, observability, static accessibility, test suite execution) |
-| `internal/pentest` | Scope validation and the passive HTTP probe for authorized targets |
+| `internal/pentest` | Scope validation, the local request gate and the adapters that send traffic to authorized targets: passive probe, OWASP ZAP, Schemathesis, Lighthouse, k6. Registered in `internal/engine/plan.go` next to `tools.External()` |
 | `internal/toolman` | Verified tool installation: pinned versions, SHA-256, single-member extraction |
 | `internal/remediation` | Remediation plan and fix verification |
 | `internal/report` | Terminal, Markdown, JSON, HTML, SARIF 2.1.0, JUnit |
 | `internal/redact` | Secret redaction for evidence and snippets |
 | `internal/execx` | Process execution primitives |
+| `internal/gitx` | The only way to run git: fsmonitor, hooks and repository filter drivers turned off |
 | `internal/benchmark` | Fixture benchmark (recall on planted flaws, false positives on clean probes) |
+| `internal/manifests` | Tests that keep the plugin manifests consistent (test only) |
 
 ## Pipeline
 
@@ -81,7 +83,7 @@ A mandatory control is a tool or native control flagged `required` in a mandator
 
 ## Adding a scanner
 
-1. Implement `tools.Adapter` (`Definition`, `Applicable`, `Run`) in `internal/tools`, running the binary through the `run` helper so execution limits apply.
+1. Implement `tools.Adapter` (`Definition`, `Applicable`, `Run`) in `internal/tools`, running the binary through the `run` helper so execution limits apply. An adapter that sends traffic to a target goes in `internal/pentest` instead, sends every request through the scope-checked session, and is registered in `internal/engine/plan.go`.
 2. Parse the tool's machine output into `RawFinding` with relative paths, severity, confidence and CWE when available; route to controls with `ControlID` or let normalization map it.
 3. Reference the tool from the relevant controls in `internal/catalog/data/audits.yaml`.
 4. Add the tool to the real-tool test in `internal/tools/external_test.go` and an expectation in a fixture.

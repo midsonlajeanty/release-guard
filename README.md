@@ -29,7 +29,16 @@ go install github.com/midsonlajeanty/release-guard/cmd/release-guard@latest
 release-guard doctor
 ```
 
-Without Go, download a binary from the [releases page](https://github.com/midsonlajeanty/release-guard/releases). `doctor` lists missing scanners and how to install them.
+Without Go, download a binary from the [releases page](https://github.com/midsonlajeanty/release-guard/releases). `doctor` lists missing scanners and how to install them. To upgrade, run `go install` again (`@vX.Y.Z` for a given version) or replace the binary.
+
+Check a downloaded archive against `checksums.txt`, and, for releases after 0.4.1, the checksums against their Sigstore signature:
+
+```sh
+sha256sum --ignore-missing -c checksums.txt
+cosign verify-blob checksums.txt --bundle checksums.txt.sigstore.json \
+  --certificate-identity-regexp '^https://github.com/midsonlajeanty/release-guard/.github/workflows/release.yml@' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
+```
 
 ### 2. Your agent
 

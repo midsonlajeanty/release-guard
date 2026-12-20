@@ -28,8 +28,8 @@ Choosing a state:
 
 - `PASS`: the whole scope in the summary was examined and nothing relevant was
   found. Name the scope ("all 14 route handlers in api/").
-- `WARNING`: weaknesses that are not exploitable or not release blocking.
-- `FAIL`: at least one confirmed problem. Add findings.
+- `WARNING`: weaknesses that are not exploitable or not release blocking. Add at least one finding (enforced).
+- `FAIL`: at least one confirmed problem. Add at least one finding (enforced).
 - `INCONCLUSIVE`: part of the scope could not be examined or the answer
   depends on runtime or external configuration. Say what is missing.
 

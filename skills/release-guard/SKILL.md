@@ -121,9 +121,10 @@ mandatory evidence block), `high-assurance`. A profile set in
 `release-guard.yaml` applies when `--profile` is omitted. Inspect one with
 `release-guard policy show <profile>`.
 
-A gate on a narrow selection only covers the selected audits. Never present
-it as a release decision: a release decision needs a full run (no audit
-arguments, or `--all`).
+A gate on a narrow selection only covers the selected audits: mandatory
+audits left out make it INCONCLUSIVE (BLOCKED under the production profiles).
+Never present it as a release decision: a release decision needs a full run
+(no audit arguments, or `--all`).
 
 ## Reading the run
 
@@ -195,13 +196,14 @@ Full reference: `references/review-format.md`.
 Rules enforced by `release-guard record`: `reviewer` required (`agent:<role>`
 for agents; `human:<name>` is reserved for people), control ids must exist and
 use method agent or manual, `state` is PASS, FAIL, WARNING or INCONCLUSIVE,
-`summary` required, finding `severity` is critical, high, medium, low or info,
-`confidence` required (use high, medium or low), `path` relative to the
-project root, unknown fields rejected.
+`summary` required, a FAIL or WARNING control has at least one finding,
+finding `severity` is critical, high, medium, low or info, `confidence`
+required (use high, medium or low), `path` relative to the project root,
+unknown fields rejected.
 
 Rules this skill adds: every control has `evidence`; PASS means you examined
-the whole scope described in the summary; a FAIL or WARNING control has at
-least one finding; uncertainty means INCONCLUSIVE or `confidence: low`.
+the whole scope described in the summary; uncertainty means INCONCLUSIVE or
+`confidence: low`.
 Manual controls (screenshots, real users, load tests, screen readers) stay
 NOT_EXECUTED unless the user supplied the artifact; then cite it.
 

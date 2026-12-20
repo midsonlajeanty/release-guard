@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -60,7 +61,7 @@ func TestFixtures(t *testing.T) {
 	}
 	t.Setenv("RELEASE_GUARD_HOME", t.TempDir())
 	var rows []string
-	totalExp, totalHit, totalForbid, totalFP := 0, 0, 0, 0
+	totalExp, totalHit, totalForbid, totalFP, totalUnchecked := 0, 0, 0, 0, 0
 	for _, path := range dirs {
 		data, err := os.ReadFile(path)
 		if err != nil {
@@ -121,8 +122,12 @@ func TestFixtures(t *testing.T) {
 					t.Errorf("false negative: %+v", e)
 				}
 			}
-			violations := 0
+			violations, unchecked := 0, 0
 			for _, fb := range exp.Forbid {
+				if !ranOK(fb.Rule, run.Executions) {
+					unchecked++
+					continue
+				}
 				if anyMatch(fb, occ) {
 					violations++
 					t.Errorf("false positive on probe: %+v", fb)
@@ -130,9 +135,11 @@ func TestFixtures(t *testing.T) {
 			}
 			totalExp += considered
 			totalHit += hit
-			totalForbid += len(exp.Forbid)
+			checked := len(exp.Forbid) - unchecked
+			totalForbid += checked
 			totalFP += violations
-			rows = append(rows, fmt.Sprintf("| %s | %d/%d | %d/%d | %d |", exp.Project, hit, considered, len(exp.Forbid)-violations, len(exp.Forbid), len(run.Findings)))
+			totalUnchecked += unchecked
+			rows = append(rows, fmt.Sprintf("| %s | %d/%d | %d/%d | %d |", exp.Project, hit, considered, checked-violations, checked, len(run.Findings)))
 		})
 	}
 	sort.Strings(rows)
@@ -140,8 +147,21 @@ func TestFixtures(t *testing.T) {
 	if network {
 		mode = "network metadata"
 	}
-	t.Logf("\nMode: %s\n\n| Fixture | Expected detected | Clean probes kept clean | Findings after dedup |\n|---|---|---|---|\n%s\n\nRecall on planted flaws: %d/%d. False positives on clean probes: %d/%d.",
-		mode, strings.Join(rows, "\n"), totalHit, totalExp, totalFP, totalForbid)
+	t.Logf("\nMode: %s\n\n| Fixture | Expected detected | Clean probes kept clean | Findings after dedup |\n|---|---|---|---|\n%s\n\nRecall on planted flaws: %d/%d. False positives on clean probes: %d/%d. Clean probes not checked because their scanner did not run: %d.",
+		mode, strings.Join(rows, "\n"), totalHit, totalExp, totalFP, totalForbid, totalUnchecked)
+}
+
+// ranOK tells whether the scanner behind a probe rule ran, so that a missing scanner never counts as a clean probe.
+func ranOK(rule string, execs []model.ToolExecution) bool {
+	parts := strings.SplitN(rule, ".", 3)
+	tool := parts[0]
+	if tool == "rg" && len(parts) > 1 {
+		tool = "rg-" + parts[1]
+		if !slices.ContainsFunc(execs, func(e model.ToolExecution) bool { return e.Tool == tool }) {
+			tool = "semgrep"
+		}
+	}
+	return slices.ContainsFunc(execs, func(e model.ToolExecution) bool { return e.Tool == tool && e.Status == model.ExecOK })
 }
 
 func anyMatch(r rule, occ []occurrence) bool {

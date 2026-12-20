@@ -22,11 +22,33 @@ type Store struct {
 	Root string
 }
 
+// IsRunRef reports whether ref names a stored run rather than a file path.
+func IsRunRef(ref string) bool { return ref == "" || ref == "latest" || runIDPattern.MatchString(ref) }
+
+// checkStateDir refuses a .release-guard that is not a real directory: a repository could
+// commit it as a link and redirect run state and reviews outside the project.
+func checkStateDir(root string) error {
+	info, err := os.Lstat(filepath.Join(root, StateDir))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if !info.IsDir() {
+		return fmt.Errorf("%s is not a directory (a link or a file); remove it to audit this project", filepath.Join(root, StateDir))
+	}
+	return nil
+}
+
 func (s Store) dir(parts ...string) string {
 	return filepath.Join(append([]string{s.Root, StateDir}, parts...)...)
 }
 
 func (s Store) CreateRun(id string) (string, error) {
+	if err := checkStateDir(s.Root); err != nil {
+		return "", err
+	}
 	dir := s.dir("runs", id)
 	if err := os.MkdirAll(filepath.Join(dir, "evidence"), 0o700); err != nil {
 		return "", fmt.Errorf("create run directory: %w", err)
@@ -52,6 +74,9 @@ func (s Store) Save(run *model.AuditRun) error {
 }
 
 func (s Store) Load(ref string) (*model.AuditRun, error) {
+	if err := checkStateDir(s.Root); err != nil {
+		return nil, err
+	}
 	path := ref
 	switch {
 	case ref == "" || ref == "latest":

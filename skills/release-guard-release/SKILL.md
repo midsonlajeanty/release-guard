@@ -17,8 +17,8 @@ release-guard audit --all --profile production --no-color
 release-guard gate --format json
 ```
 
-- A release decision needs every applicable audit. Never gate a release on a
-  narrow selection: non-selected audits are not counted as missing.
+- A release decision needs every applicable audit. A narrow selection that
+  leaves out mandatory audits is INCONCLUSIVE (BLOCKED under production).
 - The production profile blocks on open critical or high findings and on
   missing mandatory evidence, requires 75 overall score and 60% coverage,
   and requires agent reviews in mandatory audits (security, dependencies,

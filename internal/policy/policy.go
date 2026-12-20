@@ -288,15 +288,26 @@ func Evaluate(run *model.AuditRun, eff Effective, now time.Time) model.GateResul
 	for _, r := range eff.Relaxations {
 		add("policy_relaxation", model.DecisionReadyConditions, "repository configuration relaxed the profile: "+r, nil)
 	}
+	if run.Project.Truncated {
+		add("partial_inventory", model.DecisionInconclusive, "discovery stopped after its file limit; some files of the project were never seen", nil)
+	}
 	if run.Partial {
 		add("partial_run", model.DecisionInconclusive, "the run was interrupted; results are partial", nil)
 	}
 	if len(run.Selection) > 0 {
-		var left []string
+		var left, mandatory []string
 		for _, au := range run.Audits {
-			if !au.Selected && au.State != model.StateNotApplicable {
+			if au.Selected || au.State == model.StateNotApplicable {
+				continue
+			}
+			if eff.IsMandatory(au.Slug) && !eff.leftOut[au.Slug] {
+				mandatory = append(mandatory, au.Slug)
+			} else {
 				left = append(left, au.Slug)
 			}
+		}
+		if len(mandatory) > 0 {
+			add("partial_selection", eff.MissingMandatory, fmt.Sprintf("only the selected audits were evaluated; %d mandatory audit(s) not run: %s", len(mandatory), strings.Join(first(mandatory, 20), ", ")), nil)
 		}
 		if len(left) > 0 {
 			add("partial_selection", model.DecisionReadyConditions, fmt.Sprintf("only the selected audits were evaluated; %d applicable audit(s) not run: %s", len(left), strings.Join(first(left, 20), ", ")), nil)

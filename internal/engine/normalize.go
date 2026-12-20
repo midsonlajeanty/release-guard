@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"maps"
 	"os"
 	"path/filepath"
@@ -202,10 +203,20 @@ func newLineCache(root string) *lineCache {
 	return &lineCache{root: root, files: map[string][]string{}}
 }
 
+// maxCachedFile keeps snippets of very large files out of memory; findings there get no snippet.
+const maxCachedFile = 4 << 20
+
 func (c *lineCache) get(rel string, n int) string {
 	lines, ok := c.files[rel]
 	if !ok {
-		f, err := os.Open(filepath.Join(c.root, filepath.FromSlash(rel)))
+		path := filepath.Join(c.root, filepath.FromSlash(rel))
+		var f *os.File
+		info, err := os.Stat(path)
+		if err == nil && info.Size() <= maxCachedFile {
+			f, err = os.Open(path)
+		} else if err == nil {
+			err = errors.New("too large")
+		}
 		if err == nil {
 			sc := bufio.NewScanner(f)
 			sc.Buffer(make([]byte, 64*1024), 1<<20)

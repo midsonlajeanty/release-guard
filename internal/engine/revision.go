@@ -8,37 +8,29 @@ import (
 	"io"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
-	"time"
 
 	"github.com/midsonlajeanty/release-guard/internal/discovery"
-	"github.com/midsonlajeanty/release-guard/internal/execx"
+	"github.com/midsonlajeanty/release-guard/internal/gitx"
 	"github.com/midsonlajeanty/release-guard/internal/model"
 )
 
 const gitlinkMode = "160000 "
 
-type gitRepo struct {
-	binary string
-	root   string
-	global []string
-}
-
 func Revision(ctx context.Context, root string) model.Revision {
-	g, ok := openGit(ctx, root)
+	g, ok := gitx.Open(ctx, root)
 	if !ok {
 		return model.Revision{Tree: treeFingerprint(root)}
 	}
-	commit, ok := g.run(ctx, "rev-parse", "--verify", "HEAD")
+	commit, ok := g.Run(ctx, "rev-parse", "--verify", "HEAD")
 	if !ok {
 		return model.Revision{Tree: treeFingerprint(root)}
 	}
 	r := model.Revision{VCS: "git", Commit: commit}
-	r.Branch, _ = g.run(ctx, "rev-parse", "--abbrev-ref", "HEAD")
-	r.Tag, _ = g.run(ctx, "describe", "--tags", "--exact-match")
-	tree, ok := g.changes(ctx)
+	r.Branch, _ = g.Run(ctx, "rev-parse", "--abbrev-ref", "HEAD")
+	r.Tag, _ = g.Run(ctx, "describe", "--tags", "--exact-match")
+	tree, ok := changes(ctx, g)
 	if !ok {
 		tree = treeFingerprint(root)
 	}
@@ -46,54 +38,18 @@ func Revision(ctx context.Context, root string) model.Revision {
 	return r
 }
 
-// openGit turns off every command a copied .git directory can make git run: fsmonitor, hooks and content filters.
-func openGit(ctx context.Context, root string) (*gitRepo, bool) {
-	found, err := exec.LookPath("git")
-	if err != nil {
-		return nil, false
-	}
-	binary, err := filepath.Abs(found)
-	if err != nil {
-		return nil, false
-	}
-	g := &gitRepo{binary: binary, root: root, global: []string{"--no-optional-locks", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=" + os.DevNull}}
-	for _, scope := range []string{"--local", "--worktree"} {
-		names, _ := g.run(ctx, "config", scope, "--includes", "-z", "--name-only", "--get-regexp", `^filter\.`)
-		for _, name := range strings.Split(names, "\x00") {
-			dot := strings.LastIndex(name, ".")
-			if dot < 0 {
-				continue
-			}
-			driver := name[:dot]
-			if strings.Contains(driver, "=") {
-				return nil, false
-			}
-			g.global = append(g.global, "-c", driver+".clean=", "-c", driver+".process=", "-c", driver+".required=false")
-		}
-	}
-	return g, true
-}
-
-func (g *gitRepo) run(ctx context.Context, args ...string) (string, bool) {
-	res, err := execx.Run(ctx, execx.Command{Path: g.binary, Args: append(append([]string{"-C", g.root}, g.global...), args...), Timeout: time.Minute})
-	if err != nil || res.ExitCode != 0 || res.TimedOut || res.Canceled || res.Truncated {
-		return "", false
-	}
-	return strings.TrimRight(string(res.Stdout), "\r\n"), true
-}
-
 // changes returns a hash of everything that differs from HEAD, or an empty string for a clean tree.
-func (g *gitRepo) changes(ctx context.Context) (string, bool) {
-	top, ok := g.run(ctx, "rev-parse", "--show-toplevel")
+func changes(ctx context.Context, g *gitx.Repo) (string, bool) {
+	top, ok := g.Run(ctx, "rev-parse", "--show-toplevel")
 	if !ok {
 		return "", false
 	}
 	top = filepath.FromSlash(top)
-	status, ok := g.run(ctx, "status", "--porcelain", "-z", "--no-renames", "--untracked-files=all", "--ignore-submodules=dirty", "--", ":/", ":(exclude)"+StateDir)
+	status, ok := g.Run(ctx, "status", "--porcelain", "-z", "--no-renames", "--untracked-files=all", "--ignore-submodules=dirty", "--", ":/", ":(exclude)"+StateDir)
 	if !ok {
 		return "", false
 	}
-	index, ok := g.run(ctx, "ls-files", "--stage", "--full-name", "-z", "--", ":/")
+	index, ok := g.Run(ctx, "ls-files", "--stage", "--full-name", "-z", "--", ":/")
 	if !ok {
 		return "", false
 	}

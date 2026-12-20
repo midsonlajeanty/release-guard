@@ -53,7 +53,17 @@ Return one review document in the exact `release-guard record` format, attesting
       ]
     }
   ],
-  "findings": []
+  "findings": [
+    {
+      "control_id": "RG-20.C3",
+      "title": "No runbook or incident procedure",
+      "severity": "medium",
+      "confidence": "high",
+      "path": "README.md",
+      "line": 1,
+      "recommendation": "Add a runbook covering deployment, rollback and incident response."
+    }
+  ]
 }
 ```
 

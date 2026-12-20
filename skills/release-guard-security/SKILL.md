@@ -92,6 +92,7 @@ Write `.release-guard/review-security.json`:
     {"id": "RG-06.C2", "state": "FAIL", "summary": "3 admin routes, none enforce a role; verify_token always returns True.", "evidence": ["app.py:38-42"]}
   ],
   "findings": [
+    {"control_id": "RG-05.C5", "title": "SQL query built by string formatting from a query parameter", "severity": "high", "confidence": "high", "path": "app.py", "line": 20, "recommendation": "Use a parameterized query.", "references": [{"standard": "CWE", "id": "CWE-89"}]},
     {"control_id": "RG-06.C2", "title": "Token verification always succeeds", "severity": "critical", "confidence": "high", "path": "app.py", "line": 40, "recommendation": "Verify the token signature and expiry.", "references": [{"standard": "CWE", "id": "CWE-287"}]}
   ]
 }

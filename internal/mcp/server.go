@@ -183,6 +183,9 @@ func (s *server) call(ctx context.Context, name string, raw json.RawMessage) (st
 			return "", fmt.Errorf("invalid arguments: %w", err)
 		}
 	}
+	if !engine.IsRunRef(a.RunID) {
+		return "", errors.New("run_id must be latest or a run id")
+	}
 	store := engine.Store{Root: s.opts.Root}
 	switch name {
 	case "discover_project":

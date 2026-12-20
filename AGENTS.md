@@ -17,11 +17,11 @@ reviews, scores the result and evaluates a policy gate.
 | `internal/discovery` | Language, framework, infrastructure and trait detection |
 | `internal/native` | Built-in checks (integrity, repository, runtime) |
 | `internal/tools`, `internal/toolman` | External scanner adapters and checksum-verified tool installation |
-| `internal/pentest` | Scope validation and passive HTTP probes for authorized targets |
+| `internal/pentest` | Scope validation, the local request gate and the adapters that send traffic to authorized targets (passive probe, ZAP, Schemathesis, Lighthouse, k6) |
 | `internal/remediation` | Fix plan and verification |
 | `internal/report` | Terminal, Markdown, JSON, HTML, SARIF, JUnit output |
 | `internal/mcp` | MCP server over stdio |
-| `internal/config`, `internal/model`, `internal/redact`, `internal/execx`, `internal/version` | Configuration, data model, secret redaction, process execution, version info |
+| `internal/config`, `internal/model`, `internal/redact`, `internal/execx`, `internal/gitx`, `internal/version` | Configuration, data model, secret redaction, process execution, hardened git, version info |
 | `internal/benchmark` | Detection benchmark over `fixtures/` |
 | `fixtures/` | Sample projects with deliberate, synthetic flaws and `expected.yaml` |
 | `skills/`, `agents/`, `commands/` | Agent integration content (see below) |

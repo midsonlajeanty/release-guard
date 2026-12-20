@@ -18,6 +18,16 @@ Include the version, the command, a minimal reproduction and the impact. Remove 
 
 You will get a first response within 72 hours. Once the issue is confirmed, a fix is prepared and released as quickly as possible, with a disclosure date agreed with you. You are credited in the release notes unless you prefer to stay anonymous.
 
+## Withdrawing a bad release
+
+When a published release is broken or unsafe:
+
+- a fixed patch release is published; a tag is never moved or reused,
+- the fixed release adds a `retract` directive for the bad version to `go.mod`, so `go install ...@latest` skips it,
+- the notes of the bad GitHub release say what is wrong and which version replaces it, and a security issue gets a GitHub security advisory naming the affected versions.
+
+To go back to a known good version, run `go install github.com/midsonlajeanty/release-guard/cmd/release-guard@vX.Y.Z` or download its binary from the releases page.
+
 ## Scope
 
 In scope: anything that lets an audited repository, scanner output, an MCP client or an agent review

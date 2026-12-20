@@ -155,6 +155,7 @@ func TestReviewValidation(t *testing.T) {
 		`{"reviewer":"agent:x","controls":[{"id":"RG-01.C1","state":"NOT_APPLICABLE","summary":"s"}]}`,
 		`{"reviewer":"agent:x","findings":[{"control_id":"RG-01.C1","title":"t","severity":"high","confidence":"high","path":"../etc/passwd"}]}`,
 		`{"reviewer":"agent:x","grant":"network"}`,
+		`{"reviewer":"agent:x","controls":[{"id":"RG-05.C5","state":"FAIL","summary":"injection found"}]}`,
 	}
 	for _, doc := range bad {
 		if _, err := ParseReview([]byte(doc)); err == nil {
@@ -330,5 +331,39 @@ func TestLowFindingNeverSoftensAFail(t *testing.T) {
 	}
 	if got := withFindings(model.StatePass, []model.Finding{low}); got != model.StateWarning {
 		t.Fatalf("PASS with a low finding became %s", got)
+	}
+}
+
+func TestLinkedStateDirIsRefused(t *testing.T) {
+	root, outside := t.TempDir(), t.TempDir()
+	if err := os.Symlink(outside, filepath.Join(root, StateDir)); err != nil {
+		t.Skip(err)
+	}
+	if _, err := (Store{Root: root}).CreateRun("20261220T000000Z-abcdef"); err == nil {
+		t.Fatal("a run was written through a linked state directory")
+	}
+	if _, err := LoadReviews(root); err == nil {
+		t.Fatal("reviews were read through a linked state directory")
+	}
+	if entries, _ := os.ReadDir(outside); len(entries) != 0 {
+		t.Fatalf("files written outside the project: %v", entries)
+	}
+	if IsRunRef("../../etc/run.json") || !IsRunRef("latest") || !IsRunRef("20261220T000000Z-abcdef") {
+		t.Fatal("run references must be latest or a run id")
+	}
+}
+
+func TestLineCacheSkipsHugeFiles(t *testing.T) {
+	root := t.TempDir()
+	big := strings.Repeat("x = 1\n", maxCachedFile/6+10)
+	if err := os.WriteFile(filepath.Join(root, "big.py"), []byte(big), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "small.py"), []byte("a\nb\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	c := newLineCache(root)
+	if c.get("big.py", 1) != "" || c.get("small.py", 2) != "b" {
+		t.Fatal("huge files must stay out of the line cache, small ones must be read")
 	}
 }

@@ -83,6 +83,7 @@ Operations (RG-18.C2):
     {"id": "RG-17.C2", "state": "FAIL", "summary": "PostgreSQL holds orders; no backup, restore, RPO or RTO documentation in the repository.", "evidence": ["docker-compose.yml:12", "README.md:1-60"]}
   ],
   "findings": [
+    {"control_id": "RG-17.C2", "title": "No backup or restore procedure for the orders database", "severity": "high", "confidence": "high", "path": "docker-compose.yml", "line": 12, "recommendation": "Document backups, a tested restore, RPO and RTO."},
     {"control_id": "RG-17.C3", "title": "Non-idempotent payment POST retried without backoff", "severity": "high", "confidence": "medium", "path": "app/payments.py", "line": 31, "recommendation": "Add an idempotency key and exponential backoff with a retry cap."}
   ]
 }

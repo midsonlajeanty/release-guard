@@ -151,9 +151,15 @@ func TestExplicitSelectionIsNotAReleaseDecision(t *testing.T) {
 	run := baseRun()
 	run.Selection = []string{"security"}
 	run.Audits = append(run.Audits, model.AuditResult{ID: "RG-04", Slug: "dependencies", State: model.StateSkipped})
-	g := eval(t, run, "standard", nil)
-	if g.Decision != model.DecisionReadyConditions {
-		t.Fatalf("got %s", g.Decision)
+	if g := eval(t, run, "standard", nil); g.Decision != model.DecisionInconclusive {
+		t.Fatalf("a mandatory audit left out of the selection: got %s", g.Decision)
+	}
+	if g := eval(t, run, "production", nil); g.Decision != model.DecisionBlocked {
+		t.Fatalf("production: got %s", g.Decision)
+	}
+	run.Audits[len(run.Audits)-1] = model.AuditResult{ID: "RG-12", Slug: "design", State: model.StateSkipped}
+	if g := eval(t, run, "standard", nil); g.Decision != model.DecisionReadyConditions {
+		t.Fatalf("an optional audit left out: got %s", g.Decision)
 	}
 }
 
@@ -220,5 +226,13 @@ func TestReevaluationCountsAuditsThatNeverRan(t *testing.T) {
 				t.Errorf("%s: an audit that does not apply is reported missing: %s", profile, r.Message)
 			}
 		}
+	}
+}
+
+func TestTruncatedInventoryIsInconclusive(t *testing.T) {
+	run := baseRun()
+	run.Project.Truncated = true
+	if g := eval(t, run, "standard", nil); g.Decision != model.DecisionInconclusive {
+		t.Fatalf("got %s", g.Decision)
 	}
 }
