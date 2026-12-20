@@ -253,15 +253,16 @@ func (d *discoverer) classifyFile(abs, rel, name string) {
 		d.add("infra", "helm")
 		d.traits["kubernetes"] = true
 	case name == ".importlinter" || name == "setup.cfg" || name == "pyproject.toml":
-		if name != ".importlinter" && mypyConfig.Match(readSmall(abs)) {
+		content := readSmall(abs)
+		if name != ".importlinter" && mypyConfig.Match(content) {
 			d.files[GroupMypyConfig] = append(d.files[GroupMypyConfig], rel)
 			d.traits[GroupMypyConfig] = true
 		}
-		if name != ".importlinter" && mutmutConfig.Match(readSmall(abs)) {
+		if name != ".importlinter" && mutmutConfig.Match(content) {
 			d.files[GroupMutmut] = append(d.files[GroupMutmut], rel)
 			d.traits[GroupMutmut] = true
 		}
-		if importContracts.Match(readSmall(abs)) {
+		if importContracts.Match(content) {
 			d.files[GroupImportRules] = append(d.files[GroupImportRules], rel)
 			d.traits[GroupImportRules] = true
 		}

@@ -126,6 +126,11 @@ func cell(s string) string {
 	return strings.ReplaceAll(s, "\n", "<br>")
 }
 
+// code renders repository text, such as file names, as an inline code span that cannot break a table or the span.
+func code(s string) string { return "`" + cell(strings.ReplaceAll(s, "`", "'")) + "`" }
+
+func short(hash string) string { return hash[:min(16, len(hash))] }
+
 func Markdown(w io.Writer, run *model.AuditRun) error {
 	var b strings.Builder
 	c := counts(run)
@@ -166,7 +171,7 @@ func Markdown(w io.Writer, run *model.AuditRun) error {
 			if len(comp.Lockfiles) > 0 {
 				lock = strings.Join(comp.Lockfiles, ", ")
 			}
-			pf("| `%s` | %s | %s | %s | %d |\n", comp.Manifest, comp.Ecosystem, cell(orNone(strings.Join(comp.Frameworks, ", "))), cell(lock), comp.Dependencies)
+			pf("| %s | %s | %s | %s | %d |\n", code(comp.Manifest), comp.Ecosystem, cell(orNone(strings.Join(comp.Frameworks, ", "))), cell(lock), comp.Dependencies)
 		}
 	}
 	pf("\n## Scope and permissions\n\n")
@@ -244,7 +249,7 @@ func Markdown(w io.Writer, run *model.AuditRun) error {
 	for _, e := range run.Executions {
 		ev := ""
 		if x, ok := evidence[e.EvidenceID]; ok {
-			ev = fmt.Sprintf("`%s` sha256 `%s`", x.Path, x.SHA256[:16])
+			ev = fmt.Sprintf("%s sha256 `%s`", code(x.Path), short(x.SHA256))
 		}
 		status := string(e.Status)
 		if e.Status != model.ExecOK && e.Reason != "" {
@@ -284,12 +289,12 @@ func Markdown(w io.Writer, run *model.AuditRun) error {
 				flags = append(flags, "new")
 			}
 			pf("#### %s %s\n\n", f.ID, cell(f.Title))
-			pf("- Location: `%s`\n- Audit: %s, control %s\n- Detected by: %s (%s)\n", location(f), f.AuditID, f.ControlID, toolsOf(f), strings.Join(flags, ", "))
+			pf("- Location: %s\n- Audit: %s, control %s\n- Detected by: %s (%s)\n", code(location(f)), f.AuditID, f.ControlID, toolsOf(f), strings.Join(flags, ", "))
 			if f.Description != "" && f.Description != f.Title {
 				pf("- Detail: %s\n", cell(f.Description))
 			}
 			if f.Snippet != "" {
-				pf("- Code: `%s`\n", strings.ReplaceAll(f.Snippet, "`", "'"))
+				pf("- Code: %s\n", code(f.Snippet))
 			}
 			if f.Recommendation != "" {
 				pf("- Recommendation: %s\n", cell(f.Recommendation))
