@@ -58,7 +58,7 @@ func (scorecardAdapter) Definition() Definition {
 		License: "Apache-2.0", Capabilities: []string{"repository-settings"}, Platforms: allPlatforms,
 		Install: []string{"releaseguard tools install scorecard"}, Network: "asks the GitHub API about the repository named by --github-repo",
 		Risk: RiskPassive, Timeout: 5 * time.Minute, Status: StatusImplemented, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"version"},
-		Notes: "Needs --github-repo OWNER/NAME and a read-only token in GITHUB_AUTH_TOKEN, which is only given to Scorecard. Runs the three checks that the files of the project cannot answer: branch protection, code review and signed releases; with --private, signed releases only. Reads what is on GitHub, not the local copy. Nothing of the project is sent except its name. Not yet run with a real token by the authors.",
+		Notes: "Needs --github-repo OWNER/NAME and a read-only token in GITHUB_AUTH_TOKEN, which is only given to Scorecard. Runs the three checks that the files of the project cannot answer: branch protection, code review and signed releases; with --private, signed releases only. Reads what is on GitHub, not the local copy. Nothing of the project is sent except its name.",
 	}
 }
 
@@ -74,10 +74,11 @@ func (scorecardAdapter) Run(ctx context.Context, rc RunContext) (Output, error) 
 	if err := CheckGitHubRepo(repo, rc.Offline()); err != nil {
 		return Output{Status: model.ExecSkipped, Reason: err.Error()}, nil
 	}
-	checks := "--checks=Branch-Protection,Code-Review,Signed-Releases"
+	requested := []string{"Branch-Protection", "Code-Review", "Signed-Releases"}
 	if rc.Profile.Has(model.TraitPrivate) {
-		checks = "--checks=Signed-Releases"
+		requested = []string{"Signed-Releases"}
 	}
+	checks := "--checks=" + strings.Join(requested, ",")
 	out, err := run(ctx, rc, rc.TempDir, map[string]string{scorecardToken: os.Getenv(scorecardToken)},
 		"--repo=github.com/"+repo, checks, "--format=json", "--show-details")
 	if err != nil {
@@ -140,7 +141,7 @@ func (scorecardAdapter) Run(ctx context.Context, rc RunContext) (Output, error) 
 			Path: "github.com/" + repo, ControlID: control, Fingerprint: "scorecard:" + c.Name, Recommendation: "See " + c.Documentation.URL,
 		})
 	}
-	for name := range scorecardControls {
+	for _, name := range requested {
 		if !seen[name] {
 			out.unanalyzed("github.com/"+repo, 0, name+": no answer")
 		}
