@@ -257,6 +257,8 @@ func Evaluate(run *model.AuditRun, eff Effective, now time.Time) model.GateResul
 			errored = append(errored, a.ID)
 		case a.State == model.StateNotExecuted, a.State == model.StateSkipped:
 			missing = append(missing, a.ID)
+		case a.State == model.StateInconclusive && !slices.ContainsFunc(a.Controls, decided):
+			missing = append(missing, a.ID)
 		}
 	}
 	var otherErrors []string
@@ -391,4 +393,8 @@ func limits(run *model.AuditRun, eff Effective) []string {
 		out = append(out, "Scanners honored suppression files committed in the repository: "+strings.Join(run.Suppressions, ", ")+". Review them as part of the release.")
 	}
 	return out
+}
+
+func decided(c model.ControlResult) bool {
+	return c.State == model.StatePass || c.State == model.StateFail || c.State == model.StateWarning
 }

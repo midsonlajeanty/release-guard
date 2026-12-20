@@ -277,3 +277,18 @@ func TestReplacingSemgrepDefaultsIsARelaxation(t *testing.T) {
 		t.Fatalf("got %v", g.Conditions)
 	}
 }
+
+func TestAnInconclusiveReviewAloneDoesNotCountAsEvidence(t *testing.T) {
+	run := baseRun()
+	run.Audits = append(run.Audits, model.AuditResult{ID: "RG-02", Slug: "quality", Mandatory: true, Selected: true, State: model.StateInconclusive,
+		Controls: []model.ControlResult{
+			{ID: "RG-02.C1", Method: "tool", State: model.StateNotExecuted},
+			{ID: "RG-02.C5", Method: "agent", State: model.StateInconclusive},
+		}})
+	if g := eval(t, run, "standard", nil); g.Decision != model.DecisionInconclusive {
+		t.Fatalf("standard: got %s", g.Decision)
+	}
+	if g := eval(t, run, "production", nil); g.Decision != model.DecisionBlocked {
+		t.Fatalf("production: got %s", g.Decision)
+	}
+}
