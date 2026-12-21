@@ -42,6 +42,7 @@ const (
 type licensedPackage struct{ manifest, name, version, license string }
 
 func (licenseAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
+	manifestLines := fileLines{}
 	if rc.Offline() {
 		return Output{Status: model.ExecNoInput, Reason: "license data comes from deps.dev: not available offline"}, nil
 	}
@@ -106,7 +107,7 @@ func (licenseAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 				RuleID: "osv-license.copyleft", Title: fmt.Sprintf("%s %s is under %s", p.name, p.version, p.license),
 				Description: "Distributing software that includes this package can require releasing its source under the same license.",
 				Severity:    model.SeverityMedium, Confidence: model.ConfidenceMedium, Kind: model.KindHeuristic,
-				Path: m, Line: lineOf(rc.Root, m, p.name), ControlID: "RG-19.C3", Related: []string{"RG-04.C5"},
+				Path: m, Line: manifestLines.lineOf(rc.Root, m, p.name), ControlID: "RG-19.C3", Related: []string{"RG-04.C5"},
 				Fingerprint:    "osv-license:" + m + ":" + p.name + ":" + p.license,
 				Recommendation: "Check how the package is distributed with the project, then keep it, replace it or record the decision.",
 			})

@@ -231,6 +231,7 @@ func (cargoDenyAdapter) Run(ctx context.Context, rc RunContext) (Output, error) 
 }
 
 func parseCargoDeny(root, dir string, out *Output) error {
+	manifestLines := fileLines{}
 	manifest := path.Join(Rel(root, dir), "Cargo.toml")
 	var duplicates []string
 	summary := false
@@ -275,7 +276,7 @@ func parseCargoDeny(root, dir string, out *Output) error {
 			f.Description = d.Fields.Message + ". Code outside crates.io can change or disappear without a published version."
 			f.Recommendation = "Use a published version, or pin the commit and record why the source is trusted."
 			if repo := strings.SplitN(strings.TrimPrefix(strings.TrimPrefix(span, "git+"), "registry+"), "?", 2)[0]; repo != "" {
-				f.Line = lineOf(root, manifest, repo)
+				f.Line = manifestLines.lineOf(root, manifest, repo)
 			}
 		case "wildcard":
 			f.Severity, f.Title, f.Description = model.SeverityLow, "Wildcard dependency versions", d.Fields.Message

@@ -14,7 +14,7 @@ Installation and a quick start are in the [README](../README.md).
 | `report` | Render a stored run in another format |
 | `findings` | Filter findings by severity, audit, status, new |
 | `score` | Scores by domain, coverage, confidence |
-| `gate` | Re-evaluate the decision, optionally under another profile |
+| `gate` | Re-evaluate the decision, optionally under another profile; the latest run must match the current revision |
 | `fix-plan` | Remediation plan; never changes code |
 | `verify` | Compare a new run with a previous one |
 | `record` | Record an agent or human review of contextual controls |
@@ -129,7 +129,7 @@ The file is validated strictly (unknown keys are errors). Every exception needs 
 
 ## Reports
 
-Each run is stored under `.releaseguard/runs/<run-id>/` with `run.json` (versioned schema), the output of every tool under `evidence/`, redacted before it is written, with SHA-256 hashes, and reports in Markdown, JSON and a self-contained HTML dashboard. SARIF 2.1.0 and JUnit are available for CI. Runs are kept until you delete them: remove old directories under `.releaseguard/runs/` when they are no longer needed, and keep `reviews.json`, which holds the recorded reviews. `reviews.json` is the one state file that git tracks: its text is redacted before it is written, but it names the reviewers (`human:<name>`), so review it before committing. Evidence can contain redacted snippets of the code, so treat the directory as sensitive.
+Each run is stored under `.releaseguard/runs/<run-id>/` with `run.json` (versioned schema), the output of every tool under `evidence/`, redacted before it is written, with SHA-256 hashes, and reports in Markdown, JSON and a self-contained HTML dashboard. SARIF 2.1.0 and JUnit are available for CI. Runs are kept until you delete them: remove old directories under `.releaseguard/runs/` when they are no longer needed, and keep `reviews.json`, which holds the recorded reviews. `reviews.json` is the one state file that git tracks; a review counts when it was recorded on this machine or when `reviews.json` is committed unchanged, so commit it to share reviews with CI or teammates: its text is redacted before it is written, but it names the reviewers (`human:<name>`), so review it before committing. Evidence can contain redacted snippets of the code, so treat the directory as sensitive.
 
 ## Data and network
 

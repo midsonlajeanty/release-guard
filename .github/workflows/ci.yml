@@ -22,6 +22,7 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
       - run: test -z "$(gofmt -l .)"
+      - run: go mod tidy -diff
       - run: go vet ./...
       - run: golangci-lint run ./...
       - run: actionlint

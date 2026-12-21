@@ -1,7 +1,7 @@
 ---
 description: Run the ReleaseGuard performance, reliability and observability audits and code reviews
 argument-hint: "[service, path or concern to focus on]"
-allowed-tools: Bash(releaseguard:*), Bash(rgd:*), Read, Grep, Glob, Write
+allowed-tools: Bash(releaseguard:*), Read, Grep, Glob, Write
 ---
 
 Use the `releaseguard-performance` skill.

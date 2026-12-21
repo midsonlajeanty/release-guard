@@ -1,7 +1,7 @@
 ---
 description: Run the ReleaseGuard architecture, code quality and AI code integrity audits and reviews
 argument-hint: "[path or module to focus on]"
-allowed-tools: Bash(releaseguard:*), Bash(rgd:*), Read, Grep, Glob, Write
+allowed-tools: Bash(releaseguard:*), Read, Grep, Glob, Write
 ---
 
 Use the `releaseguard-architecture` skill.

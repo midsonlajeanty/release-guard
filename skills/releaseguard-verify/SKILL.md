@@ -30,21 +30,22 @@ releaseguard verify --run <baseline-run-id> --format json
 - Verify re-runs the baseline's audit selection with the baseline's profile
   (override with `--profile`) and writes
   `.releaseguard/runs/<new-id>/verification.json`.
-- Do not use `--dry-run` with verify: it is not honored and the run executes.
+- `--dry-run` with verify prints the plan and runs nothing.
 - Exit code 1 means findings are still open or new blocking findings
   appeared. Exit 0 is not a release decision by itself.
 
 ## 3. Read the verification
 
-Fields: `verified`, `still_open`, `unverified`, `new`, `new_blocking`,
+Fields: `verified`, `still_open`, `unverified`, `accepted`, `new`, `new_blocking`,
 `decision`, `same_revision`, `outcomes[]` (`id`, `title`, `severity`,
 `location`, `status`, `reason`).
 
 | Outcome status | Meaning | Action |
 |---|---|---|
-| `verified` | The tool that reported it ran successfully and no longer reports it | Count as fixed |
+| `verified` | The tool that reported it ran successfully and no longer reports it, or a new review attests its control PASS | Count as fixed |
 | `still_open` | Still reported | Fix not effective or incomplete |
 | `unverified` | Tool did not run, or the finding came from a review | Install the tool, or re-review |
+| `accepted` | Still detected, but now accepted as a risk or triaged as a false positive | Not a fix: report it as an owner decision |
 | `new` | Absent from the baseline | Possibly introduced by the fix |
 
 `same_revision: true` means the commit did not change. Reviews apply only when
@@ -76,7 +77,7 @@ releaseguard verify --run <baseline-run-id> --no-color
 
 ## 5. Report
 
-- Counts: verified, still open, unverified, new, new blocking.
+- Counts: verified, still open, unverified, accepted, new, new blocking.
 - Each still open or new finding with id, severity and location.
 - Unverified findings and why (tool missing, review needed).
 - The new run's decision with coverage and NOT_EXECUTED controls, using the

@@ -1,6 +1,10 @@
 package engine
 
 import (
+	"context"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -11,6 +15,7 @@ import (
 	"time"
 
 	"github.com/midsonlajeanty/releaseguard/internal/catalog"
+	"github.com/midsonlajeanty/releaseguard/internal/gitx"
 	"github.com/midsonlajeanty/releaseguard/internal/model"
 	"github.com/midsonlajeanty/releaseguard/internal/redact"
 )
@@ -50,6 +55,7 @@ type Review struct {
 	Controls   []ReviewControl `json:"controls,omitempty"`
 	Findings   []ReviewFinding `json:"findings,omitempty"`
 	Triage     []Triage        `json:"triage,omitempty"`
+	Seal       string          `json:"seal,omitempty"`
 }
 
 type Reviews struct {
@@ -172,12 +178,53 @@ func RecordReview(root string, r Review, revision model.Revision) error {
 	r.RecordedAt = time.Now().UTC()
 	r.Kind = reviewerKind(r.Reviewer)
 	redactReview(&r)
+	r.Seal = r.seal()
 	all.Items = append(all.Items, r)
 	data, err := json.MarshalIndent(all, "", "  ")
 	if err != nil {
 		return err
 	}
 	return WriteFileAtomic(reviewsPath(root), data)
+}
+
+// seal binds a review to this machine: a reviews.json shipped untracked in a checkout cannot attest controls in advance.
+func (r Review) seal() string {
+	r.Seal = ""
+	data, _ := json.Marshal(r)
+	mac := hmac.New(sha256.New, machineKey())
+	mac.Write(data)
+	return hex.EncodeToString(mac.Sum(nil))
+}
+
+// trusted keeps the reviews sealed on this machine, and all of them when reviews.json is committed unchanged.
+func (rs *Reviews) trusted(ctx context.Context, root string) int {
+	if committedUnchanged(ctx, root) {
+		return 0
+	}
+	kept := rs.Items[:0]
+	ignored := 0
+	for _, r := range rs.Items {
+		if r.Seal != "" && hmac.Equal([]byte(r.Seal), []byte(r.seal())) {
+			kept = append(kept, r)
+		} else {
+			ignored++
+		}
+	}
+	rs.Items = kept
+	return ignored
+}
+
+func committedUnchanged(ctx context.Context, root string) bool {
+	g, ok := gitx.Open(ctx, root)
+	if !ok {
+		return false
+	}
+	path := filepath.ToSlash(filepath.Join(StateDir, "reviews.json"))
+	if _, ok := g.Run(ctx, "ls-files", "--error-unmatch", "--", path); !ok {
+		return false
+	}
+	_, ok = g.Run(ctx, "diff", "--quiet", "HEAD", "--", path)
+	return ok
 }
 
 func reviewerKind(reviewer string) string {

@@ -23,6 +23,7 @@ func TestScorecardReadsTheSettingsOnGitHub(t *testing.T) {
 		t.Fatal(err)
 	}
 	adapter, _ := tools.NewRegistry(tools.External()...).Get("scorecard")
+	var traits []string
 	scan := func(script, network string) tools.Output {
 		t.Helper()
 		binary := filepath.Join(t.TempDir(), "scorecard")
@@ -30,7 +31,7 @@ func TestScorecardReadsTheSettingsOnGitHub(t *testing.T) {
 			t.Fatal(err)
 		}
 		out, err := adapter.Run(context.Background(), tools.RunContext{Binary: binary, TempDir: t.TempDir(), Timeout: time.Minute,
-			Permissions: model.Permissions{Network: network}, Options: tools.Options{GitHubRepo: "pallets/flask"}})
+			Profile: model.ProjectProfile{Traits: traits}, Permissions: model.Permissions{Network: network}, Options: tools.Options{GitHubRepo: "pallets/flask"}})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -59,6 +60,10 @@ func TestScorecardReadsTheSettingsOnGitHub(t *testing.T) {
 	}
 	if out := scan("echo 'bad credentials' >&2; exit 1", model.NetworkMetadata); out.Status != model.ExecFailed || !strings.Contains(out.Reason, "bad credentials") {
 		t.Errorf("refused token: status %s: %s", out.Status, out.Reason)
+	}
+	traits = []string{model.TraitPrivate}
+	if out := scan(`[ "$2" = --checks=Signed-Releases ] && echo '{"checks":[{"name":"Signed-Releases","score":10,"reason":"ok"}]}'`, model.NetworkMetadata); out.Status != model.ExecOK || len(out.Unanalyzed) != 0 {
+		t.Errorf("private: status %s: %s, unanalyzed %v", out.Status, out.Reason, out.Unanalyzed)
 	}
 	for _, repo := range []string{"flask", "--org/x", "a/b/c", "https://github.com/a/b"} {
 		if tools.CheckGitHubRepo(repo, false) == nil {

@@ -6,7 +6,7 @@ alwaysApply: false
 
 # ReleaseGuard
 
-Use the `releaseguard` CLI (alias `rgd`; never `rg`, which is ripgrep) for
+Use the `releaseguard` CLI for
 any release readiness, security, quality or production readiness audit. Full
 workflow: `skills/releaseguard/SKILL.md`.
 

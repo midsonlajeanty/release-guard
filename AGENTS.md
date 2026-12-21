@@ -1,7 +1,7 @@
 # AGENTS.md
 
 Guide for coding agents working on the ReleaseGuard codebase. ReleaseGuard
-is a Go CLI (`releaseguard`, alias `rgd`) that audits software projects for
+is a Go CLI (`releaseguard`) that audits software projects for
 release readiness: it runs scanners and built-in checks, accepts recorded
 reviews, scores the result and evaluates a policy gate.
 

@@ -5,9 +5,8 @@ description: Drives the ReleaseGuard CLI to audit a software project for release
 
 # ReleaseGuard
 
-ReleaseGuard (`releaseguard`, short alias `rgd`) audits a project with
-scanners, built-in checks and recorded reviews, then evaluates a policy gate.
-Never call it `rg`: that is ripgrep.
+ReleaseGuard (`releaseguard`) audits a project with scanners, built-in checks
+and recorded reviews, then evaluates a policy gate.
 
 ## Principles
 

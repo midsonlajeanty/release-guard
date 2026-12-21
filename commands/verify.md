@@ -1,7 +1,7 @@
 ---
 description: Verify with ReleaseGuard that fixes resolved the findings of a baseline run
 argument-hint: "[baseline run id]"
-allowed-tools: Bash(releaseguard:*), Bash(rgd:*), Read, Grep, Glob, Write
+allowed-tools: Bash(releaseguard:*), Read, Grep, Glob, Write
 ---
 
 Use the `releaseguard-verify` skill.

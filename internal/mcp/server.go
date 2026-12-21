@@ -272,6 +272,11 @@ func (s *server) call(ctx context.Context, name string, raw json.RawMessage) (st
 		if err != nil {
 			return "", err
 		}
+		if a.RunID == "" || a.RunID == "latest" {
+			if err := engine.CheckCurrent(ctx, s.opts.Root, run); err != nil {
+				return "", err
+			}
+		}
 		if a.Profile != "" {
 			cfg, err := config.Load(s.opts.Root, "")
 			if err != nil {

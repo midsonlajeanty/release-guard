@@ -21,3 +21,39 @@ func TestFileTheToolCannotReadIsNotVerified(t *testing.T) {
 		t.Fatalf("a broken file counts as fixed: %+v", v)
 	}
 }
+
+func TestVerifyOutcomes(t *testing.T) {
+	loc := model.Location{Path: "app.py", StartLine: 3}
+	tool := func(id, fp string) model.Finding {
+		return model.Finding{ID: id, Fingerprint: fp, Severity: model.SeverityHigh, Status: model.StatusOpen, Tool: "bandit", Location: loc,
+			Occurrences: []model.Occurrence{{Tool: "bandit", Fingerprint: fp, Location: loc}}}
+	}
+	review := model.Finding{ID: "RGF-r", Fingerprint: "r", Severity: model.SeverityMedium, Status: model.StatusOpen, Source: model.SourceAgent, ControlID: "RG-05.C5", Location: loc}
+	base := &model.AuditRun{Findings: []model.Finding{tool("RGF-fixed", "a"), tool("RGF-open", "b"), tool("RGF-accepted", "c"), review}}
+	accepted := tool("RGF-accepted", "c")
+	accepted.Status = model.StatusAcceptedRisk
+	current := &model.AuditRun{Executions: []model.ToolExecution{{Tool: "bandit", Status: model.ExecOK}}, Findings: []model.Finding{tool("RGF-open", "b"), accepted}}
+	got := func(v Verification) map[string]string {
+		m := map[string]string{}
+		for _, o := range v.Outcomes {
+			m[o.ID] = o.Status
+		}
+		return m
+	}
+	v := Verify(base, current)
+	want := map[string]string{"RGF-fixed": "verified", "RGF-open": "still_open", "RGF-accepted": "accepted", "RGF-r": "unverified"}
+	if g := got(v); len(g) != len(want) || g["RGF-fixed"] != want["RGF-fixed"] || g["RGF-open"] != want["RGF-open"] || g["RGF-accepted"] != want["RGF-accepted"] || g["RGF-r"] != want["RGF-r"] {
+		t.Fatalf("outcomes %v", g)
+	}
+	if v.Verified != 1 || v.Accepted != 1 || v.StillOpen != 1 || v.Unverified != 1 {
+		t.Fatalf("counts %+v", v)
+	}
+	current.Audits = []model.AuditResult{{Controls: []model.ControlResult{{ID: "RG-05.C5", State: model.StatePass, Attested: "agent:application-security-auditor"}}}}
+	if g := got(Verify(base, current)); g["RGF-r"] != "verified" {
+		t.Fatalf("a review finding absent after a new PASS review: %s", g["RGF-r"])
+	}
+	current.Executions[0].Status = model.ExecMissing
+	if g := got(Verify(base, current)); g["RGF-fixed"] != "unverified" {
+		t.Fatalf("a missing tool verified a fix: %s", g["RGF-fixed"])
+	}
+}

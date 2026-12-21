@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -55,9 +56,9 @@ func (s Store) CreateRun(id string) (string, error) {
 	if err := os.MkdirAll(filepath.Join(dir, "evidence"), 0o700); err != nil {
 		return "", fmt.Errorf("create run directory: %w", err)
 	}
-	ignore := s.dir(".gitignore")
-	if _, err := os.Stat(ignore); errors.Is(err, fs.ErrNotExist) {
-		_ = os.WriteFile(ignore, []byte("*\n!.gitignore\n!reviews.json\n"), 0o600)
+	if f, err := os.OpenFile(s.dir(".gitignore"), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600); err == nil {
+		_, _ = f.WriteString("*\n!.gitignore\n!reviews.json\n")
+		_ = f.Close()
 	}
 	return dir, nil
 }
@@ -148,4 +149,12 @@ func WriteFileAtomic(path string, data []byte) error {
 		return err
 	}
 	return os.Rename(tmp.Name(), path)
+}
+
+// CheckCurrent refuses a run made on another revision: run files committed or shipped in the repository must not stand in for an audit.
+func CheckCurrent(ctx context.Context, root string, run *model.AuditRun) error {
+	if now := Revision(ctx, root); now.Key() != run.Revision.Key() {
+		return fmt.Errorf("run %s was made on revision %s, but the project is now at %s: run releaseguard audit again, or pass --run to read an older run", run.RunID, run.Revision.String(), now.String())
+	}
+	return nil
 }

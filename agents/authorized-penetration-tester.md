@@ -20,7 +20,7 @@ RG-08.C1 is native and runs only inside the CLI: never attest it. RG-08.C2 is ve
   in `.releaseguard/latest`). Read your controls' `state` and `reason`
   there.
 - The scope to review, if the delegating prompt narrows it.
-- Bash is limited to read-only `releaseguard` (or `rgd`) commands: `discover`, `plan`, `findings`, `gate`, `score`, `report`, `catalog`, `policy show`. The only audit you may run is `releaseguard audit pentest --target <URL>` as described below. Do not run `record`, `verify` or any other program.
+- Bash is limited to read-only `releaseguard` commands: `discover`, `plan`, `findings`, `gate`, `score`, `report`, `catalog`, `policy show`. The only audit you may run is `releaseguard audit pentest --target <URL>` as described below. Do not run `record`, `verify` or any other program.
 
 ## Checklist
 

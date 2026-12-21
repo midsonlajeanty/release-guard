@@ -212,6 +212,7 @@ type Verification struct {
 	Verified     int       `json:"verified"`
 	StillOpen    int       `json:"still_open"`
 	Unverified   int       `json:"unverified"`
+	Accepted     int       `json:"accepted"`
 	New          int       `json:"new"`
 	NewBlocking  int       `json:"new_blocking"`
 	Decision     string    `json:"decision"`
@@ -222,14 +223,26 @@ type Verification struct {
 func Verify(base, current *model.AuditRun) Verification {
 	v := Verification{BaselineRun: base.RunID, VerifyRun: current.RunID, BaselineRev: base.Revision.String(), VerifyRev: current.Revision.String(),
 		VerifiedAt: time.Now().UTC(), Decision: string(current.Gate.Decision), SameRevision: base.Revision.String() == current.Revision.String()}
-	present := map[string]bool{}
+	present, closed := map[string]bool{}, map[string]model.FindingStatus{}
 	for _, f := range current.Findings {
-		if !f.Status.IsOpen() {
-			continue
-		}
-		present[f.Fingerprint] = true
+		fps := []string{f.Fingerprint}
 		for _, o := range f.Occurrences {
-			present[o.Fingerprint] = true
+			fps = append(fps, o.Fingerprint)
+		}
+		for _, fp := range fps {
+			if f.Status.IsOpen() {
+				present[fp] = true
+			} else {
+				closed[fp] = f.Status
+			}
+		}
+	}
+	reviewedPass := map[string]bool{}
+	for _, a := range current.Audits {
+		for _, c := range a.Controls {
+			if c.State == model.StatePass && c.Attested != "" {
+				reviewedPass[c.ID] = true
+			}
 		}
 	}
 	ranOK, unread := map[string]bool{}, map[string]bool{}
@@ -250,9 +263,12 @@ func Verify(base, current *model.AuditRun) Verification {
 			loc = fmt.Sprintf("%s:%d", loc, f.Location.StartLine)
 		}
 		o := Outcome{ID: f.ID, Title: f.Title, Severity: string(f.Severity), Location: loc}
-		still := present[f.Fingerprint]
+		still, status := present[f.Fingerprint], closed[f.Fingerprint]
 		for _, occ := range f.Occurrences {
 			still = still || present[occ.Fingerprint]
+			if status == "" {
+				status = closed[occ.Fingerprint]
+			}
 		}
 		allRan, allRead := true, true
 		for _, occ := range f.Occurrences {
@@ -267,7 +283,15 @@ func Verify(base, current *model.AuditRun) Verification {
 		case still:
 			o.Status = "still_open"
 			v.StillOpen++
+		case status != "":
+			o.Status, o.Reason = "accepted", "still detected but now "+string(status)+"; not a fix"
+			v.Accepted++
 		case f.Source == model.SourceAgent || f.Source == model.SourceManual:
+			if reviewedPass[f.ControlID] {
+				o.Status = "verified"
+				v.Verified++
+				break
+			}
 			o.Status, o.Reason = "unverified", "reported by a review; needs a new review to close"
 			v.Unverified++
 		case !allRan:
@@ -308,8 +332,8 @@ func SaveVerification(dir string, v Verification) error {
 
 func PrintVerification(w io.Writer, v Verification) {
 	fmt.Fprintf(w, "\nVerification of run %s (revision %s) by run %s (revision %s)\n", v.BaselineRun, v.BaselineRev, v.VerifyRun, v.VerifyRev)
-	fmt.Fprintf(w, "  verified fixed  %d\n  still open      %d\n  unverified      %d\n  new             %d (%d medium or above)\n  decision now    %s\n",
-		v.Verified, v.StillOpen, v.Unverified, v.New, v.NewBlocking, strings.ReplaceAll(v.Decision, "_", " "))
+	fmt.Fprintf(w, "  verified fixed  %d\n  still open      %d\n  unverified      %d\n  accepted        %d\n  new             %d (%d medium or above)\n  decision now    %s\n",
+		v.Verified, v.StillOpen, v.Unverified, v.Accepted, v.New, v.NewBlocking, strings.ReplaceAll(v.Decision, "_", " "))
 	if v.SameRevision && v.StillOpen > 0 {
 		fmt.Fprintln(w, "  note: the revision did not change; commit the fixes before verifying.")
 	}
