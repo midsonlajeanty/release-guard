@@ -21,6 +21,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+        with:
+          version: 2026.11.14
       - run: test -z "$(gofmt -l .)"
       - run: go mod tidy -diff
       - run: go vet ./...
@@ -50,6 +52,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+        with:
+          version: 2026.11.14
       - run: go test -race ./...
       - run: go test ./internal/benchmark -run TestFixtures -v -timeout 20m
 
@@ -62,6 +66,7 @@ jobs:
           persist-credentials: false
       - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
         with:
+          version: 2026.11.14
           install_args: go goreleaser syft
       - run: goreleaser release --snapshot --clean --skip=sign
         env:
@@ -74,6 +79,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+        with:
+          version: 2026.11.14
       - run: go build -o bin/releaseguard ./cmd/releaseguard
       - run: ./bin/releaseguard --ci audit --format md --report md,json,html,sarif,junit --out releaseguard-report
       - if: always()
