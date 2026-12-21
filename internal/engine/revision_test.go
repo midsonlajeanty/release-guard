@@ -9,6 +9,7 @@ import (
 	"runtime"
 	"testing"
 
+	"github.com/midsonlajeanty/releaseguard/internal/gitx"
 	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
@@ -177,5 +178,19 @@ func TestStateIgnoreFileNeverFollowsALink(t *testing.T) {
 	}
 	if _, err := os.Stat(outside); err == nil {
 		t.Fatal("the run wrote through a link out of the project")
+	}
+}
+
+func TestGitIgnoresReplaceObjects(t *testing.T) {
+	root := gitProject(t)
+	put(t, root, "app.py", "x = 2\n", 0o600)
+	gitIn(t, root, "commit", "-qam", "two")
+	gitIn(t, root, "replace", "HEAD", "HEAD~1")
+	g, ok := gitx.Open(context.Background(), root)
+	if !ok {
+		t.Fatal("git not usable")
+	}
+	if got, _ := g.Run(context.Background(), "show", "HEAD:app.py"); got != "x = 2" {
+		t.Fatalf("a replace ref swapped the commit: %q", got)
 	}
 }
