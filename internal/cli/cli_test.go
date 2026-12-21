@@ -261,3 +261,14 @@ func TestInitRefusesALinkedConfiguration(t *testing.T) {
 		t.Fatal("init wrote through the link")
 	}
 }
+
+func TestGateRefusesARunNotSealedHere(t *testing.T) {
+	dir := sample(t)
+	if code, _, e := run(t, dir, "", "audit", "ai-integrity"); code != 0 {
+		t.Fatalf("audit: %d %s", code, e)
+	}
+	t.Setenv("RELEASEGUARD_HOME", t.TempDir())
+	if code, _, e := run(t, dir, "", "gate"); code == 0 || !strings.Contains(e, "not made on this machine") {
+		t.Fatalf("gate on a run sealed elsewhere: %d %s", code, e)
+	}
+}

@@ -3,8 +3,6 @@ package engine
 import (
 	"context"
 	"crypto/hmac"
-	"crypto/sha256"
-	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -191,9 +189,7 @@ func RecordReview(root string, r Review, revision model.Revision) error {
 func (r Review) seal() string {
 	r.Seal = ""
 	data, _ := json.Marshal(r)
-	mac := hmac.New(sha256.New, machineKey())
-	mac.Write(data)
-	return hex.EncodeToString(mac.Sum(nil))
+	return sealBytes(data)
 }
 
 // trusted keeps the reviews sealed on this machine, and all of them when reviews.json is committed unchanged.
