@@ -628,7 +628,7 @@ func (trivyAdapter) Applicable(p model.ProjectProfile) (bool, string) {
 }
 
 func (trivyAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
-	args := []string{"config", "--format", "json", "--exit-code", "0"}
+	args := []string{"config", "--format", "json", "--exit-code", "0", "--skip-version-check", "--disable-telemetry"}
 	for _, d := range sortedIgnored() {
 		args = append(args, "--skip-dirs", "**/"+d)
 	}

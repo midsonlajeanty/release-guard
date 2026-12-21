@@ -129,7 +129,7 @@ The file is validated strictly (unknown keys are errors). Every exception needs 
 
 ## Reports
 
-Each run is stored under `.releaseguard/runs/<run-id>/` with `run.json` (versioned schema), the output of every tool under `evidence/`, redacted before it is written, with SHA-256 hashes, and reports in Markdown, JSON and a self-contained HTML dashboard. SARIF 2.1.0 and JUnit are available for CI. Runs are kept until you delete them: remove old directories under `.releaseguard/runs/` when they are no longer needed, and keep `reviews.json`, which holds the recorded reviews. `reviews.json` is the one state file that git tracks; a review counts when it was recorded on this machine or when `reviews.json` is committed unchanged, so commit it to share reviews with CI or teammates: its text is redacted before it is written, but it names the reviewers (`human:<name>`), so review it before committing. Evidence can contain redacted snippets of the code, so treat the directory as sensitive.
+Each run is stored under `.releaseguard/runs/<run-id>/` with `run.json` (versioned schema), the output of every tool under `evidence/`, redacted before it is written, with SHA-256 hashes, and reports in Markdown, JSON and a self-contained HTML dashboard. SARIF 2.1.0 and JUnit are available for CI. Runs are kept until you delete them: remove old directories under `.releaseguard/runs/` when they are no longer needed, and keep `reviews.json`, which holds the recorded reviews. `reviews.json` is the one state file that git tracks; a review counts when it was recorded on this machine or when `reviews.json` is committed unchanged, so commit it to share reviews with CI or teammates (a review recorded on a clean commit stays valid for later commits that change nothing outside `.releaseguard/`): its text is redacted before it is written, but it names the reviewers (`human:<name>`), so review it before committing. Evidence can contain redacted snippets of the code, so treat the directory as sensitive.
 
 ## Data and network
 
@@ -145,9 +145,11 @@ What ReleaseGuard reads, keeps and sends:
 | `--auth-header-env` login header | Read from the environment and added by the local gate to requests to the authorized target only. Only the variable name is written to the run |
 | Active test traffic | Only to `--target` addresses that pass the scope check (RG-08) |
 | Git data | Commit, branch and tag of the audited project, recorded in `run.json` |
+| Project path | The absolute path of the audited directory, which often contains your user name, recorded in `run.json` and the Markdown report: check it before sharing reports |
+| Run seals and `machine.key` | `machine.key` in `RELEASEGUARD_HOME` never leaves the machine; it seals runs (`run.seal`) and recorded reviews so files shipped with a project cannot pass for local results |
 | Recorded reviews | `.releaseguard/reviews.json`, redacted, kept in git, with reviewer names |
 
-Semgrep metrics, k6 usage reports and version checks are turned off. Link checks (lychee) never request web links. `network: off` in `releaseguard.yaml` or in the operator settings has the same effect as `--offline`. Run data stays until you delete it.
+Semgrep metrics, Trivy telemetry, k6 usage reports and version checks are turned off. Link checks (lychee) never request web links. `network: off` in `releaseguard.yaml` or in the operator settings has the same effect as `--offline`. Run data stays until you delete it.
 
 ## Files that could not be analyzed
 

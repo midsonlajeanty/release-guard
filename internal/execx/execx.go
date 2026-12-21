@@ -40,8 +40,8 @@ var ErrNotAbsolute = errors.New("command path must be absolute")
 
 var inheritedEnv = []string{"PATH", "HOME", "USERPROFILE", "LANG", "LC_ALL", "TMPDIR", "TEMP", "TMP", "SYSTEMROOT", "APPDATA", "LOCALAPPDATA", "XDG_CACHE_HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "SSL_CERT_FILE", "SSL_CERT_DIR", "HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY", "https_proxy", "http_proxy", "no_proxy"}
 
-// Scanners call git too: a copied .git/config must not make it run a command or fetch missing objects.
-var safeGitEnv = []string{"GIT_CONFIG_COUNT=1", "GIT_CONFIG_KEY_0=core.fsmonitor", "GIT_CONFIG_VALUE_0=false", "GIT_NO_LAZY_FETCH=1"}
+// Scanners call git too: a copied .git must not make it run a command, fetch missing objects or swap commits through refs/replace.
+var safeGitEnv = []string{"GIT_CONFIG_COUNT=1", "GIT_CONFIG_KEY_0=core.fsmonitor", "GIT_CONFIG_VALUE_0=false", "GIT_NO_LAZY_FETCH=1", "GIT_NO_REPLACE_OBJECTS=1"}
 
 func Run(ctx context.Context, c Command) (Result, error) {
 	if !filepath.IsAbs(c.Path) {

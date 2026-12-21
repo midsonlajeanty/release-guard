@@ -23,6 +23,7 @@ reviews, scores the result and evaluates a policy gate.
 | `internal/mcp` | MCP server over stdio |
 | `internal/config`, `internal/model`, `internal/redact`, `internal/execx`, `internal/gitx`, `internal/version` | Configuration, data model, secret redaction, process execution, hardened git, version info |
 | `internal/benchmark` | Detection benchmark over `fixtures/` |
+| `internal/manifests` | Tests that keep the plugin manifests and their versions consistent |
 | `fixtures/` | Sample projects with deliberate, synthetic flaws and `expected.yaml` |
 | `skills/`, `agents/`, `commands/` | Agent integration content (see below) |
 

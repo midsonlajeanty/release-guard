@@ -9,6 +9,7 @@ import (
 	"runtime"
 	"testing"
 
+	"github.com/midsonlajeanty/releaseguard/internal/gitx"
 	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
@@ -141,7 +142,7 @@ func TestShippedReviewsCountOnlyWhenSealedHereOrCommitted(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		return rs, rs.trusted(ctx, root)
+		return rs, rs.trusted(ctx, root, Revision(ctx, root))
 	}
 	if rs, ignored := load(); ignored != 1 || len(rs.Items) != 0 {
 		t.Fatalf("an untracked shipped review was trusted: ignored %d, kept %d", ignored, len(rs.Items))
@@ -158,8 +159,23 @@ func TestShippedReviewsCountOnlyWhenSealedHereOrCommitted(t *testing.T) {
 	}
 	gitIn(t, root, "add", "-f", filepath.Join(StateDir, "reviews.json"))
 	gitIn(t, root, "commit", "-qm", "reviews")
-	if rs, ignored := load(); ignored != 0 || len(rs.Items) != 2 {
+	rs, ignored := load()
+	if ignored != 0 || len(rs.Items) != 2 {
 		t.Fatalf("committed reviews were dropped: ignored %d, kept %d", ignored, len(rs.Items))
+	}
+	head := Revision(ctx, root)
+	for _, r := range rs.Items {
+		if r.Revision != head.Key() {
+			t.Fatalf("a committed review does not apply to the commit that added it: %s, head %s", r.Revision, head.Key())
+		}
+	}
+	put(t, root, "app.py", "x = 99\n", 0o600)
+	gitIn(t, root, "commit", "-qam", "code change")
+	rs, _ = load()
+	for _, r := range rs.Items {
+		if r.Revision == Revision(ctx, root).Key() {
+			t.Fatal("a review survived a change of the code")
+		}
 	}
 }
 
@@ -177,5 +193,39 @@ func TestStateIgnoreFileNeverFollowsALink(t *testing.T) {
 	}
 	if _, err := os.Stat(outside); err == nil {
 		t.Fatal("the run wrote through a link out of the project")
+	}
+}
+
+func TestGitIgnoresReplaceObjects(t *testing.T) {
+	root := gitProject(t)
+	put(t, root, "app.py", "x = 2\n", 0o600)
+	gitIn(t, root, "commit", "-qam", "two")
+	gitIn(t, root, "replace", "HEAD", "HEAD~1")
+	g, ok := gitx.Open(context.Background(), root)
+	if !ok {
+		t.Fatal("git not usable")
+	}
+	if got, _ := g.Run(context.Background(), "show", "HEAD:app.py"); got != "x = 2" {
+		t.Fatalf("a replace ref swapped the commit: %q", got)
+	}
+}
+
+func TestParallelRecordsKeepEveryReview(t *testing.T) {
+	root := t.TempDir()
+	const n = 8
+	errs := make(chan error, n)
+	for i := range n {
+		go func() {
+			errs <- RecordReview(root, Review{Reviewer: "agent:x", Controls: []ReviewControl{{ID: "RG-01.C1", State: model.StatePass, Summary: string(rune('a' + i))}}}, model.Revision{Commit: "abc"})
+		}()
+	}
+	for range n {
+		if err := <-errs; err != nil {
+			t.Fatal(err)
+		}
+	}
+	rs, err := LoadReviews(root)
+	if err != nil || len(rs.Items) != n {
+		t.Fatalf("kept %d of %d reviews: %v", len(rs.Items), n, err)
 	}
 }

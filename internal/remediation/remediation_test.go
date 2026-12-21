@@ -13,11 +13,11 @@ func TestFileTheToolCannotReadIsNotVerified(t *testing.T) {
 		Occurrences: []model.Occurrence{{Tool: "bandit", Fingerprint: "f", Location: loc}},
 	}}}
 	current := &model.AuditRun{Executions: []model.ToolExecution{{Tool: "bandit", Status: model.ExecOK}}}
-	if v := Verify(base, current); v.Verified != 1 {
+	if v := Verify(base, current, nil); v.Verified != 1 {
 		t.Fatalf("finding gone from a readable file: %+v", v)
 	}
 	current.Executions[0].Unanalyzed = []model.FileIssue{{Path: "app.py", Reason: "syntax error"}}
-	if v := Verify(base, current); v.Verified != 0 || v.Unverified != 1 {
+	if v := Verify(base, current, nil); v.Verified != 0 || v.Unverified != 1 {
 		t.Fatalf("a broken file counts as fixed: %+v", v)
 	}
 }
@@ -40,7 +40,7 @@ func TestVerifyOutcomes(t *testing.T) {
 		}
 		return m
 	}
-	v := Verify(base, current)
+	v := Verify(base, current, nil)
 	want := map[string]string{"RGF-fixed": "verified", "RGF-open": "still_open", "RGF-accepted": "accepted", "RGF-r": "unverified"}
 	if g := got(v); len(g) != len(want) || g["RGF-fixed"] != want["RGF-fixed"] || g["RGF-open"] != want["RGF-open"] || g["RGF-accepted"] != want["RGF-accepted"] || g["RGF-r"] != want["RGF-r"] {
 		t.Fatalf("outcomes %v", g)
@@ -49,11 +49,30 @@ func TestVerifyOutcomes(t *testing.T) {
 		t.Fatalf("counts %+v", v)
 	}
 	current.Audits = []model.AuditResult{{Controls: []model.ControlResult{{ID: "RG-05.C5", State: model.StatePass, Attested: "agent:application-security-auditor"}}}}
-	if g := got(Verify(base, current)); g["RGF-r"] != "verified" {
+	if g := got(Verify(base, current, nil)); g["RGF-r"] != "verified" {
 		t.Fatalf("a review finding absent after a new PASS review: %s", g["RGF-r"])
 	}
 	current.Executions[0].Status = model.ExecMissing
-	if g := got(Verify(base, current)); g["RGF-fixed"] != "unverified" {
+	if g := got(Verify(base, current, nil)); g["RGF-fixed"] != "unverified" {
 		t.Fatalf("a missing tool verified a fix: %s", g["RGF-fixed"])
+	}
+}
+
+func TestNarrowedScopeIsNotAFix(t *testing.T) {
+	loc := model.Location{Path: "legacy/app.py", StartLine: 3}
+	f := model.Finding{ID: "RGF-1", Fingerprint: "f", Severity: model.SeverityHigh, Status: model.StatusOpen, Tool: "bandit", ControlID: "RG-05.C2", Location: loc,
+		Occurrences: []model.Occurrence{{Tool: "bandit", Fingerprint: "f", Location: loc}}}
+	base := &model.AuditRun{Findings: []model.Finding{f}}
+	current := &model.AuditRun{Executions: []model.ToolExecution{{Tool: "bandit", Status: model.ExecOK}},
+		Audits: []model.AuditResult{{Controls: []model.ControlResult{{ID: "RG-05.C2", State: model.StatePass}}}}}
+	if v := Verify(base, current, nil); v.Verified != 1 {
+		t.Fatalf("baseline: %+v", v)
+	}
+	if v := Verify(base, current, []string{"legacy/"}); v.Verified != 0 || v.Unverified != 1 {
+		t.Fatalf("an excluded file counted as fixed: %+v", v)
+	}
+	current.Audits[0].Controls[0].State = model.StateNotExecuted
+	if v := Verify(base, current, nil); v.Verified != 0 || v.Unverified != 1 {
+		t.Fatalf("a control that did not run counted as fixed: %+v", v)
 	}
 }

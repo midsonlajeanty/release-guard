@@ -15,14 +15,16 @@ To upgrade, run `go install` again (`@vX.Y.Z` for a given version) or replace th
 
 ### Verify a download
 
-Each release ships `checksums.txt` and, since 0.4.2, its Sigstore signature:
+Each release ships `checksums.txt` and its Sigstore signature, made by the release workflow on `main`:
 
 ```sh
 sha256sum --ignore-missing -c checksums.txt
 cosign verify-blob checksums.txt --bundle checksums.txt.sigstore.json \
-  --certificate-identity-regexp '^https://github.com/midsonlajeanty/releaseguard/.github/workflows/release.yml@' \
+  --certificate-identity 'https://github.com/midsonlajeanty/releaseguard/.github/workflows/release.yml@refs/heads/main' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
+
+Releases 0.4.2 to 0.4.x were signed before the repository was renamed: use `https://github.com/midsonlajeanty/release-guard/.github/workflows/release.yml@refs/heads/main` as the identity for them.
 
 ## Agent plugins
 

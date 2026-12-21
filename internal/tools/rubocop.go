@@ -21,7 +21,7 @@ func (rubocopAdapter) Definition() Definition {
 		License: "MIT", Capabilities: []string{"ruby-lint"}, Platforms: allPlatforms,
 		Install: []string{"gem install rubocop"}, Network: "none",
 		Risk: RiskPassive, Timeout: 10 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"--version"},
-		Notes: "Runs only the Lint and Security cops, with settings of ReleaseGuard: the .rubocop.yml of the project is ignored, as its require entries load Ruby code. Style is not checked.",
+		Notes: "Runs only the Lint and Security cops, with settings of ReleaseGuard: the .rubocop.yml and .rubocop files of the project are ignored, as they can load Ruby code. Style is not checked.",
 	}
 }
 
@@ -33,10 +33,10 @@ func (rubocopAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	config := filepath.Join(rc.TempDir, "rubocop.yml")
 	exclude := []string{}
 	for _, d := range sortedIgnored() {
-		exclude = append(exclude, fmt.Sprintf("%q", "**/"+d+"/**/*"))
+		exclude = append(exclude, fmt.Sprintf("%q", filepath.ToSlash(rc.Root)+"/**/"+d+"/**/*"))
 	}
 	for _, e := range rc.Exclude {
-		exclude = append(exclude, fmt.Sprintf("%q", strings.TrimSuffix(e, "/")+"/**/*"))
+		exclude = append(exclude, fmt.Sprintf("%q", filepath.ToSlash(filepath.Join(rc.Root, strings.TrimSuffix(e, "/")))+"/**/*"))
 	}
 	settings := "AllCops:\n  NewCops: enable\n  SuggestExtensions: false\n  TargetRubyVersion: 3.4\n  Exclude: [" + strings.Join(exclude, ", ") + "]\n"
 	if err := os.WriteFile(config, []byte(settings), 0o600); err != nil {
@@ -48,7 +48,8 @@ func (rubocopAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 			env[k] = v
 		}
 	}
-	out, err := run(ctx, rc, rc.Root, env, "--config", config, "--force-exclusion", "--only", "Lint,Security", "--format", "json", "--cache", "false", ".")
+	// RuboCop reads a .rubocop file of extra arguments, such as --require, from its working directory.
+	out, err := run(ctx, rc, rc.TempDir, env, "--config", config, "--force-exclusion", "--only", "Lint,Security", "--format", "json", "--cache", "false", rc.Root)
 	if err != nil || out.Status != model.ExecOK {
 		return out, err
 	}
@@ -71,7 +72,11 @@ func (rubocopAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 		return failed(out, fmt.Sprintf("rubocop exited with %d: %s", out.ExitCode, firstLine(string(out.Stderr))))
 	}
 	for _, f := range doc.Files {
-		rel := Rel(rc.Root, filepath.Join(rc.Root, filepath.FromSlash(f.Path)))
+		path := filepath.FromSlash(f.Path)
+		if !filepath.IsAbs(path) {
+			path = filepath.Join(rc.TempDir, path)
+		}
+		rel := Rel(rc.Root, path)
 		broken := false
 		for _, o := range f.Offenses {
 			if o.Cop == "Lint/Syntax" {

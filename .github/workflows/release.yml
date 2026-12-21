@@ -6,6 +6,9 @@ on:
       tag:
         required: true
         type: string
+      sha:
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -16,18 +19,28 @@ jobs:
     permissions:
       contents: write
       id-token: write
+    env:
+      TAG: ${{ inputs.tag }}
+      SHA: ${{ inputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.tag }}
+          ref: ${{ inputs.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - run: git tag "$TAG" "$SHA"
+      - run: cp release/mise.lock mise.lock
       - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
         with:
           version: 2026.11.14
           install_args: go goreleaser syft cosign
           cache: false
+        env:
+          MISE_LOCKED: "true"
       - run: goreleaser release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           MISE_AUTO_INSTALL: "false"
+      - run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --target "$SHA" --draft=false
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

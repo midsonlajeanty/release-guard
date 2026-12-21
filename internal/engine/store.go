@@ -2,6 +2,9 @@ package engine
 
 import (
 	"context"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -71,6 +74,9 @@ func (s Store) Save(run *model.AuditRun) error {
 		return err
 	}
 	if err := WriteFileAtomic(filepath.Join(s.RunDir(run.RunID), "run.json"), data); err != nil {
+		return err
+	}
+	if err := WriteFileAtomic(filepath.Join(s.RunDir(run.RunID), "run.seal"), []byte(sealBytes(data))); err != nil {
 		return err
 	}
 	return WriteFileAtomic(s.dir("latest"), []byte(run.RunID+"\n"))
@@ -153,8 +159,23 @@ func WriteFileAtomic(path string, data []byte) error {
 
 // CheckCurrent refuses a run made on another revision: run files committed or shipped in the repository must not stand in for an audit.
 func CheckCurrent(ctx context.Context, root string, run *model.AuditRun) error {
+	dir := Store{Root: root}.RunDir(run.RunID)
+	data, err := os.ReadFile(filepath.Join(dir, "run.json"))
+	if err != nil {
+		return err
+	}
+	seal, _ := os.ReadFile(filepath.Join(dir, "run.seal"))
+	if !hmac.Equal(seal, []byte(sealBytes(data))) {
+		return fmt.Errorf("run %s was not made on this machine (no valid seal): run releaseguard audit, or pass --run to read it anyway", run.RunID)
+	}
 	if now := Revision(ctx, root); now.Key() != run.Revision.Key() {
 		return fmt.Errorf("run %s was made on revision %s, but the project is now at %s: run releaseguard audit again, or pass --run to read an older run", run.RunID, run.Revision.String(), now.String())
 	}
 	return nil
+}
+
+func sealBytes(data []byte) string {
+	mac := hmac.New(sha256.New, machineKey())
+	mac.Write(data)
+	return hex.EncodeToString(mac.Sum(nil))
 }

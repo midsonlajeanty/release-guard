@@ -38,6 +38,6 @@ golangci-lint run ./...
 
 ## Pull requests
 
-`main` is protected: changes land through pull requests, and lint, the three test jobs, integration, package, self-audit, semgrep, gitleaks, osv-scanner and zizmor must pass on a branch that is up to date with `main`. Merging the release pull request runs CI and the security scans again on `main`, and the release job waits for both.
+`main` is protected: changes land through pull requests, and lint, the three test jobs, integration, package, self-audit, semgrep, gitleaks, osv-scanner and zizmor must pass on a branch that is up to date with `main`. The release pull request is opened by release-please with `GITHUB_TOKEN`, which starts no workflow, so it gets no checks and an administrator merges it (admins are not held to the protection). Merging it creates a draft release; CI and the security scans run again on `main`, and only when both pass does the release job build, sign and publish the release, which also creates the tag. A failed check leaves only a draft: fix it on `main` and the next release pull request carries the fix.
 
 Describe the change, how it was verified (commands and results), and any effect on detection (benchmark numbers before and after). Security-relevant changes (execution, network, permissions, parsing of untrusted input) need a test that exercises the hostile case.

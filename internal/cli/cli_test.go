@@ -8,6 +8,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -241,5 +242,33 @@ func TestGateRefusesALatestRunFromAnotherRevision(t *testing.T) {
 	}
 	if code, _, e := run(t, dir, "", "gate"); code == 0 || !strings.Contains(e, "audit again") {
 		t.Fatalf("gate after an edit: %d %s", code, e)
+	}
+}
+
+func TestInitRefusesALinkedConfiguration(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("symbolic links need privileges")
+	}
+	dir := sample(t)
+	outside := filepath.Join(t.TempDir(), "elsewhere.yaml")
+	if err := os.Symlink(outside, filepath.Join(dir, "releaseguard.yaml")); err != nil {
+		t.Fatal(err)
+	}
+	if code, _, _ := run(t, dir, "", "init", "--force"); code != ExitUsage {
+		t.Fatalf("init through a link: exit %d", code)
+	}
+	if _, err := os.Stat(outside); err == nil {
+		t.Fatal("init wrote through the link")
+	}
+}
+
+func TestGateRefusesARunNotSealedHere(t *testing.T) {
+	dir := sample(t)
+	if code, _, e := run(t, dir, "", "audit", "ai-integrity"); code != 0 {
+		t.Fatalf("audit: %d %s", code, e)
+	}
+	t.Setenv("RELEASEGUARD_HOME", t.TempDir())
+	if code, _, e := run(t, dir, "", "gate"); code == 0 || !strings.Contains(e, "not made on this machine") {
+		t.Fatalf("gate on a run sealed elsewhere: %d %s", code, e)
 	}
 }
