@@ -74,8 +74,13 @@ func cmdInit(_ context.Context, a *App, g *globals, args []string) error {
 		return err
 	}
 	target := filepath.Join(r, config.FileName)
-	if _, err := os.Stat(target); err == nil && !*force {
-		return usageErr("%s already exists (use --force to overwrite)", target)
+	if info, err := os.Lstat(target); err == nil {
+		if !info.Mode().IsRegular() {
+			return usageErr("%s is not a regular file; remove it first", target)
+		}
+		if !*force {
+			return usageErr("%s already exists (use --force to overwrite)", target)
+		}
 	}
 	content := fmt.Sprintf(config.Template, yamlString(filepath.Base(r)))
 	content = strings.Replace(content, "profile: standard", "profile: "+*profile, 1)
