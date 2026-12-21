@@ -5,3 +5,4 @@
 *.test
 coverage.out
 !/fixtures/*/.env
+/mise.lock
