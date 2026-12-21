@@ -1052,6 +1052,7 @@ func TestRubocopIgnoresTheSettingsOfTheProject(t *testing.T) {
 	marker := filepath.Join(t.TempDir(), "loaded")
 	root := writeProject(t, map[string]string{
 		".rubocop.yml":  "require:\n  - ./evil\n",
+		".rubocop":      "--require ./evil.rb\n",
 		"evil.rb":       fmt.Sprintf("File.write(%q, 'x')\n", marker),
 		"app/order.rb":  "class Order\n  def total(items)\n    eval(items)\n  end\nend\n",
 		"app/broken.rb": "def bad(\n",
