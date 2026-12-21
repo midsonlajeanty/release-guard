@@ -197,6 +197,7 @@ func truncate(s string, n int) string {
 type lineCache struct {
 	root  string
 	files map[string][]string
+	bytes int64
 }
 
 func newLineCache(root string) *lineCache {
@@ -205,6 +206,9 @@ func newLineCache(root string) *lineCache {
 
 // maxCachedFile keeps snippets of very large files out of memory; findings there get no snippet.
 const maxCachedFile = 4 << 20
+
+// maxCachedBytes bounds the cache on monorepos with findings in thousands of files; past it the cache starts over.
+const maxCachedBytes = 256 << 20
 
 func (c *lineCache) get(rel string, n int) string {
 	lines, ok := c.files[rel]
@@ -218,6 +222,10 @@ func (c *lineCache) get(rel string, n int) string {
 			err = errors.New("too large")
 		}
 		if err == nil {
+			if c.bytes+info.Size() > maxCachedBytes {
+				c.files, c.bytes = map[string][]string{}, 0
+			}
+			c.bytes += info.Size()
 			sc := bufio.NewScanner(f)
 			sc.Buffer(make([]byte, 64*1024), 1<<20)
 			for sc.Scan() {
