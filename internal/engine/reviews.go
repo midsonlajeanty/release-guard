@@ -193,21 +193,49 @@ func (r Review) seal() string {
 }
 
 // trusted keeps the reviews sealed on this machine, and all of them when reviews.json is committed unchanged.
-func (rs *Reviews) trusted(ctx context.Context, root string) int {
-	if committedUnchanged(ctx, root) {
-		return 0
-	}
-	kept := rs.Items[:0]
+func (rs *Reviews) trusted(ctx context.Context, root string, rev model.Revision) int {
 	ignored := 0
-	for _, r := range rs.Items {
-		if r.Seal != "" && hmac.Equal([]byte(r.Seal), []byte(r.seal())) {
-			kept = append(kept, r)
-		} else {
-			ignored++
+	if !committedUnchanged(ctx, root) {
+		kept := rs.Items[:0]
+		for _, r := range rs.Items {
+			if r.Seal != "" && hmac.Equal([]byte(r.Seal), []byte(r.seal())) {
+				kept = append(kept, r)
+			} else {
+				ignored++
+			}
+		}
+		rs.Items = kept
+	}
+	rs.carryOver(ctx, root, rev)
+	return ignored
+}
+
+// carryOver keeps reviews of an earlier clean commit valid when nothing outside the state directory changed since, so committing reviews.json does not void them.
+func (rs *Reviews) carryOver(ctx context.Context, root string, rev model.Revision) {
+	if rev.Commit == "" || rev.Tree != "" {
+		return
+	}
+	var g *gitx.Repo
+	same := map[string]bool{}
+	for i := range rs.Items {
+		commit, tree, ok := strings.Cut(rs.Items[i].Revision, "@")
+		if !ok || tree != "" || commit == "" || commit == rev.Commit {
+			continue
+		}
+		if _, seen := same[commit]; !seen {
+			if g == nil {
+				if g, ok = gitx.Open(ctx, root); !ok {
+					return
+				}
+			}
+			_, ancestor := g.Run(ctx, "merge-base", "--is-ancestor", commit, rev.Commit)
+			_, unchanged := g.Run(ctx, "diff", "--quiet", commit, rev.Commit, "--", ":/", ":(exclude)"+StateDir)
+			same[commit] = ancestor && unchanged
+		}
+		if same[commit] {
+			rs.Items[i].Revision = rev.Key()
 		}
 	}
-	rs.Items = kept
-	return ignored
 }
 
 func committedUnchanged(ctx context.Context, root string) bool {

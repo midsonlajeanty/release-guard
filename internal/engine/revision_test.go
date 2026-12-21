@@ -142,7 +142,7 @@ func TestShippedReviewsCountOnlyWhenSealedHereOrCommitted(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		return rs, rs.trusted(ctx, root)
+		return rs, rs.trusted(ctx, root, Revision(ctx, root))
 	}
 	if rs, ignored := load(); ignored != 1 || len(rs.Items) != 0 {
 		t.Fatalf("an untracked shipped review was trusted: ignored %d, kept %d", ignored, len(rs.Items))
@@ -159,8 +159,23 @@ func TestShippedReviewsCountOnlyWhenSealedHereOrCommitted(t *testing.T) {
 	}
 	gitIn(t, root, "add", "-f", filepath.Join(StateDir, "reviews.json"))
 	gitIn(t, root, "commit", "-qm", "reviews")
-	if rs, ignored := load(); ignored != 0 || len(rs.Items) != 2 {
+	rs, ignored := load()
+	if ignored != 0 || len(rs.Items) != 2 {
 		t.Fatalf("committed reviews were dropped: ignored %d, kept %d", ignored, len(rs.Items))
+	}
+	head := Revision(ctx, root)
+	for _, r := range rs.Items {
+		if r.Revision != head.Key() {
+			t.Fatalf("a committed review does not apply to the commit that added it: %s, head %s", r.Revision, head.Key())
+		}
+	}
+	put(t, root, "app.py", "x = 99\n", 0o600)
+	gitIn(t, root, "commit", "-qam", "code change")
+	rs, _ = load()
+	for _, r := range rs.Items {
+		if r.Revision == Revision(ctx, root).Key() {
+			t.Fatal("a review survived a change of the code")
+		}
 	}
 }
 
