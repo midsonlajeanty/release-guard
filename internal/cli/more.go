@@ -211,7 +211,7 @@ func cmdVerify(ctx context.Context, a *App, g *globals, args []string) error {
 	if _, err := writeReports(plan, run, f, out); err != nil {
 		return err
 	}
-	v := remediation.Verify(base, run)
+	v := remediation.Verify(base, run, plan.Config.Exclude)
 	if err := remediation.SaveVerification(engine.Store{Root: r}.RunDir(run.RunID), v); err != nil {
 		return err
 	}

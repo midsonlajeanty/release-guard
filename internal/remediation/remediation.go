@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/midsonlajeanty/releaseguard/internal/discovery"
 	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
@@ -220,7 +221,7 @@ type Verification struct {
 	SameRevision bool      `json:"same_revision"`
 }
 
-func Verify(base, current *model.AuditRun) Verification {
+func Verify(base, current *model.AuditRun, exclude []string) Verification {
 	v := Verification{BaselineRun: base.RunID, VerifyRun: current.RunID, BaselineRev: base.Revision.String(), VerifyRev: current.Revision.String(),
 		VerifiedAt: time.Now().UTC(), Decision: string(current.Gate.Decision), SameRevision: base.Revision.String() == current.Revision.String()}
 	present, closed := map[string]bool{}, map[string]model.FindingStatus{}
@@ -237,12 +238,13 @@ func Verify(base, current *model.AuditRun) Verification {
 			}
 		}
 	}
-	reviewedPass := map[string]bool{}
+	reviewedPass, ran := map[string]bool{}, map[string]bool{}
 	for _, a := range current.Audits {
 		for _, c := range a.Controls {
 			if c.State == model.StatePass && c.Attested != "" {
 				reviewedPass[c.ID] = true
 			}
+			ran[c.ID] = c.State.Executed()
 		}
 	}
 	ranOK, unread := map[string]bool{}, map[string]bool{}
@@ -293,6 +295,12 @@ func Verify(base, current *model.AuditRun) Verification {
 				break
 			}
 			o.Status, o.Reason = "unverified", "reported by a review; needs a new review to close"
+			v.Unverified++
+		case discovery.Excluded(f.Location.Path, exclude):
+			o.Status, o.Reason = "unverified", "its file is now excluded from the audit"
+			v.Unverified++
+		case f.ControlID != "" && !ran[f.ControlID]:
+			o.Status, o.Reason = "unverified", "its control did not run in this audit"
 			v.Unverified++
 		case !allRan:
 			o.Status, o.Reason = "unverified", "the tool that reported it did not run successfully"
