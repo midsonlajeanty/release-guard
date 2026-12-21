@@ -59,7 +59,7 @@ func (imageAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	if err := CheckImage(name); err != nil || name == "" {
 		return Output{Status: model.ExecSkipped, Reason: "no valid --image"}, nil
 	}
-	args := []string{"image", "--image-src", "docker,podman", "--scanners", "vuln", "--pkg-types", "os", "--format", "json", "--quiet"}
+	args := []string{"image", "--image-src", "docker,podman", "--scanners", "vuln", "--pkg-types", "os", "--format", "json", "--quiet", "--skip-version-check", "--disable-telemetry"}
 	if rc.Offline() {
 		args = append(args, "--skip-db-update", "--offline-scan")
 	}

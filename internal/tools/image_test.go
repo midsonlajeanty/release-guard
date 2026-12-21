@@ -36,7 +36,7 @@ func TestImageGroupsVulnerabilitiesByPackage(t *testing.T) {
 		}
 		return out
 	}
-	out := scan(`[ "$3" = docker,podman ] && [ "$#" -eq 11 ] && [ "${11}" = shop:1 ] && cat `+report, model.NetworkMetadata)
+	out := scan(`[ "$3" = docker,podman ] && [ "$#" -eq 13 ] && [ "${11}" = --skip-version-check ] && [ "${12}" = --disable-telemetry ] && [ "${13}" = shop:1 ] && cat `+report, model.NetworkMetadata)
 	got := map[string]model.Severity{}
 	for _, f := range out.Findings {
 		got[f.Title] = f.Severity
