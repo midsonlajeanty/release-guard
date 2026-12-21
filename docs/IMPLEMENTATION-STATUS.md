@@ -1,6 +1,6 @@
 # Implementation status
 
-Snapshot of 2026-12-20, after version 0.5.0. Each line states what exists and how it is verified. A directory or instruction file existing is not counted as a finished phase.
+Snapshot of 2026-12-21, after version 0.5.1. Each line states what exists and how it is verified. A directory or instruction file existing is not counted as a finished phase.
 
 Legend: **done** (implemented and covered by automated tests), **partial** (implemented with known gaps), **planned** (not implemented).
 
@@ -56,7 +56,8 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 | PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter, Deptrac, Psalm and PHP_CodeSniffer (`--allow-exec`) | done | `unanalyzed_test.go` runs them on small projects (Deptrac, Psalm and PHP_CodeSniffer through recorded reports) and checks they refuse to run without permission; the benchmark does not grant it |
 | Offline vulnerability database (`tools update-db`) | done | benchmark offline run uses the cache for Go |
 | Private projects (`--private`) | done | engine plan test (open-source controls not applicable), native repository test, Scorecard stand-in asked for Signed-Releases only, `verify` refusing a different setting |
-| Reviews sealed with the machine key | done | `revision_test.go`: an untracked shipped review is ignored, one recorded here or committed counts |
+| Reviews sealed with the machine key | done | `revision_test.go`: an untracked shipped review is ignored, one recorded here or committed counts, and a committed review stays valid until the code changes |
+| Runs sealed with the machine key | done | `cli_test.go`: `gate` refuses a run sealed on another machine or made for another revision |
 
 ## Agent integrations
 
