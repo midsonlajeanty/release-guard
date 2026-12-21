@@ -34,7 +34,8 @@
           "path": ".cursor-plugin/plugin.json",
           "jsonpath": "$.version"
         }
-      ]
+      ],
+      "draft": true
     }
   }
 }

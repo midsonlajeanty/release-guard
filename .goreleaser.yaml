@@ -33,5 +33,6 @@ signs:
 changelog:
   disable: true
 release:
-  draft: false
+  draft: true
+  use_existing_draft: true
   prerelease: auto
