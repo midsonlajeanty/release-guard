@@ -209,3 +209,23 @@ func TestGitIgnoresReplaceObjects(t *testing.T) {
 		t.Fatalf("a replace ref swapped the commit: %q", got)
 	}
 }
+
+func TestParallelRecordsKeepEveryReview(t *testing.T) {
+	root := t.TempDir()
+	const n = 8
+	errs := make(chan error, n)
+	for i := range n {
+		go func() {
+			errs <- RecordReview(root, Review{Reviewer: "agent:x", Controls: []ReviewControl{{ID: "RG-01.C1", State: model.StatePass, Summary: string(rune('a' + i))}}}, model.Revision{Commit: "abc"})
+		}()
+	}
+	for range n {
+		if err := <-errs; err != nil {
+			t.Fatal(err)
+		}
+	}
+	rs, err := LoadReviews(root)
+	if err != nil || len(rs.Items) != n {
+		t.Fatalf("kept %d of %d reviews: %v", len(rs.Items), n, err)
+	}
+}

@@ -168,6 +168,11 @@ func RecordReview(root string, r Review, revision model.Revision) error {
 	if err := r.Validate(); err != nil {
 		return err
 	}
+	unlock, err := lockReviews(root)
+	if err != nil {
+		return err
+	}
+	defer unlock()
 	all, err := LoadReviews(root)
 	if err != nil {
 		return err
@@ -183,6 +188,34 @@ func RecordReview(root string, r Review, revision model.Revision) error {
 		return err
 	}
 	return WriteFileAtomic(reviewsPath(root), data)
+}
+
+const reviewLockWait = 10 * time.Second
+
+// lockReviews serializes record calls from several processes, which would otherwise drop each other's reviews.
+func lockReviews(root string) (func(), error) {
+	if err := os.MkdirAll(filepath.Join(root, StateDir), 0o700); err != nil {
+		return nil, err
+	}
+	if err := checkStateDir(root); err != nil {
+		return nil, err
+	}
+	path := filepath.Join(root, StateDir, "reviews.lock")
+	deadline := time.Now().Add(reviewLockWait)
+	for {
+		f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+		if err == nil {
+			_ = f.Close()
+			return func() { _ = os.Remove(path) }, nil
+		}
+		if !errors.Is(err, fs.ErrExist) {
+			return nil, err
+		}
+		if time.Now().After(deadline) {
+			return nil, fmt.Errorf("%s is held by another record; remove it if no record is running", path)
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
 }
 
 // seal binds a review to this machine: a reviews.json shipped untracked in a checkout cannot attest controls in advance.
