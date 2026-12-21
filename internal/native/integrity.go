@@ -138,7 +138,7 @@ func (integrity) Run(ctx context.Context, rc tools.RunContext) (tools.Output, er
 				Recommendation: "Implement the test or delete it; an empty test reports success without checking anything.",
 			})
 		}
-		if !assertionWords.Match(content) && len(content) > 0 {
+		if !assertionWords.Match(content) && len(content) > 0 && !goSetupOnly(rel, content) {
 			out = append(out, tools.RawFinding{
 				RuleID: "rg.integrity.no-assertions", Title: "Test file contains no assertion", Severity: model.SeverityMedium,
 				Confidence: model.ConfidenceMedium, Kind: model.KindHeuristic, Path: rel, Line: 1, ControlID: "RG-10.C2", Related: []string{"RG-03.C3"},
@@ -187,4 +187,19 @@ func inStringLiteral(line string, idx int) bool {
 		}
 	}
 	return quote != 0
+}
+
+var goTestFunc = regexp.MustCompile(`(?m)^func (Test|Benchmark|Fuzz|Example)\w*\(`)
+
+// goSetupOnly is a Go test file with no test of its own, such as one holding only TestMain.
+func goSetupOnly(rel string, content []byte) bool {
+	if !strings.HasSuffix(rel, ".go") {
+		return false
+	}
+	for _, m := range goTestFunc.FindAll(content, -1) {
+		if string(m) != "func TestMain(" {
+			return false
+		}
+	}
+	return true
 }

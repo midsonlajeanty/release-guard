@@ -192,3 +192,19 @@ func TestPrivateProjectSkipsOpenSourceDocuments(t *testing.T) {
 		t.Error("a private project still needs a README")
 	}
 }
+
+func TestSetupOnlyGoTestFileNeedsNoAssertion(t *testing.T) {
+	root, prof := project(t, map[string]string{
+		"go.mod":        "module x\n",
+		"x.go":          "package x\n",
+		"main_test.go":  "package x\n\nimport (\n\t\"os\"\n\t\"testing\"\n)\n\nfunc TestMain(m *testing.M) { os.Exit(m.Run()) }\n",
+		"empty_test.go": "package x\n\nimport \"testing\"\n\nfunc TestNothing(t *testing.T) {}\n",
+	})
+	var paths []string
+	for _, f := range runAll(t, root, prof)["rg.integrity.no-assertions"] {
+		paths = append(paths, f.Path)
+	}
+	if len(paths) != 1 || paths[0] != "empty_test.go" {
+		t.Fatalf("flagged %v, want only empty_test.go", paths)
+	}
+}
