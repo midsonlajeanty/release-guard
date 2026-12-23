@@ -1280,3 +1280,33 @@ func TestLizardAndVultureSkipLinkedFiles(t *testing.T) {
 		})
 	}
 }
+
+func TestKubeLinterRendersChartsWithoutLinksOrRemoteSchemas(t *testing.T) {
+	var hits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { hits.Add(1); _, _ = w.Write([]byte(`{"type":"object"}`)) }))
+	defer server.Close()
+	secret := filepath.Join(t.TempDir(), "config.json")
+	if err := os.WriteFile(secret, []byte("LEAKMARK"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	root := writeProject(t, map[string]string{
+		"chart/Chart.yaml":         "apiVersion: v2\nname: x\nversion: 0.1.0\n",
+		"chart/values.yaml":        "{}\n",
+		"chart/values.schema.json": `{"$ref":"` + server.URL + `/schema.json"}`,
+		"chart/templates/pod.yaml": "apiVersion: v1\nkind: Pod\nmetadata: {name: p}\nspec:\n  containers:\n    - name: c{{ .Files.Get \"files/x\" | lower }}\n      image: nginx:latest\n      securityContext: {privileged: true}\n",
+	})
+	if err := os.MkdirAll(filepath.Join(root, "chart/files"), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(secret, filepath.Join(root, "chart/files/x")); err != nil {
+		t.Fatal(err)
+	}
+	out := runTool(t, "kube-linter", root, model.NetworkOff)
+	seen := strings.ToLower(fmt.Sprintf("%+v %+v %s %s", out.Findings, out.Unanalyzed, out.Raw, out.Stderr))
+	if strings.Contains(seen, "leakmark") || hits.Load() != 0 {
+		t.Fatalf("helm read a linked file or fetched a remote schema (%d requests): %s", hits.Load(), seen)
+	}
+	if out.Status != model.ExecOK || !found(out.Findings, expectation{"kube-linter.privileged-container", "chart/templates/pod.yaml", 0}) {
+		t.Fatalf("the chart must still be linted: status %s %s %+v %+v", out.Status, out.Reason, out.Findings, out.Unanalyzed)
+	}
+}
