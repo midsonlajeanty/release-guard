@@ -5,9 +5,11 @@ import (
 	"context"
 	"encoding/csv"
 	"fmt"
+	"path/filepath"
 	"strconv"
 	"time"
 
+	"github.com/midsonlajeanty/releaseguard/internal/discovery"
 	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
@@ -37,13 +39,20 @@ func (lizardAdapter) Applicable(p model.ProjectProfile) (bool, string) {
 }
 
 func (lizardAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
-	args := []string{"--csv", "--ignore_warnings", "-1", "--no-gitignore", "--working_threads", "4"}
-	for _, d := range sortedIgnored() {
-		args = append(args, "--exclude", "*/"+d+"/*")
+	// lizard follows file links while walking a tree, so it reads a copy of the regular files discovery found.
+	dir := filepath.Join(rc.TempDir, "src")
+	var files []string
+	for _, group := range []string{discovery.GroupSource, discovery.GroupTest} {
+		for _, f := range rc.Profile.FilesOf(group) {
+			if !isIgnoredPath(f) {
+				files = append(files, f)
+			}
+		}
 	}
-	args = append(args, rc.Root)
-	// lizard reads whitelizer.txt from its working directory, so it must not start in the audited repository.
-	out, err := run(ctx, rc, rc.TempDir, nil, args...)
+	if err := mirror(rc.Root, dir, files); err != nil {
+		return Output{}, err
+	}
+	out, err := run(ctx, rc, rc.TempDir, nil, "--csv", "--ignore_warnings", "-1", "--no-gitignore", "--working_threads", "4", dir)
 	if err != nil || out.Status != model.ExecOK {
 		return out, err
 	}
@@ -71,7 +80,7 @@ func (lizardAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 		}
 		start, _ := strconv.Atoi(row[9])
 		end, _ := strconv.Atoi(row[10])
-		rel := Rel(rc.Root, row[6])
+		rel := Rel(dir, row[6])
 		out.Findings = append(out.Findings, RawFinding{
 			RuleID: "lizard.complexity", Title: fmt.Sprintf("%s has a cyclomatic complexity of %d", row[7], ccn),
 			Description: fmt.Sprintf("%s spans lines %d to %d with %d independent paths (threshold %d).", row[7], start, end, ccn, complexityHigh),

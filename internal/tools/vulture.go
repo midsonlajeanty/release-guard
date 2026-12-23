@@ -47,11 +47,11 @@ func (vultureAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	if err := os.WriteFile(cfg, []byte("[tool.vulture]\n"), 0o600); err != nil {
 		return Output{}, err
 	}
-	exclude := make([]string, 0, len(sortedIgnored()))
-	for _, d := range sortedIgnored() {
-		exclude = append(exclude, "*/"+d+"/*")
+	files := sourceFiles(rc.Profile, ".py")
+	if len(files) == 0 {
+		return Output{Status: model.ExecNoInput, Reason: "no Python source outside ignored directories"}, nil
 	}
-	out, err := run(ctx, rc, rc.TempDir, nil, "--config", cfg, "--min-confidence", "60", "--exclude", strings.Join(exclude, ","), rc.Root)
+	out, err := run(ctx, rc, rc.TempDir, nil, append([]string{"--config", cfg, "--min-confidence", "60", "--"}, abs(rc.Root, files)...)...)
 	if err != nil || out.Status != model.ExecOK {
 		return out, err
 	}

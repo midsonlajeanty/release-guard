@@ -1245,3 +1245,27 @@ func TestSpecReferencesCannotLeaveTheProject(t *testing.T) {
 		t.Fatal("a referenced link was followed outside the project")
 	}
 }
+
+func TestLizardAndVultureSkipLinkedFiles(t *testing.T) {
+	outside := filepath.Join(t.TempDir(), "secret.py")
+	leak := "token = https://user:LEAKMARK@host\ndef leaked(x):\n" + strings.Repeat("    if x:\n        x = 1\n", 30) + "    return x\n"
+	if err := os.WriteFile(outside, []byte(leak), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	root := writeProject(t, map[string]string{"app.py": "def main():\n    return 1\n\nmain()\n"})
+	if err := os.Symlink(outside, filepath.Join(root, "creds.py")); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"lizard", "vulture"} {
+		t.Run(id, func(t *testing.T) {
+			out := runTool(t, id, root, model.NetworkOff)
+			if out.Status != model.ExecOK {
+				t.Fatalf("status %s %s", out.Status, out.Reason)
+			}
+			seen := fmt.Sprintf("%+v %+v %s %s", out.Findings, out.Unanalyzed, out.Raw, out.Stderr)
+			if strings.Contains(seen, "LEAKMARK") || strings.Contains(seen, "leaked") || strings.Contains(seen, "creds.py") {
+				t.Fatalf("%s read a linked file outside the project: %s", id, seen)
+			}
+		})
+	}
+}
