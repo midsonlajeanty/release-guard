@@ -81,8 +81,9 @@ releaseguard gate --format json
    run `releaseguard record .releaseguard/review-<topic>.json`. A
    validation error means the file is wrong: fix it, never work around it.
 8. **Re-audit** the same selection so the attestations count. Reviews apply
-   only to the exact revision they were recorded on (commit plus uncommitted
-   changes); any later edit invalidates them.
+   only on this machine and to the revision they were recorded on (commit plus
+   uncommitted changes); a commit that changes nothing outside `.releaseguard/`
+   keeps them, any other edit invalidates them.
 9. **gate**: `releaseguard gate --format json`, optionally
    `--profile production` to evaluate the same run under a stricter policy.
 10. **fix-plan**: `releaseguard fix-plan --format md` gives prioritized
