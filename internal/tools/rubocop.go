@@ -31,15 +31,22 @@ func (rubocopAdapter) Applicable(p model.ProjectProfile) (bool, string) {
 
 func (rubocopAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	config := filepath.Join(rc.TempDir, "rubocop.yml")
-	exclude := []string{}
-	for _, d := range sortedIgnored() {
-		exclude = append(exclude, fmt.Sprintf("%q", filepath.ToSlash(rc.Root)+"/**/"+d+"/**/*"))
-	}
-	for _, e := range rc.Exclude {
-		exclude = append(exclude, fmt.Sprintf("%q", filepath.ToSlash(filepath.Join(rc.Root, strings.TrimSuffix(e, "/")))+"/**/*"))
-	}
-	settings := "AllCops:\n  NewCops: enable\n  SuggestExtensions: false\n  TargetRubyVersion: 3.4\n  Exclude: [" + strings.Join(exclude, ", ") + "]\n"
+	settings := "AllCops:\n  NewCops: enable\n  SuggestExtensions: false\n  TargetRubyVersion: 3.4\n"
 	if err := os.WriteFile(config, []byte(settings), 0o600); err != nil {
+		return Output{}, err
+	}
+	// RuboCop follows linked folders, so it reads a copy of the regular Ruby files discovery found.
+	src := filepath.Join(rc.TempDir, "src")
+	var files []string
+	for _, f := range rc.Profile.FilesOf(discovery.GroupRuby) {
+		if !isIgnoredPath(f) {
+			files = append(files, f)
+		}
+	}
+	if len(files) == 0 {
+		return Output{Status: model.ExecNoInput, Reason: "no Ruby source outside ignored directories"}, nil
+	}
+	if err := mirror(rc.Root, src, files); err != nil {
 		return Output{}, err
 	}
 	env := map[string]string{"RUBOCOP_CACHE_ROOT": rc.TempDir}
@@ -49,7 +56,7 @@ func (rubocopAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 		}
 	}
 	// RuboCop reads a .rubocop file of extra arguments, such as --require, from its working directory.
-	out, err := run(ctx, rc, rc.TempDir, env, "--config", config, "--force-exclusion", "--only", "Lint,Security", "--format", "json", "--cache", "false", rc.Root)
+	out, err := run(ctx, rc, rc.TempDir, env, "--config", config, "--force-exclusion", "--only", "Lint,Security", "--format", "json", "--cache", "false", src)
 	if err != nil || out.Status != model.ExecOK {
 		return out, err
 	}
@@ -76,7 +83,7 @@ func (rubocopAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 		if !filepath.IsAbs(path) {
 			path = filepath.Join(rc.TempDir, path)
 		}
-		rel := Rel(rc.Root, path)
+		rel := Rel(src, path)
 		broken := false
 		for _, o := range f.Offenses {
 			if o.Cop == "Lint/Syntax" {

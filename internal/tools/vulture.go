@@ -51,7 +51,12 @@ func (vultureAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	if len(files) == 0 {
 		return Output{Status: model.ExecNoInput, Reason: "no Python source outside ignored directories"}, nil
 	}
-	out, err := run(ctx, rc, rc.TempDir, nil, append([]string{"--config", cfg, "--min-confidence", "60", "--"}, abs(rc.Root, files)...)...)
+	// vulture follows file links while walking a tree, so it reads a copy of the regular files discovery found.
+	src := filepath.Join(rc.TempDir, "src")
+	if err := mirror(rc.Root, src, files); err != nil {
+		return Output{}, err
+	}
+	out, err := run(ctx, rc, rc.TempDir, nil, "--config", cfg, "--min-confidence", "60", src)
 	if err != nil || out.Status != model.ExecOK {
 		return out, err
 	}
@@ -68,7 +73,11 @@ func (vultureAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 			continue
 		}
 		matched = true
-		rel := Rel(rc.Root, m[1])
+		file := filepath.FromSlash(m[1])
+		if !filepath.IsAbs(file) {
+			file = filepath.Join(rc.TempDir, file)
+		}
+		rel := Rel(src, file)
 		line, _ := strconv.Atoi(m[2])
 		if at, ok := strings.CutPrefix(m[3], "invalid syntax"); ok {
 			out.unanalyzed(rel, line, "syntax error"+at)

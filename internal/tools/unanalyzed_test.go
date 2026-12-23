@@ -1257,6 +1257,24 @@ func TestSpecReferencesCannotLeaveTheProject(t *testing.T) {
 	}
 }
 
+func TestRuboCopSkipsLinkedFolders(t *testing.T) {
+	outside := t.TempDir()
+	if err := os.WriteFile(filepath.Join(outside, "leak.rb"), []byte("def leaked\n  eval(LEAKMARK)\nend\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	root := writeProject(t, map[string]string{"app.rb": "def main\n  1\nend\n"})
+	if err := os.Symlink(outside, filepath.Join(root, "linked")); err != nil {
+		t.Fatal(err)
+	}
+	out := runTool(t, "rubocop", root, model.NetworkOff)
+	if out.Status != model.ExecOK {
+		t.Fatalf("status %s %s", out.Status, out.Reason)
+	}
+	if seen := fmt.Sprintf("%+v %+v %s", out.Findings, out.Unanalyzed, out.Raw); strings.Contains(seen, "leak") {
+		t.Fatalf("rubocop read a linked folder outside the project: %s", seen)
+	}
+}
+
 func TestLizardAndVultureSkipLinkedFiles(t *testing.T) {
 	outside := filepath.Join(t.TempDir(), "secret.py")
 	leak := "token = https://user:LEAKMARK@host\ndef leaked(x):\n" + strings.Repeat("    if x:\n        x = 1\n", 30) + "    return x\n"
