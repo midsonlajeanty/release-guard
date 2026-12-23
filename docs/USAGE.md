@@ -149,7 +149,7 @@ What ReleaseGuard reads, keeps and sends:
 | Run seals and `machine.key` | `machine.key` in `RELEASEGUARD_HOME` never leaves the machine; it seals runs (`run.seal`) and recorded reviews so files shipped with a project cannot pass for local results |
 | Recorded reviews | `.releaseguard/reviews.json`, redacted, kept in git, with reviewer names |
 
-Semgrep metrics, Trivy telemetry, k6 usage reports and version checks are turned off. Link checks (lychee) never request web links. `network: off` in `releaseguard.yaml` or in the operator settings has the same effect as `--offline`. Run data stays until you delete it.
+Semgrep metrics, Trivy telemetry, Dart analytics, k6 usage reports and version checks are turned off. Link checks (lychee) never request web links. `network: off` in `releaseguard.yaml` or in the operator settings has the same effect as `--offline`. Run data stays until you delete it.
 
 ## Files that could not be analyzed
 

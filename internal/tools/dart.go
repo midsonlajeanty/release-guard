@@ -55,7 +55,7 @@ func (dartAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 			out.unanalyzed(pubspec, 0, "imports of packages not checked: run dart pub get first")
 		}
 	}
-	res, err := run(ctx, rc, dir, nil, "analyze", "--format=json", ".")
+	res, err := run(ctx, rc, dir, nil, "--suppress-analytics", "analyze", "--format=json", ".")
 	if err != nil || res.Status != model.ExecOK {
 		return res, err
 	}
