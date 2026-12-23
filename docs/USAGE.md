@@ -139,7 +139,7 @@ What ReleaseGuard reads, keeps and sends:
 |---|---|
 | Source code and file contents | Read locally by the scanners. Never sent anywhere. Snippets land, redacted, in the evidence under `.releaseguard/runs/` |
 | Package names and versions | api.osv.dev (OSV-Scanner), deps.dev (licenses, RG-19.C3), vuln.go.dev and the Go proxy (govulncheck), and the npm, Packagist and crates.io registries for manifests without a lockfile (RG-04.C13). Off with `--offline` |
-| Scanner rules and databases | Semgrep registry (rulesets in `tools.semgrep.registry_rulesets`, `p/default` by default), Trivy vulnerability database, Sigstore keys (Cosign), NuGet packages for .NET builds. Off with `--offline`, which uses the caches filled by `releaseguard tools update-db` |
+| Scanner rules and databases | Semgrep registry (rulesets in `tools.semgrep.registry_rulesets`, `p/default` by default), Trivy vulnerability database and misconfiguration check bundle, Sigstore keys (Cosign), NuGet packages for .NET builds, and, with `--allow-exec` only, the crates of `Cargo.lock` (Clippy, cargo-mutants) and the Maven dependencies of the project (PIT). Off with `--offline`, which uses the caches filled by `releaseguard tools update-db` |
 | Scanner binaries | Downloaded from their GitHub releases by `releaseguard tools install` only, checked against pinned SHA-256 |
 | `GITHUB_AUTH_TOKEN` | Read only with `--github-repo` and passed to Scorecard alone, which reads the repository on api.github.com. Never written to the run |
 | `--auth-header-env` login header | Read from the environment and added by the local gate to requests to the authorized target only. Only the variable name is written to the run |
