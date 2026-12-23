@@ -516,8 +516,12 @@ func TestPMDReportsBugsNotStyle(t *testing.T) {
 	out := runTool(t, "pmd", writeProject(t, map[string]string{
 		"src/A.java": "import java.util.concurrent.*;\npublic class A {\n  int magic = 42;\n  boolean same(String a, String b) { return a == b; }\n  ExecutorService pool() { ExecutorService e = Executors.newCachedThreadPool(); e.submit(() -> 1); return null; }\n" +
 			"  int read() throws Exception { java.io.InputStream in = new java.io.FileInputStream(\"x\"); return in.read(); }\n}\n",
-		"src/K.java": "import javax.crypto.spec.SecretKeySpec;\nclass K { SecretKeySpec k() { return new SecretKeySpec(\"my-static-key\".getBytes(), \"AES\"); } }\n",
+		"src/K.java":    "import javax.crypto.spec.SecretKeySpec;\nclass K { SecretKeySpec k() { return new SecretKeySpec(\"my-static-key\".getBytes(), \"AES\"); } }\n",
+		"a,/src,b.java": "class B { boolean same(String a, String b) { return a == b; } }\n",
 	}), model.NetworkOff)
+	if len(out.Unanalyzed) != 1 || out.Unanalyzed[0].Path != "a,/src,b.java" {
+		t.Fatalf("a file name with a comma must be listed as not analyzed: %+v", out.Unanalyzed)
+	}
 	want := []expectation{{"pmd.UseEqualsToCompareStrings", "src/A.java", 4}, {"pmd.CloseResource", "src/A.java", 6}, {"pmd.HardCodedCryptoKey", "src/K.java", 2}}
 	if out.Status != model.ExecOK || len(out.Findings) != len(want) {
 		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)

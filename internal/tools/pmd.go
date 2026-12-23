@@ -89,18 +89,36 @@ func pmdRuleset() string {
 	return b.String()
 }
 
+const pmdListSeparators = ",\n\r"
+
 func (pmdAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	rules, list := filepath.Join(rc.TempDir, "pmd.xml"), filepath.Join(rc.TempDir, "pmd-files.txt")
 	if err := os.WriteFile(rules, []byte(pmdRuleset()), 0o600); err != nil {
 		return Output{}, err
 	}
-	if err := os.WriteFile(list, []byte(strings.Join(abs(rc.Root, sourceFiles(rc.Profile, ".java")), "\n")+"\n"), 0o600); err != nil {
+	if strings.ContainsAny(rc.Root, pmdListSeparators) {
+		return Output{Status: model.ExecNoInput, Reason: "PMD splits file list entries on commas: move the project to a path without a comma"}, nil
+	}
+	var checked []string
+	skipped := Output{}
+	for _, f := range sourceFiles(rc.Profile, ".java") {
+		if strings.ContainsAny(f, pmdListSeparators) {
+			skipped.unanalyzed(f, 0, "PMD splits file list entries on commas")
+			continue
+		}
+		checked = append(checked, f)
+	}
+	if len(checked) == 0 {
+		return Output{Status: model.ExecNoInput, Reason: "no Java file PMD can read from a file list"}, nil
+	}
+	if err := os.WriteFile(list, []byte(strings.Join(abs(rc.Root, checked), "\n")+"\n"), 0o600); err != nil {
 		return Output{}, err
 	}
 	out, err := run(ctx, rc, rc.TempDir, nil, "check", "--format", "json", "--rulesets", rules, "--file-list", list, "--no-cache", "--no-progress")
 	if err != nil || out.Status != model.ExecOK {
 		return out, err
 	}
+	out.Unanalyzed = append(out.Unanalyzed, skipped.Unanalyzed...)
 	var doc struct {
 		Version string `json:"pmdVersion"`
 		Files   []struct {
