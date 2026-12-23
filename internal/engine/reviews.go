@@ -302,7 +302,7 @@ func redactReview(r *Review) {
 func (rs *Reviews) apply(p *Plan, attest map[string]attestation) ([]model.Finding, error) {
 	active := activeControls(p)
 	var out []model.Finding
-	seen := map[string]bool{}
+	seen := map[string]int{}
 	for _, r := range rs.Items {
 		if r.Revision != p.Revision.Key() {
 			continue
@@ -325,10 +325,13 @@ func (rs *Reviews) apply(p *Plan, attest map[string]attestation) ([]model.Findin
 			}
 			audit, _, _ := catalog.MustLoad().Control(f.ControlID)
 			fp := hash("review", f.ControlID, f.Path, f.Title)
-			if seen[fp] {
+			if i, ok := seen[fp]; ok {
+				if f.Severity.Rank() > out[i].Severity.Rank() {
+					out[i].Severity, out[i].Occurrences[0].Severity = f.Severity, f.Severity
+				}
 				continue
 			}
-			seen[fp] = true
+			seen[fp] = len(out)
 			path := filepath.ToSlash(filepath.Clean(f.Path))
 			if f.Path == "" {
 				path = ""

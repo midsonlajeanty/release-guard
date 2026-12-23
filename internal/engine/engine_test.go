@@ -323,6 +323,13 @@ func TestRecordingAReviewTwiceCountsItsFindingsOnce(t *testing.T) {
 	if err != nil || len(out) != 1 {
 		t.Fatalf("expected one finding, got %d (%v)", len(out), err)
 	}
+	raised := r
+	raised.Findings = []ReviewFinding{r.Findings[0]}
+	raised.Findings[0].Severity = model.SeverityCritical
+	out, err = (&Reviews{Items: []Review{r, raised}}).apply(p, map[string]attestation{})
+	if err != nil || len(out) != 1 || out[0].Severity != model.SeverityCritical {
+		t.Fatalf("a later review must be able to raise the severity: %+v %v", out, err)
+	}
 }
 
 func TestLowFindingNeverSoftensAFail(t *testing.T) {
