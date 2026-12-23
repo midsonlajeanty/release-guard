@@ -9,6 +9,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"time"
 
@@ -225,23 +226,23 @@ func (r Review) seal() string {
 	return sealBytes(data)
 }
 
-// trusted keeps the reviews sealed on this machine, and all of them when reviews.json is committed unchanged.
+// trusted keeps only the reviews sealed on this machine: reviews.json is repository content, so an unsealed review attests nothing, committed or not.
 func (rs *Reviews) trusted(ctx context.Context, root string, rev model.Revision) int {
 	ignored := 0
-	if !committedUnchanged(ctx, root) {
-		kept := rs.Items[:0]
-		for _, r := range rs.Items {
-			if r.Seal != "" && hmac.Equal([]byte(r.Seal), []byte(r.seal())) {
-				kept = append(kept, r)
-			} else {
-				ignored++
-			}
+	kept := rs.Items[:0]
+	for _, r := range rs.Items {
+		if r.Seal != "" && hmac.Equal([]byte(r.Seal), []byte(r.seal())) {
+			kept = append(kept, r)
+		} else {
+			ignored++
 		}
-		rs.Items = kept
 	}
+	rs.Items = kept
 	rs.carryOver(ctx, root, rev)
 	return ignored
 }
+
+var commitPattern = regexp.MustCompile(`^[0-9a-f]{40}([0-9a-f]{24})?$`)
 
 // carryOver keeps reviews of an earlier clean commit valid when nothing outside the state directory changed since, so committing reviews.json does not void them.
 func (rs *Reviews) carryOver(ctx context.Context, root string, rev model.Revision) {
@@ -252,7 +253,7 @@ func (rs *Reviews) carryOver(ctx context.Context, root string, rev model.Revisio
 	same := map[string]bool{}
 	for i := range rs.Items {
 		commit, tree, ok := strings.Cut(rs.Items[i].Revision, "@")
-		if !ok || tree != "" || commit == "" || commit == rev.Commit {
+		if !ok || tree != "" || !commitPattern.MatchString(commit) || commit == rev.Commit {
 			continue
 		}
 		if _, seen := same[commit]; !seen {
@@ -261,27 +262,14 @@ func (rs *Reviews) carryOver(ctx context.Context, root string, rev model.Revisio
 					return
 				}
 			}
-			_, ancestor := g.Run(ctx, "merge-base", "--is-ancestor", commit, rev.Commit)
-			_, unchanged := g.Run(ctx, "diff", "--quiet", commit, rev.Commit, "--", ":/", ":(exclude)"+StateDir)
+			_, ancestor := g.Run(ctx, "merge-base", "--is-ancestor", "--end-of-options", commit, rev.Commit)
+			_, unchanged := g.Run(ctx, "diff-tree", "--quiet", "-r", "--end-of-options", commit, rev.Commit, "--", ":/", ":(exclude)"+StateDir)
 			same[commit] = ancestor && unchanged
 		}
 		if same[commit] {
 			rs.Items[i].Revision = rev.Key()
 		}
 	}
-}
-
-func committedUnchanged(ctx context.Context, root string) bool {
-	g, ok := gitx.Open(ctx, root)
-	if !ok {
-		return false
-	}
-	path := filepath.ToSlash(filepath.Join(StateDir, "reviews.json"))
-	if _, ok := g.Run(ctx, "ls-files", "--error-unmatch", "--", path); !ok {
-		return false
-	}
-	_, ok = g.Run(ctx, "diff", "--quiet", "HEAD", "--", path)
-	return ok
 }
 
 func reviewerKind(reviewer string) string {

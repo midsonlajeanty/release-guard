@@ -128,7 +128,7 @@ func TestTreeFingerprintIsBoundToTheMachine(t *testing.T) {
 	}
 }
 
-func TestShippedReviewsCountOnlyWhenSealedHereOrCommitted(t *testing.T) {
+func TestShippedReviewsCountOnlyWhenSealedHere(t *testing.T) {
 	t.Setenv("RELEASEGUARD_HOME", t.TempDir())
 	root := gitProject(t)
 	ctx := context.Background()
@@ -153,29 +153,54 @@ func TestShippedReviewsCountOnlyWhenSealedHereOrCommitted(t *testing.T) {
 	if rs, ignored := load(); ignored != 1 || len(rs.Items) != 1 || rs.Items[0].Reviewer != "agent:y" {
 		t.Fatalf("a review recorded here was not kept alone: ignored %d, %+v", ignored, rs.Items)
 	}
-	t.Setenv("RELEASEGUARD_HOME", t.TempDir())
-	if _, ignored := load(); ignored != 2 {
-		t.Fatalf("a review sealed on another machine was trusted: ignored %d", ignored)
-	}
 	gitIn(t, root, "add", "-f", filepath.Join(StateDir, "reviews.json"))
 	gitIn(t, root, "commit", "-qm", "reviews")
 	rs, ignored := load()
-	if ignored != 0 || len(rs.Items) != 2 {
-		t.Fatalf("committed reviews were dropped: ignored %d, kept %d", ignored, len(rs.Items))
+	if ignored != 1 || len(rs.Items) != 1 || rs.Items[0].Reviewer != "agent:y" {
+		t.Fatalf("committing reviews.json must not make an unsealed review count: ignored %d, %+v", ignored, rs.Items)
 	}
-	head := Revision(ctx, root)
-	for _, r := range rs.Items {
-		if r.Revision != head.Key() {
-			t.Fatalf("a committed review does not apply to the commit that added it: %s, head %s", r.Revision, head.Key())
+	if rs.Items[0].Revision != Revision(ctx, root).Key() {
+		t.Fatalf("a sealed review does not carry over to a commit that only adds reviews.json: %s", rs.Items[0].Revision)
+	}
+	t.Setenv("RELEASEGUARD_HOME", t.TempDir())
+	if rs, ignored := load(); ignored != 2 || len(rs.Items) != 0 {
+		t.Fatalf("a committed review sealed on another machine was trusted: ignored %d, kept %d", ignored, len(rs.Items))
+	}
+}
+
+func TestCarryOverIsVoidedByCodeAndRunsNothing(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("posix scripts")
+	}
+	t.Setenv("RELEASEGUARD_HOME", t.TempDir())
+	root, outside := gitProject(t), t.TempDir()
+	ctx := context.Background()
+	base := Revision(ctx, root)
+	victim := filepath.Join(outside, "victim")
+	sealed := func(revision string) Review {
+		r := Review{Reviewer: "agent:x", Revision: revision, Controls: []ReviewControl{{ID: "RG-01.C1", State: model.StatePass, Summary: "s"}}}
+		r.Seal = r.seal()
+		return r
+	}
+	rs := Reviews{Items: []Review{sealed(base.Key()), sealed("--output=" + victim + "@")}}
+	put(t, outside, "external", "#!/bin/sh\ntouch '"+filepath.Join(outside, "ran")+"'\n", 0o700)
+	gitIn(t, root, "config", "diff.external", filepath.Join(outside, "external"))
+	put(t, root, filepath.Join(StateDir, "notes"), "x\n", 0o600)
+	gitIn(t, root, "add", "-f", filepath.Join(StateDir, "notes"))
+	gitIn(t, root, "commit", "-qm", "state only")
+	if rs.trusted(ctx, root, Revision(ctx, root)); rs.Items[0].Revision != Revision(ctx, root).Key() || rs.Items[1].Revision == Revision(ctx, root).Key() {
+		t.Fatalf("carry over: %+v", rs.Items)
+	}
+	for _, f := range []string{victim, filepath.Join(outside, "ran")} {
+		if _, err := os.Stat(f); err == nil {
+			t.Fatalf("carry over let the repository or a review run git with side effects: %s exists", f)
 		}
 	}
 	put(t, root, "app.py", "x = 99\n", 0o600)
 	gitIn(t, root, "commit", "-qam", "code change")
-	rs, _ = load()
-	for _, r := range rs.Items {
-		if r.Revision == Revision(ctx, root).Key() {
-			t.Fatal("a review survived a change of the code")
-		}
+	again := Reviews{Items: []Review{sealed(base.Key())}}
+	if again.trusted(ctx, root, Revision(ctx, root)); again.Items[0].Revision == Revision(ctx, root).Key() {
+		t.Fatal("a review survived a change of the code")
 	}
 }
 
