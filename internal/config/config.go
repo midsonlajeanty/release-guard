@@ -187,9 +187,12 @@ func (c *Config) Validate() error {
 			}
 		}
 	}
-	for sev := range c.Thresholds.MaxOpen {
+	for sev, n := range c.Thresholds.MaxOpen {
 		if _, ok := model.ParseSeverity(sev); !ok {
 			add("thresholds.max_open: unknown severity %q", sev)
+		}
+		if n < 0 {
+			add("thresholds.max_open.%s: %d is negative", sev, n)
 		}
 	}
 	if s := c.Thresholds.MinScore; s != nil && (*s < 0 || *s > 100) {

@@ -110,9 +110,12 @@ func (r Review) Validate() error {
 		errs = append(errs, fmt.Sprintf("kind %q does not match the reviewer; leave it out", r.Kind))
 	}
 	allowed := map[model.State]bool{model.StatePass: true, model.StateFail: true, model.StateWarning: true, model.StateInconclusive: true}
-	withFinding := map[string]bool{}
+	withFinding, failing := map[string]bool{}, map[string]bool{}
 	for _, f := range r.Findings {
 		withFinding[f.ControlID] = true
+		if f.Severity.Rank() > model.SeverityInfo.Rank() {
+			failing[f.ControlID] = true
+		}
 	}
 	for _, c := range r.Controls {
 		_, ctl, ok := catalog.MustLoad().Control(c.ID)
@@ -127,6 +130,8 @@ func (r Review) Validate() error {
 			errs = append(errs, c.ID+": summary is required")
 		case (c.State == model.StateFail || c.State == model.StateWarning) && !withFinding[c.ID]:
 			errs = append(errs, c.ID+": a FAIL or WARNING needs at least one finding for this control, so that the gate counts it")
+		case c.State == model.StateFail && !failing[c.ID]:
+			errs = append(errs, c.ID+": a FAIL needs a finding of severity low or higher, so that the gate counts it; use WARNING for info findings")
 		}
 	}
 	for i, f := range r.Findings {
