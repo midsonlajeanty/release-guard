@@ -56,7 +56,7 @@ Discovery, audit selection, real scanners, evidence, normalization, report and g
 | PHPStan, Clippy, cargo-deny, Knip, ESLint, Import Linter, Deptrac, Psalm and PHP_CodeSniffer (`--allow-exec`) | done | `unanalyzed_test.go` runs them on small projects (Deptrac, Psalm and PHP_CodeSniffer through recorded reports) and checks they refuse to run without permission; the benchmark does not grant it |
 | Offline vulnerability database (`tools update-db`) | done | benchmark offline run uses the cache for Go |
 | Private projects (`--private`) | done | engine plan test (open-source controls not applicable), native repository test, Scorecard stand-in asked for Signed-Releases only, `verify` refusing a different setting |
-| Reviews sealed with the machine key | done | `revision_test.go`: an untracked shipped review is ignored, one recorded here or committed counts, and a committed review stays valid until the code changes |
+| Reviews sealed with the machine key | done | `revision_test.go`: a shipped or committed unsealed review is ignored, one recorded here counts and stays valid across commits that change only `.releaseguard/`, and a crafted revision cannot reach git as an option |
 | Runs sealed with the machine key | done | `cli_test.go`: `gate` refuses a run sealed on another machine or made for another revision |
 
 ## Agent integrations

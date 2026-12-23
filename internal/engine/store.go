@@ -86,10 +86,10 @@ func (s Store) Load(ref string) (*model.AuditRun, error) {
 	if err := checkStateDir(s.Root); err != nil {
 		return nil, err
 	}
-	path := ref
+	path, want := ref, ""
 	switch {
 	case ref == "" || ref == "latest":
-		data, err := os.ReadFile(s.dir("latest"))
+		data, err := readStateFile(s.dir("latest"), maxLatestSize)
 		if err != nil {
 			return nil, ErrNoRun
 		}
@@ -97,11 +97,15 @@ func (s Store) Load(ref string) (*model.AuditRun, error) {
 		if !runIDPattern.MatchString(id) {
 			return nil, fmt.Errorf("%s does not hold a run id", s.dir("latest"))
 		}
-		path = filepath.Join(s.RunDir(id), "run.json")
+		path, want = filepath.Join(s.RunDir(id), "run.json"), id
 	case runIDPattern.MatchString(ref):
-		path = filepath.Join(s.RunDir(ref), "run.json")
+		path, want = filepath.Join(s.RunDir(ref), "run.json"), ref
 	}
-	data, err := os.ReadFile(path)
+	read := os.ReadFile
+	if want != "" {
+		read = func(p string) ([]byte, error) { return readStateFile(p, maxRunSize) }
+	}
+	data, err := read(path)
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
 			return nil, fmt.Errorf("%w (%s)", ErrNoRun, ref)
@@ -115,7 +119,31 @@ func (s Store) Load(ref string) (*model.AuditRun, error) {
 	if run.SchemaVersion != model.SchemaVersion {
 		return nil, fmt.Errorf("%s uses schema %s, this releaseguard reads %s", path, run.SchemaVersion, model.SchemaVersion)
 	}
+	if want != "" && run.RunID != want {
+		return nil, fmt.Errorf("%s names run %q, not the run of its directory", path, run.RunID)
+	}
 	return &run, nil
+}
+
+const (
+	maxLatestSize  = 1 << 10
+	maxRunSize     = 1 << 30
+	maxReviewsSize = 64 << 20
+)
+
+// readStateFile reads only regular files of bounded size, so a state file committed as a link to a device cannot exhaust memory.
+func readStateFile(path string, limit int64) ([]byte, error) {
+	fi, err := os.Lstat(path)
+	if err != nil {
+		return nil, err
+	}
+	if !fi.Mode().IsRegular() {
+		return nil, fmt.Errorf("%s is not a regular file", path)
+	}
+	if fi.Size() > limit {
+		return nil, fmt.Errorf("%s is larger than %d bytes", path, limit)
+	}
+	return os.ReadFile(path) //nolint:gosec // a regular file of the state directory
 }
 
 func (s Store) List() ([]string, error) {
@@ -160,11 +188,11 @@ func WriteFileAtomic(path string, data []byte) error {
 // CheckCurrent refuses a run made on another revision: run files committed or shipped in the repository must not stand in for an audit.
 func CheckCurrent(ctx context.Context, root string, run *model.AuditRun) error {
 	dir := Store{Root: root}.RunDir(run.RunID)
-	data, err := os.ReadFile(filepath.Join(dir, "run.json"))
+	data, err := readStateFile(filepath.Join(dir, "run.json"), maxRunSize)
 	if err != nil {
 		return err
 	}
-	seal, _ := os.ReadFile(filepath.Join(dir, "run.seal"))
+	seal, _ := readStateFile(filepath.Join(dir, "run.seal"), maxLatestSize)
 	if !hmac.Equal(seal, []byte(sealBytes(data))) {
 		return fmt.Errorf("run %s was not made on this machine (no valid seal): run releaseguard audit, or pass --run to read it anyway", run.RunID)
 	}

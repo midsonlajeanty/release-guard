@@ -121,7 +121,7 @@ The file is validated strictly (unknown keys are errors). Every exception needs 
 
 | Variable | Effect |
 |---|---|
-| `RELEASEGUARD_HOME` | Directory of the operator settings (`settings.yaml`) and of `machine.key`, which binds reviews recorded outside git to this machine |
+| `RELEASEGUARD_HOME` | Directory of the operator settings (`settings.yaml`) and of `machine.key`, which seals runs and recorded reviews to this machine |
 | `RELEASEGUARD_TOOLS_DIR` | Directory of the tools installed by `releaseguard tools install` |
 | `XDG_DATA_HOME` | Base of that directory when `RELEASEGUARD_TOOLS_DIR` is not set (`$XDG_DATA_HOME/releaseguard/tools`) |
 | `RELEASEGUARD_CACHE_DIR` | Directory of the scanner caches, for example the offline OSV database |
@@ -129,7 +129,7 @@ The file is validated strictly (unknown keys are errors). Every exception needs 
 
 ## Reports
 
-Each run is stored under `.releaseguard/runs/<run-id>/` with `run.json` (versioned schema), the output of every tool under `evidence/`, redacted before it is written, with SHA-256 hashes, and reports in Markdown, JSON and a self-contained HTML dashboard. SARIF 2.1.0 and JUnit are available for CI. Runs are kept until you delete them: remove old directories under `.releaseguard/runs/` when they are no longer needed, and keep `reviews.json`, which holds the recorded reviews. `reviews.json` is the one state file that git tracks; a review counts when it was recorded on this machine or when `reviews.json` is committed unchanged, so commit it to share reviews with CI or teammates (a review recorded on a clean commit stays valid for later commits that change nothing outside `.releaseguard/`): its text is redacted before it is written, but it names the reviewers (`human:<name>`), so review it before committing. Evidence can contain redacted snippets of the code, so treat the directory as sensitive.
+Each run is stored under `.releaseguard/runs/<run-id>/` with `run.json` (versioned schema), the output of every tool under `evidence/`, redacted before it is written, with SHA-256 hashes, and reports in Markdown, JSON and a self-contained HTML dashboard. SARIF 2.1.0 and JUnit are available for CI. Runs are kept until you delete them: remove old directories under `.releaseguard/runs/` when they are no longer needed, and keep `reviews.json`, which holds the recorded reviews. `reviews.json` is the one state file that git tracks. A review counts only on the machine that recorded it, since it is sealed with that machine's key: a `reviews.json` committed or shipped with a project attests nothing elsewhere, so CI and teammates record their own reviews. A review recorded on a clean commit stays valid for later commits that change nothing outside `.releaseguard/`, so committing `reviews.json` does not void it. Its text is redacted before it is written, but it names the reviewers (`human:<name>`), so review it before committing. Evidence can contain redacted snippets of the code, so treat the directory as sensitive.
 
 ## Data and network
 
@@ -139,7 +139,7 @@ What ReleaseGuard reads, keeps and sends:
 |---|---|
 | Source code and file contents | Read locally by the scanners. Never sent anywhere. Snippets land, redacted, in the evidence under `.releaseguard/runs/` |
 | Package names and versions | api.osv.dev (OSV-Scanner), deps.dev (licenses, RG-19.C3), vuln.go.dev and the Go proxy (govulncheck), and the npm, Packagist and crates.io registries for manifests without a lockfile (RG-04.C13). Off with `--offline` |
-| Scanner rules and databases | Semgrep registry (rulesets in `tools.semgrep.registry_rulesets`, `p/default` by default), Trivy vulnerability database, Sigstore keys (Cosign), NuGet packages for .NET builds. Off with `--offline`, which uses the caches filled by `releaseguard tools update-db` |
+| Scanner rules and databases | Semgrep registry (rulesets in `tools.semgrep.registry_rulesets`, `p/default` by default), Trivy vulnerability database and misconfiguration check bundle, Sigstore keys (Cosign), NuGet packages for .NET builds, and, with `--allow-exec` only, the crates of `Cargo.lock` (Clippy, cargo-mutants) and the Maven dependencies of the project (PIT). Off with `--offline`, which uses the caches filled by `releaseguard tools update-db` |
 | Scanner binaries | Downloaded from their GitHub releases by `releaseguard tools install` only, checked against pinned SHA-256 |
 | `GITHUB_AUTH_TOKEN` | Read only with `--github-repo` and passed to Scorecard alone, which reads the repository on api.github.com. Never written to the run |
 | `--auth-header-env` login header | Read from the environment and added by the local gate to requests to the authorized target only. Only the variable name is written to the run |
@@ -149,7 +149,7 @@ What ReleaseGuard reads, keeps and sends:
 | Run seals and `machine.key` | `machine.key` in `RELEASEGUARD_HOME` never leaves the machine; it seals runs (`run.seal`) and recorded reviews so files shipped with a project cannot pass for local results |
 | Recorded reviews | `.releaseguard/reviews.json`, redacted, kept in git, with reviewer names |
 
-Semgrep metrics, Trivy telemetry, k6 usage reports and version checks are turned off. Link checks (lychee) never request web links. `network: off` in `releaseguard.yaml` or in the operator settings has the same effect as `--offline`. Run data stays until you delete it.
+Semgrep metrics, Trivy telemetry, Dart analytics, k6 usage reports and version checks are turned off. Link checks (lychee) never request web links. `network: off` in `releaseguard.yaml` or in the operator settings has the same effect as `--offline`. Run data stays until you delete it.
 
 ## Files that could not be analyzed
 
@@ -164,7 +164,8 @@ Limits: Semgrep skips files that contain none of the patterns it looks for, so i
 - A scanner timed out: raise the limit with `--timeout 20m`, or lower `--concurrency` on a small machine.
 - Offline runs fail on vulnerability data: run `releaseguard tools update-db` once with network access, then audit with `--offline`. golangci-lint can still fail offline when it has to download modules (see [docs/SUPPORT-MATRIX.md](SUPPORT-MATRIX.md)).
 - A run was interrupted: the decision is `INCONCLUSIVE` and the partial run is kept. Run the audit again; nothing needs to be cleaned up.
-- A recorded review is not applied: reviews only count for the exact revision they were recorded on. Commit or change a file and they no longer apply: review again.
+- A recorded review is not applied: reviews count only on the machine that recorded them and only for the revision they were recorded on. A commit that changes nothing outside `.releaseguard/` keeps them; any other commit or file edit voids them: review again. Ignored reviews are listed in the gate limits.
+- `gate` says a run was not made on this machine: runs are sealed with `machine.key` when saved, so a run copied from CI, from another machine or made with 0.5.1 or earlier cannot be gated as the latest run. Run `releaseguard audit` again, or pass `--run <id>` to read it anyway.
 
 ## Dependency licenses
 

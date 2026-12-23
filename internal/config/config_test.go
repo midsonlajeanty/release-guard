@@ -26,6 +26,7 @@ func TestParseRejects(t *testing.T) {
 		"unknown profile":      "version: 1\nprofile: yolo\n",
 		"unknown audit":        "version: 1\naudits:\n  include: [magic]\n",
 		"unknown severity":     "version: 1\nthresholds:\n  max_open: {urgent: 1}\n",
+		"negative threshold":   "version: 1\nthresholds:\n  max_open: {high: -1}\n",
 		"network widening":     "version: 1\nnetwork: everything\n",
 		"shell test command":   "version: 1\ntest_command: [\"make test && rm -rf /\"]\n",
 		"exception no owner":   "version: 1\nexceptions:\n  - {id: E1, rule_id: x, justification: legacy}\n",

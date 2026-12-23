@@ -4,13 +4,17 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"os"
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 	"time"
 
+	"github.com/midsonlajeanty/releaseguard/internal/discovery"
 	"github.com/midsonlajeanty/releaseguard/internal/model"
 )
 
@@ -22,7 +26,7 @@ func (kubeLinterAdapter) Definition() Definition {
 		License: "Apache-2.0", Capabilities: []string{"kubernetes-lint", "helm-lint"}, Platforms: allPlatforms,
 		Install: []string{"releaseguard tools install kube-linter", "brew install kube-linter"}, Network: "none",
 		Risk: RiskPassive, Timeout: 5 * time.Minute, Status: StatusTested, OutputFormat: "json", OnError: "control marked ERROR", VersionArgs: []string{"version"},
-		Notes: "Static checks on manifests and rendered Helm charts, never on a cluster. The project's .kube-linter.yaml is ignored. Findings have no line number.",
+		Notes: "Static checks on manifests and rendered Helm charts, never on a cluster. Charts are rendered from a copy of their regular files, without values.schema.json or packaged subcharts. The project's .kube-linter.yaml is ignored. Findings have no line number.",
 	}
 }
 
@@ -47,20 +51,44 @@ func (kubeLinterAdapter) Run(ctx context.Context, rc RunContext) (Output, error)
 	if err := os.WriteFile(cfg, []byte("checks: {}\n"), 0o600); err != nil {
 		return Output{}, err
 	}
-	targets := append([]string{}, groupFiles(rc.Profile, "kubernetes")...)
-	for _, chart := range groupFiles(rc.Profile, "helm") {
-		targets = append(targets, path.Dir(chart))
+	targets := abs(rc.Root, groupFiles(rc.Profile, "kubernetes"))
+	charts := map[string]string{}
+	skipped := Output{}
+	for i, chart := range groupFiles(rc.Profile, "helm") {
+		dir := path.Dir(chart)
+		copied := filepath.Join(rc.TempDir, "charts", strconv.Itoa(i))
+		if err := copyChart(rc.Root, dir, copied, &skipped); err != nil {
+			return Output{}, err
+		}
+		charts[copied] = dir
+		targets = append(targets, copied)
 	}
-	out, err := run(ctx, rc, rc.TempDir, nil, append([]string{"lint", "--verbose", "--config", cfg, "--format", "json", "--with-color=false"}, abs(rc.Root, targets)...)...)
+	rel := func(p string) string {
+		for copied, dir := range charts {
+			if r, err := filepath.Rel(copied, p); err == nil && filepath.IsLocal(r) {
+				return path.Join(dir, filepath.ToSlash(r))
+			}
+			if p == copied {
+				return dir
+			}
+		}
+		return Rel(rc.Root, p)
+	}
+	out, err := run(ctx, rc, rc.TempDir, nil, append([]string{"lint", "--verbose", "--config", cfg, "--format", "json", "--with-color=false"}, targets...)...)
 	if err != nil || out.Status != model.ExecOK {
 		return out, err
 	}
+	out.Unanalyzed = append(out.Unanalyzed, skipped.Unanalyzed...)
 	for _, m := range kubeLinterUnreadable.FindAllSubmatch(out.Stderr, -1) {
 		p := string(m[1])
 		if fi, err := os.Stat(p); err == nil && fi.IsDir() {
 			p = filepath.Join(p, "Chart.yaml")
 		}
-		out.unanalyzed(Rel(rc.Root, p), 0, strings.ReplaceAll(string(m[2]), rc.Root, ""))
+		reason := strings.ReplaceAll(string(m[2]), rc.Root, "")
+		for copied := range charts {
+			reason = strings.ReplaceAll(reason, copied, "")
+		}
+		out.unanalyzed(rel(p), 0, reason)
 	}
 	if len(out.Raw) == 0 && strings.Contains(string(out.Stderr), "no valid objects found") {
 		return out, nil
@@ -92,7 +120,7 @@ func (kubeLinterAdapter) Run(ctx context.Context, rc RunContext) (Output, error)
 			sev = model.SeverityLow
 		}
 		object := r.Object.K8sObject.GroupVersionKind.Kind + " " + r.Object.K8sObject.Name
-		rel := Rel(rc.Root, r.Object.Metadata.FilePath)
+		rel := rel(r.Object.Metadata.FilePath)
 		out.Findings = append(out.Findings, RawFinding{
 			RuleID: "kube-linter." + r.Check, Title: object + ": " + firstSentence(r.Diagnostic.Message), Description: r.Diagnostic.Message,
 			Severity: sev, Confidence: model.ConfidenceHigh, Kind: model.KindDetected, Path: rel, ControlID: "RG-16.C7",
@@ -101,4 +129,35 @@ func (kubeLinterAdapter) Run(ctx context.Context, rc RunContext) (Output, error)
 		})
 	}
 	return out, nil
+}
+
+// copyChart copies the regular files of a chart: Helm follows links in .Files and fetches remote $ref in values.schema.json, and it would do both from the project.
+func copyChart(root, dir, dst string, skipped *Output) error {
+	src := filepath.Join(root, filepath.FromSlash(dir))
+	return filepath.WalkDir(src, func(p string, e fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		r, err := filepath.Rel(src, p)
+		if err != nil {
+			return err
+		}
+		name := path.Join(dir, filepath.ToSlash(r))
+		switch {
+		case e.IsDir():
+			if p != src && slices.Contains(discovery.IgnoredDirNames(), e.Name()) {
+				return filepath.SkipDir
+			}
+			return nil
+		case !e.Type().IsRegular():
+			return nil
+		case e.Name() == "values.schema.json":
+			skipped.unanalyzed(name, 0, "the values schema is not applied: Helm would fetch its remote references")
+			return nil
+		case strings.HasSuffix(e.Name(), ".tgz") || strings.HasSuffix(e.Name(), ".tar.gz"):
+			skipped.unanalyzed(name, 0, "packaged subcharts are not rendered: unpack them into charts/ to lint them")
+			return nil
+		}
+		return mirrorAs(root, dst, name, filepath.ToSlash(r))
+	})
 }

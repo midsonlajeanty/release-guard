@@ -50,7 +50,7 @@ delegating prompt passes to you.
 - Every attested control: summary with scope and conclusion, `evidence` with
   `file:line` references.
 - Every FAIL or WARNING control has at least one finding with severity and
-  confidence.
+  confidence; a FAIL needs one of severity low or higher.
 - PASS only when the whole stated scope was examined.
 
 ## Output

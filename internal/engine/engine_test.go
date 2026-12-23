@@ -157,6 +157,7 @@ func TestReviewValidation(t *testing.T) {
 		`{"reviewer":"agent:x","controls":[{"id":"RG-01.C1","state":"NOT_APPLICABLE","summary":"s"}]}`,
 		`{"reviewer":"agent:x","findings":[{"control_id":"RG-01.C1","title":"t","severity":"high","confidence":"high","path":"../etc/passwd"}]}`,
 		`{"reviewer":"agent:x","grant":"network"}`,
+		`{"reviewer":"agent:x","controls":[{"id":"RG-05.C5","state":"FAIL","summary":"s"}],"findings":[{"control_id":"RG-05.C5","title":"t","severity":"info","confidence":"high"}]}`,
 		`{"reviewer":"agent:x","controls":[{"id":"RG-05.C5","state":"FAIL","summary":"injection found"}]}`,
 	}
 	for _, doc := range bad {
@@ -322,6 +323,13 @@ func TestRecordingAReviewTwiceCountsItsFindingsOnce(t *testing.T) {
 	out, err := (&Reviews{Items: []Review{r, r}}).apply(p, map[string]attestation{})
 	if err != nil || len(out) != 1 {
 		t.Fatalf("expected one finding, got %d (%v)", len(out), err)
+	}
+	raised := r
+	raised.Findings = []ReviewFinding{r.Findings[0]}
+	raised.Findings[0].Severity = model.SeverityCritical
+	out, err = (&Reviews{Items: []Review{r, raised}}).apply(p, map[string]attestation{})
+	if err != nil || len(out) != 1 || out[0].Severity != model.SeverityCritical {
+		t.Fatalf("a later review must be able to raise the severity: %+v %v", out, err)
 	}
 }
 

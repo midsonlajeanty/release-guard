@@ -9,6 +9,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"time"
 
@@ -72,7 +73,7 @@ func LoadReviews(root string) (*Reviews, error) {
 	if err := checkStateDir(root); err != nil {
 		return nil, err
 	}
-	data, err := os.ReadFile(reviewsPath(root))
+	data, err := readStateFile(reviewsPath(root), maxReviewsSize)
 	if errors.Is(err, fs.ErrNotExist) {
 		return &Reviews{}, nil
 	}
@@ -109,9 +110,12 @@ func (r Review) Validate() error {
 		errs = append(errs, fmt.Sprintf("kind %q does not match the reviewer; leave it out", r.Kind))
 	}
 	allowed := map[model.State]bool{model.StatePass: true, model.StateFail: true, model.StateWarning: true, model.StateInconclusive: true}
-	withFinding := map[string]bool{}
+	withFinding, failing := map[string]bool{}, map[string]bool{}
 	for _, f := range r.Findings {
 		withFinding[f.ControlID] = true
+		if f.Severity.Rank() > model.SeverityInfo.Rank() {
+			failing[f.ControlID] = true
+		}
 	}
 	for _, c := range r.Controls {
 		_, ctl, ok := catalog.MustLoad().Control(c.ID)
@@ -126,6 +130,8 @@ func (r Review) Validate() error {
 			errs = append(errs, c.ID+": summary is required")
 		case (c.State == model.StateFail || c.State == model.StateWarning) && !withFinding[c.ID]:
 			errs = append(errs, c.ID+": a FAIL or WARNING needs at least one finding for this control, so that the gate counts it")
+		case c.State == model.StateFail && !failing[c.ID]:
+			errs = append(errs, c.ID+": a FAIL needs a finding of severity low or higher, so that the gate counts it; use WARNING for info findings")
 		}
 	}
 	for i, f := range r.Findings {
@@ -225,23 +231,23 @@ func (r Review) seal() string {
 	return sealBytes(data)
 }
 
-// trusted keeps the reviews sealed on this machine, and all of them when reviews.json is committed unchanged.
+// trusted keeps only the reviews sealed on this machine: reviews.json is repository content, so an unsealed review attests nothing, committed or not.
 func (rs *Reviews) trusted(ctx context.Context, root string, rev model.Revision) int {
 	ignored := 0
-	if !committedUnchanged(ctx, root) {
-		kept := rs.Items[:0]
-		for _, r := range rs.Items {
-			if r.Seal != "" && hmac.Equal([]byte(r.Seal), []byte(r.seal())) {
-				kept = append(kept, r)
-			} else {
-				ignored++
-			}
+	kept := rs.Items[:0]
+	for _, r := range rs.Items {
+		if r.Seal != "" && hmac.Equal([]byte(r.Seal), []byte(r.seal())) {
+			kept = append(kept, r)
+		} else {
+			ignored++
 		}
-		rs.Items = kept
 	}
+	rs.Items = kept
 	rs.carryOver(ctx, root, rev)
 	return ignored
 }
+
+var commitPattern = regexp.MustCompile(`^[0-9a-f]{40}([0-9a-f]{24})?$`)
 
 // carryOver keeps reviews of an earlier clean commit valid when nothing outside the state directory changed since, so committing reviews.json does not void them.
 func (rs *Reviews) carryOver(ctx context.Context, root string, rev model.Revision) {
@@ -252,7 +258,7 @@ func (rs *Reviews) carryOver(ctx context.Context, root string, rev model.Revisio
 	same := map[string]bool{}
 	for i := range rs.Items {
 		commit, tree, ok := strings.Cut(rs.Items[i].Revision, "@")
-		if !ok || tree != "" || commit == "" || commit == rev.Commit {
+		if !ok || tree != "" || !commitPattern.MatchString(commit) || commit == rev.Commit {
 			continue
 		}
 		if _, seen := same[commit]; !seen {
@@ -261,27 +267,14 @@ func (rs *Reviews) carryOver(ctx context.Context, root string, rev model.Revisio
 					return
 				}
 			}
-			_, ancestor := g.Run(ctx, "merge-base", "--is-ancestor", commit, rev.Commit)
-			_, unchanged := g.Run(ctx, "diff", "--quiet", commit, rev.Commit, "--", ":/", ":(exclude)"+StateDir)
+			_, ancestor := g.Run(ctx, "merge-base", "--is-ancestor", "--end-of-options", commit, rev.Commit)
+			_, unchanged := g.Run(ctx, "diff-tree", "--quiet", "-r", "--end-of-options", commit, rev.Commit, "--", ":/", ":(exclude)"+StateDir)
 			same[commit] = ancestor && unchanged
 		}
 		if same[commit] {
 			rs.Items[i].Revision = rev.Key()
 		}
 	}
-}
-
-func committedUnchanged(ctx context.Context, root string) bool {
-	g, ok := gitx.Open(ctx, root)
-	if !ok {
-		return false
-	}
-	path := filepath.ToSlash(filepath.Join(StateDir, "reviews.json"))
-	if _, ok := g.Run(ctx, "ls-files", "--error-unmatch", "--", path); !ok {
-		return false
-	}
-	_, ok = g.Run(ctx, "diff", "--quiet", "HEAD", "--", path)
-	return ok
 }
 
 func reviewerKind(reviewer string) string {
@@ -314,7 +307,7 @@ func redactReview(r *Review) {
 func (rs *Reviews) apply(p *Plan, attest map[string]attestation) ([]model.Finding, error) {
 	active := activeControls(p)
 	var out []model.Finding
-	seen := map[string]bool{}
+	seen := map[string]int{}
 	for _, r := range rs.Items {
 		if r.Revision != p.Revision.Key() {
 			continue
@@ -337,10 +330,13 @@ func (rs *Reviews) apply(p *Plan, attest map[string]attestation) ([]model.Findin
 			}
 			audit, _, _ := catalog.MustLoad().Control(f.ControlID)
 			fp := hash("review", f.ControlID, f.Path, f.Title)
-			if seen[fp] {
+			if i, ok := seen[fp]; ok {
+				if f.Severity.Rank() > out[i].Severity.Rank() {
+					out[i].Severity, out[i].Occurrences[0].Severity = f.Severity, f.Severity
+				}
 				continue
 			}
-			seen[fp] = true
+			seen[fp] = len(out)
 			path := filepath.ToSlash(filepath.Clean(f.Path))
 			if f.Path == "" {
 				path = ""

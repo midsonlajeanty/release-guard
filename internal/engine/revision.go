@@ -5,12 +5,15 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
+	"time"
 
 	"github.com/midsonlajeanty/releaseguard/internal/config"
 	"github.com/midsonlajeanty/releaseguard/internal/discovery"
@@ -136,11 +139,25 @@ func treeFingerprint(root string) string {
 	return hex.EncodeToString(sum.Sum(nil))[:16]
 }
 
+var machineKeys sync.Map
+
 // machineKey salts tree fingerprints so that a reviews.json shipped in an archive outside git
 // cannot be bound in advance to the revision this machine computes.
+// A key that cannot be saved is kept for the process, so audit --gate still seals and checks with one key.
 func machineKey() []byte {
 	dir, err := config.UserDir()
 	if err != nil {
+		dir = ""
+	}
+	if key, ok := machineKeys.Load(dir); ok {
+		return key.([]byte)
+	}
+	key, _ := machineKeys.LoadOrStore(dir, loadMachineKey(dir))
+	return key.([]byte)
+}
+
+func loadMachineKey(dir string) []byte {
+	if dir == "" {
 		return randomKey()
 	}
 	path := filepath.Join(dir, "machine.key")
@@ -152,15 +169,21 @@ func machineKey() []byte {
 		return key
 	}
 	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
-	if err != nil {
-		if existing, err := os.ReadFile(path); err == nil && len(existing) == machineKeySize {
-			return existing
+	if errors.Is(err, fs.ErrExist) {
+		for range 50 {
+			if existing, err := os.ReadFile(path); err == nil && len(existing) == machineKeySize {
+				return existing
+			}
+			time.Sleep(10 * time.Millisecond)
 		}
+		return key
+	}
+	if err != nil {
 		return key
 	}
 	_, werr := f.Write(key)
 	if cerr := f.Close(); werr != nil || cerr != nil {
-		return randomKey()
+		_ = os.Remove(path)
 	}
 	return key
 }

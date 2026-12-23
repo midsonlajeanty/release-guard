@@ -62,8 +62,13 @@ They follow the gate rules for their severity.
   fingerprint of uncommitted changes (or, outside git, a fingerprint of the
   file tree salted with a key of this machine, so reviews recorded outside
   git apply only on the machine that recorded them).
-- Only reviews whose revision equals the audited revision apply. Any commit
-  or file edit after the review invalidates it: review again.
+- Each review is sealed with the key of the machine that recorded it, and
+  only sealed reviews apply: a `reviews.json` committed or shipped with the
+  project attests nothing on another machine.
+- Only reviews whose revision equals the audited revision apply. A review of
+  a clean commit carries over to later commits that change nothing outside
+  `.releaseguard/`; any other commit or file edit invalidates it: review
+  again.
 - Findings and attestations apply only to controls active in the run (the
   audit was selected and applicable).
 

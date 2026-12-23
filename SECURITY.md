@@ -20,7 +20,7 @@ You will get a first response within 72 hours. Once the issue is confirmed, a fi
 
 ## Withdrawing a bad release
 
-A release stays a draft, with no tag, until CI, the security scans and the build pass; a draft whose checks failed is deleted, never published. When a published release is broken or unsafe:
+A release stays a draft, with no tag, until CI, the security scans and the build pass; a draft whose checks failed is never published: the maintainer deletes it, or fixes `main` and runs the release job again for that draft. When a published release is broken or unsafe:
 
 - a fixed patch release is published; a tag is never moved or reused,
 - the fixed release adds a `retract` directive for the bad version to `go.mod`, so `go install ...@latest` skips it,

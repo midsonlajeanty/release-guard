@@ -516,8 +516,12 @@ func TestPMDReportsBugsNotStyle(t *testing.T) {
 	out := runTool(t, "pmd", writeProject(t, map[string]string{
 		"src/A.java": "import java.util.concurrent.*;\npublic class A {\n  int magic = 42;\n  boolean same(String a, String b) { return a == b; }\n  ExecutorService pool() { ExecutorService e = Executors.newCachedThreadPool(); e.submit(() -> 1); return null; }\n" +
 			"  int read() throws Exception { java.io.InputStream in = new java.io.FileInputStream(\"x\"); return in.read(); }\n}\n",
-		"src/K.java": "import javax.crypto.spec.SecretKeySpec;\nclass K { SecretKeySpec k() { return new SecretKeySpec(\"my-static-key\".getBytes(), \"AES\"); } }\n",
+		"src/K.java":    "import javax.crypto.spec.SecretKeySpec;\nclass K { SecretKeySpec k() { return new SecretKeySpec(\"my-static-key\".getBytes(), \"AES\"); } }\n",
+		"a,/src,b.java": "class B { boolean same(String a, String b) { return a == b; } }\n",
 	}), model.NetworkOff)
+	if len(out.Unanalyzed) != 1 || out.Unanalyzed[0].Path != "a,/src,b.java" {
+		t.Fatalf("a file name with a comma must be listed as not analyzed: %+v", out.Unanalyzed)
+	}
 	want := []expectation{{"pmd.UseEqualsToCompareStrings", "src/A.java", 4}, {"pmd.CloseResource", "src/A.java", 6}, {"pmd.HardCodedCryptoKey", "src/K.java", 2}}
 	if out.Status != model.ExecOK || len(out.Findings) != len(want) {
 		t.Fatalf("status %s: %s %+v", out.Status, out.Reason, out.Findings)
@@ -596,6 +600,13 @@ func TestSpotBugsReadsTheLastBuild(t *testing.T) {
 		if !slices.ContainsFunc(out.Unanalyzed, func(u model.FileIssue) bool { return u.Path == path }) {
 			t.Errorf("%s not reported: %+v", path, out.Unanalyzed)
 		}
+	}
+	if err := os.Symlink(t.TempDir(), filepath.Join(root, "b/target/classes/outside")); err != nil {
+		t.Fatal(err)
+	}
+	out = runTool(t, "spotbugs", root, model.NetworkOff)
+	if out.Status != model.ExecOK || !slices.ContainsFunc(out.Unanalyzed, func(u model.FileIssue) bool { return u.Path == "b/target/classes" }) {
+		t.Fatalf("a class folder with a link must be left out: status %s %+v", out.Status, out.Unanalyzed)
 	}
 }
 
@@ -1243,5 +1254,77 @@ func TestSpecReferencesCannotLeaveTheProject(t *testing.T) {
 	_, _ = tools.CopySpec(root, "openapi.yaml", dst)
 	if data, err := os.ReadFile(filepath.Join(dst, "data.yaml")); err == nil && strings.Contains(string(data), "s3cr3t") {
 		t.Fatal("a referenced link was followed outside the project")
+	}
+}
+
+func TestRuboCopSkipsLinkedFolders(t *testing.T) {
+	outside := t.TempDir()
+	if err := os.WriteFile(filepath.Join(outside, "leak.rb"), []byte("def leaked\n  eval(LEAKMARK)\nend\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	root := writeProject(t, map[string]string{"app.rb": "def main\n  1\nend\n"})
+	if err := os.Symlink(outside, filepath.Join(root, "linked")); err != nil {
+		t.Fatal(err)
+	}
+	out := runTool(t, "rubocop", root, model.NetworkOff)
+	if out.Status != model.ExecOK {
+		t.Fatalf("status %s %s", out.Status, out.Reason)
+	}
+	if seen := fmt.Sprintf("%+v %+v %s", out.Findings, out.Unanalyzed, out.Raw); strings.Contains(seen, "leak") {
+		t.Fatalf("rubocop read a linked folder outside the project: %s", seen)
+	}
+}
+
+func TestLizardAndVultureSkipLinkedFiles(t *testing.T) {
+	outside := filepath.Join(t.TempDir(), "secret.py")
+	leak := "token = https://user:LEAKMARK@host\ndef leaked(x):\n" + strings.Repeat("    if x:\n        x = 1\n", 30) + "    return x\n"
+	if err := os.WriteFile(outside, []byte(leak), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	root := writeProject(t, map[string]string{"app.py": "def main():\n    return 1\n\nmain()\n"})
+	if err := os.Symlink(outside, filepath.Join(root, "creds.py")); err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []string{"lizard", "vulture"} {
+		t.Run(id, func(t *testing.T) {
+			out := runTool(t, id, root, model.NetworkOff)
+			if out.Status != model.ExecOK {
+				t.Fatalf("status %s %s", out.Status, out.Reason)
+			}
+			seen := fmt.Sprintf("%+v %+v %s %s", out.Findings, out.Unanalyzed, out.Raw, out.Stderr)
+			if strings.Contains(seen, "LEAKMARK") || strings.Contains(seen, "leaked") || strings.Contains(seen, "creds.py") {
+				t.Fatalf("%s read a linked file outside the project: %s", id, seen)
+			}
+		})
+	}
+}
+
+func TestKubeLinterRendersChartsWithoutLinksOrRemoteSchemas(t *testing.T) {
+	var hits atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { hits.Add(1); _, _ = w.Write([]byte(`{"type":"object"}`)) }))
+	defer server.Close()
+	secret := filepath.Join(t.TempDir(), "config.json")
+	if err := os.WriteFile(secret, []byte("LEAKMARK"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	root := writeProject(t, map[string]string{
+		"chart/Chart.yaml":         "apiVersion: v2\nname: x\nversion: 0.1.0\n",
+		"chart/values.yaml":        "{}\n",
+		"chart/values.schema.json": `{"$ref":"` + server.URL + `/schema.json"}`,
+		"chart/templates/pod.yaml": "apiVersion: v1\nkind: Pod\nmetadata: {name: p}\nspec:\n  containers:\n    - name: c{{ .Files.Get \"files/x\" | lower }}\n      image: nginx:latest\n      securityContext: {privileged: true}\n",
+	})
+	if err := os.MkdirAll(filepath.Join(root, "chart/files"), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(secret, filepath.Join(root, "chart/files/x")); err != nil {
+		t.Fatal(err)
+	}
+	out := runTool(t, "kube-linter", root, model.NetworkOff)
+	seen := strings.ToLower(fmt.Sprintf("%+v %+v %s %s", out.Findings, out.Unanalyzed, out.Raw, out.Stderr))
+	if strings.Contains(seen, "leakmark") || hits.Load() != 0 {
+		t.Fatalf("helm read a linked file or fetched a remote schema (%d requests): %s", hits.Load(), seen)
+	}
+	if out.Status != model.ExecOK || !found(out.Findings, expectation{"kube-linter.privileged-container", "chart/templates/pod.yaml", 0}) {
+		t.Fatalf("the chart must still be linted: status %s %s %+v %+v", out.Status, out.Reason, out.Findings, out.Unanalyzed)
 	}
 }
