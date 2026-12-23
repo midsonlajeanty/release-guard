@@ -73,7 +73,7 @@ func LoadReviews(root string) (*Reviews, error) {
 	if err := checkStateDir(root); err != nil {
 		return nil, err
 	}
-	data, err := os.ReadFile(reviewsPath(root))
+	data, err := readStateFile(reviewsPath(root), maxReviewsSize)
 	if errors.Is(err, fs.ErrNotExist) {
 		return &Reviews{}, nil
 	}

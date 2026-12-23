@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 
 	"github.com/midsonlajeanty/releaseguard/internal/gitx"
@@ -267,5 +268,24 @@ func TestMachineKeyStaysTheSameWhenItCannotBeSaved(t *testing.T) {
 	t.Setenv("RELEASEGUARD_HOME", home)
 	if a, b := sealBytes([]byte("run")), sealBytes([]byte("run")); a != b {
 		t.Fatal("a run sealed in this process failed its own check because the key changed")
+	}
+}
+
+func TestStateFilesLinkedToDevicesAreRefused(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("no /dev/zero")
+	}
+	root := t.TempDir()
+	put(t, root, filepath.Join(StateDir, "keep"), "", 0o600)
+	for _, name := range []string{"reviews.json", "latest"} {
+		if err := os.Symlink("/dev/zero", filepath.Join(root, StateDir, name)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := LoadReviews(root); err == nil || !strings.Contains(err.Error(), "not a regular file") {
+		t.Fatalf("reviews.json linked to a device: %v", err)
+	}
+	if _, err := (Store{Root: root}).Load("latest"); err == nil {
+		t.Fatal("latest linked to a device was read")
 	}
 }
