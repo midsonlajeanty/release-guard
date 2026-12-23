@@ -254,3 +254,18 @@ func TestParallelRecordsKeepEveryReview(t *testing.T) {
 		t.Fatalf("kept %d of %d reviews: %v", len(rs.Items), n, err)
 	}
 }
+
+func TestMachineKeyStaysTheSameWhenItCannotBeSaved(t *testing.T) {
+	if runtime.GOOS == "windows" || os.Getuid() == 0 {
+		t.Skip("needs a directory this user cannot write")
+	}
+	home := t.TempDir()
+	if err := os.Chmod(home, 0o500); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(home, 0o700) })
+	t.Setenv("RELEASEGUARD_HOME", home)
+	if a, b := sealBytes([]byte("run")), sealBytes([]byte("run")); a != b {
+		t.Fatal("a run sealed in this process failed its own check because the key changed")
+	}
+}
