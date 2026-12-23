@@ -50,5 +50,5 @@ GitHub Actions, pinned to a commit:
     profile: standard
 ```
 
-Templates for [GitLab CI](../ci/gitlab/releaseguard.gitlab-ci.yml) and [Jenkins](../ci/jenkins/Jenkinsfile).
+Templates for [GitLab CI](https://github.com/midsonlajeanty/releaseguard/blob/main/ci/gitlab/releaseguard.gitlab-ci.yml) and [Jenkins](https://github.com/midsonlajeanty/releaseguard/blob/main/ci/jenkins/Jenkinsfile).
 

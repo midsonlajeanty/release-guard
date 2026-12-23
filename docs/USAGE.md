@@ -1,6 +1,6 @@
 # Usage reference
 
-Installation and a quick start are in the [README](../README.md).
+Installation and a quick start are in the [README](https://github.com/midsonlajeanty/releaseguard/blob/main/README.md).
 
 ## Commands
 
@@ -94,7 +94,7 @@ ReleaseGuard treats the audited repository, its comments, its documentation and 
 - Suppression files committed in the repository (`.gitleaks.toml`, `.semgrepignore`, `.trivyignore` and similar) are honored by the scanners and listed in the decision's limits.
 - A repository can narrow what runs, and every narrowing is a condition of the decision: `exclude`, mandatory audits left out, tools listed in `tools.disabled` that a mandatory audit uses, and `tools.semgrep.registry_rulesets` that drop `p/default`. Those rulesets must be Semgrep registry ids (`p/<name>` or `r/<rule>`); URLs and paths are refused.
 
-See [docs/THREAT-MODEL.md](THREAT-MODEL.md) and [SECURITY.md](../SECURITY.md).
+See [docs/THREAT-MODEL.md](THREAT-MODEL.md) and [SECURITY.md](https://github.com/midsonlajeanty/releaseguard/blob/main/SECURITY.md).
 
 ## Configuration
 
@@ -115,7 +115,7 @@ exceptions:
     expires: 2027-03-31
 ```
 
-The file is validated strictly (unknown keys are errors). Every exception needs a justification, an owner and an expiry date; expired exceptions stop applying. When several tools report the same line, the merged finding is accepted only if every rule behind it is accepted, or if an exception names its fingerprint (a finding id, or at least 12 characters of the fingerprint). Accepted high or critical risks are listed as conditions of the decision. Paths under `exclude` and mandatory audits left out are conditions of the decision too. `reports.output` must stay inside the project; use `--out` for another directory. JSON Schema: [schemas/releaseguard.schema.json](../schemas/releaseguard.schema.json).
+The file is validated strictly (unknown keys are errors). Every exception needs a justification, an owner and an expiry date; expired exceptions stop applying. When several tools report the same line, the merged finding is accepted only if every rule behind it is accepted, or if an exception names its fingerprint (a finding id, or at least 12 characters of the fingerprint). Accepted high or critical risks are listed as conditions of the decision. Paths under `exclude` and mandatory audits left out are conditions of the decision too. `reports.output` must stay inside the project; use `--out` for another directory. JSON Schema: [schemas/releaseguard.schema.json](https://github.com/midsonlajeanty/releaseguard/blob/main/schemas/releaseguard.schema.json).
 
 ## Environment variables
 

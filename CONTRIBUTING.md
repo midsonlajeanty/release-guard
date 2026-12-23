@@ -35,6 +35,7 @@ golangci-lint run ./...
 - A new adapter is `implemented` until a test runs the real tool on a fixture; then it may be marked `tested`.
 - Fixtures contain synthetic flaws only. Do not commit real secrets or real-looking cloud credentials; use generic values.
 - Regenerate generated documents when their source changes: `releaseguard catalog > docs/AUDIT-CATALOG.md` and `releaseguard tools list --format md > docs/TOOL-REGISTRY.md`.
+- Documentation pages live in `docs/` and are listed in `mkdocs.yml`. Preview the site with `zensical serve` and check it with `zensical build --strict`.
 
 ## Pull requests
 
