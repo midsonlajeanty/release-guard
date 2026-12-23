@@ -601,6 +601,13 @@ func TestSpotBugsReadsTheLastBuild(t *testing.T) {
 			t.Errorf("%s not reported: %+v", path, out.Unanalyzed)
 		}
 	}
+	if err := os.Symlink(t.TempDir(), filepath.Join(root, "b/target/classes/outside")); err != nil {
+		t.Fatal(err)
+	}
+	out = runTool(t, "spotbugs", root, model.NetworkOff)
+	if out.Status != model.ExecOK || !slices.ContainsFunc(out.Unanalyzed, func(u model.FileIssue) bool { return u.Path == "b/target/classes" }) {
+		t.Fatalf("a class folder with a link must be left out: status %s %+v", out.Status, out.Unanalyzed)
+	}
 }
 
 func TestOasdiffComparesWithTheLastRelease(t *testing.T) {

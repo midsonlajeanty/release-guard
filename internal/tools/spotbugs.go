@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/xml"
 	"fmt"
+	"io/fs"
 	"os"
 	"path"
 	"path/filepath"
@@ -78,15 +79,23 @@ func (spotbugsAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 	}
 	compiled := map[string]string{}
 	var inputs []string
+	linked := Output{}
 	for _, m := range modules {
 		for _, d := range classDirs {
 			dir := filepath.Join(rc.Root, filepath.FromSlash(m), filepath.FromSlash(d))
 			if fi, err := os.Lstat(dir); err == nil && fi.IsDir() && insideRoot(rc.Root, dir) {
+				if hasLink(dir) {
+					linked.unanalyzed(path.Join(m, d), 0, "the class folder contains a link, which SpotBugs would follow outside the project")
+					break
+				}
 				compiled[m] = dir
 				inputs = append(inputs, dir)
 				break
 			}
 		}
+	}
+	if len(inputs) == 0 && len(linked.Unanalyzed) > 0 {
+		return Output{Status: model.ExecNoInput, Reason: linked.Unanalyzed[0].Reason, Unanalyzed: linked.Unanalyzed}, nil
 	}
 	if len(inputs) == 0 {
 		return Output{Status: model.ExecNoInput, Reason: "no compiled classes in target/classes or build/classes/java/main: build the project first"}, nil
@@ -110,6 +119,7 @@ func (spotbugsAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 		return failed(out, "spotbugs did not load the Find Security Bugs plugin")
 	}
 	out.Raw = data
+	out.Unanalyzed = append(out.Unanalyzed, linked.Unanalyzed...)
 
 	sources := map[string]string{}
 	for _, f := range sourceFiles(rc.Profile, ".java") {
@@ -169,6 +179,18 @@ func (spotbugsAdapter) Run(ctx context.Context, rc RunContext) (Output, error) {
 		out.Findings = append(out.Findings, f)
 	}
 	return out, nil
+}
+
+func hasLink(dir string) bool {
+	found := false
+	_ = filepath.WalkDir(dir, func(_ string, e fs.DirEntry, err error) error {
+		if err != nil || e.Type()&fs.ModeSymlink != 0 {
+			found = true
+			return filepath.SkipAll
+		}
+		return nil
+	})
+	return found
 }
 
 func insideRoot(root, dir string) bool {
