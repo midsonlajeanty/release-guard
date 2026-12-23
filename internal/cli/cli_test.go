@@ -272,3 +272,33 @@ func TestGateRefusesARunNotSealedHere(t *testing.T) {
 		t.Fatalf("gate on a run sealed elsewhere: %d %s", code, e)
 	}
 }
+
+func TestGateRefusesARunFileNamingAnotherSealedRun(t *testing.T) {
+	dir := sample(t)
+	if code, _, e := run(t, dir, "", "audit", "ai-integrity"); code != 0 {
+		t.Fatalf("audit: %d %s", code, e)
+	}
+	state := filepath.Join(dir, ".releaseguard")
+	latest, err := os.ReadFile(filepath.Join(state, "latest"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	genuine := strings.TrimSpace(string(latest))
+	data, err := os.ReadFile(filepath.Join(state, "runs", genuine, "run.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	forged := "20991231T000000Z-ffffff"
+	if err := os.MkdirAll(filepath.Join(state, "runs", forged), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(state, "runs", forged, "run.json"), data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(state, "latest"), []byte(forged+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if code, _, e := run(t, dir, "", "gate"); code == 0 || !strings.Contains(e, "not the run of its directory") {
+		t.Fatalf("gate accepted a run file that borrows another run's seal: %d %s", code, e)
+	}
+}

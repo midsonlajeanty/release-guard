@@ -86,7 +86,7 @@ func (s Store) Load(ref string) (*model.AuditRun, error) {
 	if err := checkStateDir(s.Root); err != nil {
 		return nil, err
 	}
-	path := ref
+	path, want := ref, ""
 	switch {
 	case ref == "" || ref == "latest":
 		data, err := os.ReadFile(s.dir("latest"))
@@ -97,9 +97,9 @@ func (s Store) Load(ref string) (*model.AuditRun, error) {
 		if !runIDPattern.MatchString(id) {
 			return nil, fmt.Errorf("%s does not hold a run id", s.dir("latest"))
 		}
-		path = filepath.Join(s.RunDir(id), "run.json")
+		path, want = filepath.Join(s.RunDir(id), "run.json"), id
 	case runIDPattern.MatchString(ref):
-		path = filepath.Join(s.RunDir(ref), "run.json")
+		path, want = filepath.Join(s.RunDir(ref), "run.json"), ref
 	}
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -114,6 +114,9 @@ func (s Store) Load(ref string) (*model.AuditRun, error) {
 	}
 	if run.SchemaVersion != model.SchemaVersion {
 		return nil, fmt.Errorf("%s uses schema %s, this releaseguard reads %s", path, run.SchemaVersion, model.SchemaVersion)
+	}
+	if want != "" && run.RunID != want {
+		return nil, fmt.Errorf("%s names run %q, not the run of its directory", path, run.RunID)
 	}
 	return &run, nil
 }
